@@ -73,7 +73,9 @@ export const DESKTOP: StageLayout = {
   envelope: { cx: 51 + ENV_IMG.w / 2, cy: -20 + ENV_IMG.cropTop + ENV_IMG.h / 2, w: ENV_IMG.w, h: ENV_IMG.h, rotate: 0 },
   ipod: { cx: IPOD_IMG.w / 2, cy: 339 + IPOD_IMG.h / 2, w: IPOD_IMG.w, h: IPOD_IMG.h, rotate: 0 },
   postcard: { cx: 881.4642, cy: 589.7442, scale: 1, rotate: CARD_TILT },
-  placemat: { cx: 1185 / 2, cy: 1024 / 2, w: 1185, h: 1024, rotate: 0 },
+  // Full, uncropped cloth (Figma layer "image 22"); extends past the frame's
+  // left and top edges, so it fills the margin on wide screens.
+  placemat: { cx: -574 + 1679 / 2, cy: -354 + 1679 / 2, w: 1679, h: 1679, rotate: 0 },
   yearStamp: { cx: 1153 + 287 / 2, cy: 650 + 306 / 2, w: 287, h: 306, rotate: 0 },
 };
 
@@ -108,10 +110,10 @@ export const MOBILE: StageLayout = {
 
 /**
  * Horizontal anchoring of the artboard when the window is wider than it.
- * Desktop is anchored left because the placemat and iPod are cropped at the
- * frame's left edge and must meet the window edge.
+ * Both centred: the placemat export is now uncropped and continues past the
+ * left edge, and the iPod's cropped edge has no visible content.
  */
-export const ANCHOR_LEFT = { desktop: true, mobile: false } as const;
+export const ANCHOR_LEFT = { desktop: false, mobile: false } as const;
 
 /** Portrait viewports use the mobile artboard. */
 export const MOBILE_MAX_ASPECT = 0.8;

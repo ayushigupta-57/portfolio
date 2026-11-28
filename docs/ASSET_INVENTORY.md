@@ -17,7 +17,7 @@
 | A006 | Stamp — Ayushi photo | `Ayushi Stamp.png` 538×538 | `stamp-ayushi@…webp` | Tilt removed in script | In use (front) |
 | — | Postcard lines (5) | Figma vectors | Drawn in SVG | Coordinates from Figma | In use |
 | — | Scroll hint | — | CSS | **Styling provisional**, no reference yet | Provisional |
-| A009 | Placemat (yellow gingham) | `Placemat.png` 2370×2048 | `placemat@…webp` | Desktop only so far; cropped at frame edges | In use (desktop) |
+| A009 | Placemat (yellow gingham) | `Placemat.png` 3358×3358 (Figma layer "image 22") | `placemat@…webp` (quality 78, ~940 KB @2x) | Full uncropped cloth, extends past the frame's left/top; desktop only so far | In use (desktop) |
 | A010 | Year stamp (wax seal "2026") | `Year Stamp.png` 574×612 | `year-stamp@…webp` | Desktop only so far | In use (desktop) |
 | A007 | Front copy | — | — | Text, not image | Needed |
 | A008 | Back copy | — | — | Text, not image | Needed |

@@ -41,10 +41,15 @@ def untilt(img: Image.Image, w: float, h: float) -> Image.Image:
     return upright.crop(box)
 
 
+# Large photographic textures can take more compression without visible loss.
+QUALITY = {"placemat": 78}
+
+
 def save(img: Image.Image, name: str, lossless: bool = False) -> None:
-    img.save(OUT / f"{name}@2x.webp", "WEBP", quality=88, lossless=lossless, method=6)
+    q = QUALITY.get(name, 88)
+    img.save(OUT / f"{name}@2x.webp", "WEBP", quality=q, lossless=lossless, method=6)
     half = img.resize((img.width // 2, img.height // 2), Image.Resampling.LANCZOS)
-    half.save(OUT / f"{name}@1x.webp", "WEBP", quality=88, lossless=lossless, method=6)
+    half.save(OUT / f"{name}@1x.webp", "WEBP", quality=q, lossless=lossless, method=6)
     print(f"{name}: {img.size} -> {(OUT / f'{name}@2x.webp').stat().st_size // 1024} KB @2x")
 
 

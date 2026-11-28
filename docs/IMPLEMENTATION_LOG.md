@@ -4,6 +4,14 @@ Newest first. Every entry: what changed, what was decided, by whom, what's next.
 
 ---
 
+## 2026-11-28 — New placemat
+
+- Replaced with Ayushi's uncropped placemat (Figma layer "image 22", 1679×1679 at −574, −354).
+- Scene is now centred on wide screens: the cloth continues past the frame's left edge, so extra width shows more cloth on the left and grass on the right instead of a hard edge.
+- Placemat compressed at quality 78 (942 KB @2x) — largest asset on the page.
+
+---
+
 ## 2026-11-28 — Shadows
 
 - Light direction read from the photos: top-left. All shadows fall down-right.
