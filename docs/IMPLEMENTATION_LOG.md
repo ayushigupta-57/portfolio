@@ -4,6 +4,17 @@ Newest first. Every entry: what changed, what was decided, by whom, what's next.
 
 ---
 
+## 2026-11-28 — Shadows
+
+- Light direction read from the photos: top-left. All shadows fall down-right.
+- Two-layer drop shadows (contact + ambient) on placemat, envelope, postcard, iPod and wax seal; scaled down on mobile with each object.
+- Shadows are cast from un-rotated layers so the direction never turns with an object.
+- Postcard: resting shadow fades out as it lifts, in-air shadow direction corrected for the card's tilt.
+- Workflow: changes go to a `preview/*` branch + pull request; Vercel posts a preview link; merging puts it live.
+- Mobile placement of placemat and seal deferred by Ayushi.
+
+---
+
 ## 2026-11-28 — Screen 1 v2
 
 **Changed (Ayushi's direction)**

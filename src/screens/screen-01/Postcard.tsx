@@ -10,6 +10,8 @@ type Props = {
   /** 0 = front showing, 1 = back showing. Driven by scroll. */
   progress: MotionValue<number>;
   reducedMotion: boolean;
+  /** The card's on-screen tilt (CSS degrees), so the in-air shadow can still fall down-right. */
+  cardRotate: number;
 };
 
 const W = CARD.width;
@@ -95,7 +97,7 @@ function Chain({ side, register }: { side: 1 | -1; register: (side: 1 | -1, k: n
  * the card bows and lifts off the grass, then settles flat.
  * Text slots are empty until copy is supplied.
  */
-export function Postcard({ progress, reducedMotion }: Props) {
+export function Postcard({ progress, reducedMotion, cardRotate }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const flipperRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
@@ -158,7 +160,13 @@ export function Postcard({ progress, reducedMotion }: Props) {
       sh.style.opacity = (0.62 * pose.air).toFixed(3);
       // Sits far below the card in depth so a bowed edge never dips under it;
       // the scale cancels the perspective shrink (2600px perspective, 600px back).
-      sh.style.transform = `translateZ(-600px) scale(1.2308) translate(${pose.air * 70}px, ${pose.air * 90}px) scaleX(${spread})`;
+      // Screen-space offset down-right (light from top-left), converted into the
+      // tilted card's own coordinates.
+      const a = (-cardRotate * Math.PI) / 180;
+      const sx = pose.air * 70, sy = pose.air * 90;
+      const lx = Math.cos(a) * sx - Math.sin(a) * sy;
+      const ly = Math.sin(a) * sx + Math.cos(a) * sy;
+      sh.style.transform = `translateZ(-600px) scale(1.2308) translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px) scaleX(${spread})`;
     }
   };
 

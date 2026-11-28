@@ -21,6 +21,8 @@ export type Box = {
    * Figma frame edge and so covers only part of the layer. Box-local units.
    */
   image?: { x: number; y: number; w: number; h: number };
+  /** Size of the object relative to desktop; scales its shadow. Default 1. */
+  shadowScale?: number;
 };
 
 export type StageLayout = {
@@ -89,6 +91,7 @@ export const MOBILE: StageLayout = {
     h: ENV_LAYER.h * ENV_S,
     rotate: 0,
     image: { x: 0, y: ENV_IMG.cropTop * ENV_S, w: ENV_IMG.w * ENV_S, h: ENV_IMG.h * ENV_S },
+    shadowScale: ENV_S,
   },
   ipod: {
     cx: -56 + 389.136 / 2,
@@ -98,6 +101,7 @@ export const MOBILE: StageLayout = {
     // Figma: 47.581deg in mobile vs -15.056deg baked into the export.
     rotate: -(47.581 - -15.056),
     image: { x: IPOD_IMG.x * IPOD_S, y: 0, w: IPOD_IMG.w * IPOD_S, h: IPOD_IMG.h * IPOD_S },
+    shadowScale: IPOD_S,
   },
   postcard: { cx: 199.6589, cy: 432.2088, scale: 379.8566589355469 / CARD.width, rotate: CARD_TILT },
 };

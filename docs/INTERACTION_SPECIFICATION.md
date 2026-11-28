@@ -89,6 +89,10 @@ The central design specification. One block per screen. A screen moves to **Appr
 | Scroll up | Card turns back | Same | Same, reversed |
 | Load | Scroll hint wheel nudges down, looping | 1.6s ease-in-out | Wheel still |
 
+**Shadows** (light from top-left, read from the photos)
+- Every object casts a two-layer shadow down-right: a tight contact shadow plus a soft ambient one, sized by how high it sits (placemat and paper shallow, iPod and wax seal deeper). Values in `src/screens/screen-01/shadows.ts`.
+- The postcard's resting shadow fades as it lifts; the in-air shadow takes over and also falls down-right.
+
 **Faces**
 - Front: Pattern PC + Offwhite PC + Ayushi Stamp + 5 lines (drawn in SVG from Figma coordinates).
 - Back: Pattern PC + Offwhite PC (per Ayushi, 2026-11-28). Copy to come.
@@ -104,4 +108,6 @@ The central design specification. One block per screen. A screen moves to **Appr
 - 2026-11-28 Mobile layout = Mobile A with Ayushi's edits (Ayushi).
 - 2026-11-28 v2: one screen only — scrolling changes/flips elements on this screen, never scrolls to another section (Ayushi).
 - 2026-11-28 v2: placemat and year stamp added from Figma; year stamp disappears once the flip starts (Ayushi).
+- 2026-11-28 Photoreal drop shadows on every object, consistent with the light source (Ayushi).
+- 2026-11-28 Mobile placement of placemat and seal deferred (Ayushi).
 - 2026-11-28 Flip must feel like real paper, matching the reference recording (Ayushi). Built as 32 bending strips with per-strip shading; flat faces at rest.

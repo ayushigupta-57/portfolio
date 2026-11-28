@@ -42,3 +42,14 @@
   perspective: 2600px;
   transform-style: preserve-3d;
 }
+
+/* Full-stage, never rotated, so drop shadows always fall away from the top-left light. */
+.shadowLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.shadowLayer > * {
+  pointer-events: auto;
+}
