@@ -1,0 +1,44 @@
+/* Pinned for one screen, plus one screen-height of scroll for the flip. */
+.section {
+  --flip-distance: 100svh;
+  position: relative;
+  height: calc(100svh + var(--flip-distance));
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  /* Matches the grass; shows only through the soft top/bottom edge of the image. */
+  background: #4f7a2c;
+}
+
+.grass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+.object {
+  position: absolute;
+  display: block;
+  max-width: none;
+  user-select: none;
+}
+
+.card {
+  position: absolute;
+  transform-origin: center;
+  perspective: 2600px;
+  transform-style: preserve-3d;
+}

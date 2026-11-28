@@ -1,0 +1,91 @@
+.root {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* ---- Resting faces ---- */
+.flat {
+  position: absolute;
+  inset: 0;
+}
+
+.root[data-state="front"] .flatBack,
+.root[data-state="back"] .flatFront,
+.root[data-state="turning"] .flat {
+  visibility: hidden;
+}
+
+/* ---- Bending card ---- */
+.flipper {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.root:not([data-state="turning"]) .flipper {
+  visibility: hidden;
+}
+
+.anchor {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.strip {
+  position: absolute;
+  top: 0;
+  transform-style: preserve-3d;
+}
+
+.stripFace {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.stripFace {
+  --shade-l: var(--sl, 0);
+  --shade-r: var(--sr, 0);
+}
+
+/* The back face is mirrored, so its left edge is the strip's right edge. */
+.stripBack {
+  transform: rotateY(180deg);
+  --shade-l: var(--sr, 0);
+  --shade-r: var(--sl, 0);
+}
+
+/* Soft shadow on the grass while the card is in the air. */
+.shadow {
+  position: absolute;
+  inset: 4% 3%;
+  background: rgba(10, 30, 0, 0.9);
+  border-radius: 6px;
+  filter: blur(28px);
+  opacity: 0;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+
+/* Copy goes here later; positions to be set from the Figma text layers. */
+.frontText,
+.backText {
+  position: absolute;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,0 +1,214 @@
+import { useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { motion, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
+import { CARD } from "./layout";
+import { STRIPS_PER_HALF, poseAt, shadeFor } from "./paperFlip";
+import styles from "./Postcard.module.css";
+
+const A = import.meta.env.BASE_URL + "assets/screen-01/";
+
+type Props = {
+  /** 0 = front showing, 1 = back showing. Driven by scroll. */
+  progress: MotionValue<number>;
+  reducedMotion: boolean;
+};
+
+const W = CARD.width;
+const H = CARD.height;
+const STRIP_W = W / (STRIPS_PER_HALF * 2);
+const OVERLAP = 0.6; // hides hairline seams between strips
+
+const img = (name: string) =>
+  `image-set(url("${A}${name}@1x.webp") 1x, url("${A}${name}@2x.webp") 2x)`;
+
+const linesSvg =
+  "url(\"data:image/svg+xml," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">` +
+      CARD.lines
+        .map((l) => `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="#000" stroke-width="${CARD.lineWidth}"/>`)
+        .join("") +
+      "</svg>",
+  ) +
+  "\")";
+
+type Layer = { image: string; x: number; y: number; w: number; h: number };
+const box = (b: { cx: number; cy: number; w: number; h: number }) => ({ x: b.cx - b.w / 2, y: b.cy - b.h / 2, w: b.w, h: b.h });
+
+const FRONT: Layer[] = [
+  { image: img("stamp-ayushi"), ...box(CARD.stamp) },
+  { image: linesSvg, x: 0, y: 0, w: W, h: H },
+  { image: img("postcard-paper"), ...box(CARD.paper) },
+  { image: img("postcard-pattern"), x: 0, y: 0, w: W, h: H },
+];
+const BACK: Layer[] = [
+  { image: img("postcard-paper"), ...box(CARD.paper) },
+  { image: img("postcard-pattern"), x: 0, y: 0, w: W, h: H },
+];
+
+/** One face (or a slice of it) as stacked background layers, plus a shade layer on top. */
+function faceStyle(layers: Layer[], offsetX: number): CSSProperties {
+  // Shade blends from this strip's left edge to its right edge, so strips join smoothly.
+  const shade = "linear-gradient(to right, rgba(0,0,0,var(--shade-l,0)), rgba(0,0,0,var(--shade-r,0)))";
+  return {
+    backgroundImage: [shade, ...layers.map((l) => l.image)].join(","),
+    backgroundSize: ["100% 100%", ...layers.map((l) => `${l.w}px ${l.h}px`)].join(","),
+    backgroundPosition: ["0 0", ...layers.map((l) => `${l.x - offsetX}px ${l.y}px`)].join(","),
+    backgroundRepeat: "no-repeat",
+  };
+}
+
+/**
+ * Builds one chain of strips going outwards from the card's centre.
+ * side = 1 for the right half, -1 for the left half.
+ * Each strip is nested in the previous one, so small angles add up into a curve.
+ */
+function Chain({ side, register }: { side: 1 | -1; register: (side: 1 | -1, k: number, el: HTMLDivElement | null) => void }) {
+  let node: ReactNode = null;
+  for (let k = STRIPS_PER_HALF - 1; k >= 0; k--) {
+    // Card-space x of this strip's left edge.
+    const x0 = side === 1 ? W / 2 + k * STRIP_W : W / 2 - (k + 1) * STRIP_W;
+    // Seen from the back, this strip shows the mirrored slice.
+    const backX0 = W - x0 - STRIP_W;
+    const child = node;
+    node = (
+      <div
+        ref={(el) => register(side, k, el)}
+        className={styles.strip}
+        style={{
+          width: STRIP_W + OVERLAP,
+          height: H,
+          left: side === 1 ? (k === 0 ? 0 : STRIP_W) : -STRIP_W,
+          transformOrigin: side === 1 ? "0 50%" : "100% 50%",
+        }}
+      >
+        <div className={styles.stripFace} style={faceStyle(FRONT, x0)} />
+        <div className={`${styles.stripFace} ${styles.stripBack}`} style={faceStyle(BACK, backX0 - OVERLAP)} />
+        {child}
+      </div>
+    );
+  }
+  return <>{node}</>;
+}
+
+/**
+ * Two-sided postcard that turns over like real paper: the leading edge curls up,
+ * the card bows and lifts off the grass, then settles flat.
+ * Text slots are empty until copy is supplied.
+ */
+export function Postcard({ progress, reducedMotion }: Props) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const flipperRef = useRef<HTMLDivElement>(null);
+  const shadowRef = useRef<HTMLDivElement>(null);
+  const strips = useRef<{ 1: (HTMLDivElement | null)[]; [-1]: (HTMLDivElement | null)[] }>({ 1: [], [-1]: [] });
+
+  const register = useMemo(
+    () => (side: 1 | -1, k: number, el: HTMLDivElement | null) => {
+      strips.current[side][k] = el;
+    },
+    [],
+  );
+
+  const apply = (p: number) => {
+    const root = rootRef.current;
+    if (!root) return;
+    const state = p <= 0.0005 ? "front" : p >= 0.9995 ? "back" : "turning";
+    root.dataset.state = state;
+    if (state !== "turning") {
+      if (shadowRef.current) shadowRef.current.style.opacity = "0";
+      return;
+    }
+    const pose = poseAt(p, W);
+    if (flipperRef.current) {
+      flipperRef.current.style.transform = `translateZ(${pose.lift}px) rotateY(${pose.turn}deg)`;
+    }
+    // Orientation of every strip from far-left to far-right, then shade each
+    // strip as a gradient between the averages with its neighbours.
+    const n = STRIPS_PER_HALF;
+    const angles: number[] = new Array(n * 2);
+    let acc = 0;
+    pose.rightBends.forEach((b, k) => {
+      acc -= b; // right half curls towards the viewer
+      angles[n + k] = pose.turn + acc;
+      const el = strips.current[1][k];
+      if (el) el.style.transform = `rotateY(${-b}deg)`;
+    });
+    acc = 0;
+    pose.leftBends.forEach((b, k) => {
+      acc += b;
+      angles[n - 1 - k] = pose.turn + acc;
+      const el = strips.current[-1][k];
+      if (el) el.style.transform = `rotateY(${b}deg)`;
+    });
+    const edge = (i: number) => {
+      const a = angles[Math.max(0, i - 1)];
+      const b = angles[Math.min(angles.length - 1, i)];
+      return shadeFor((a + b) / 2);
+    };
+    for (let i = 0; i < angles.length; i++) {
+      const el = i >= n ? strips.current[1][i - n] : strips.current[-1][n - 1 - i];
+      if (!el) continue;
+      // Each strip carries both faces; the back face is mirrored, so swap its edges.
+      const l = edge(i), r = edge(i + 1);
+      el.style.setProperty("--sl", l.toFixed(3));
+      el.style.setProperty("--sr", r.toFixed(3));
+    }
+    const sh = shadowRef.current;
+    if (sh) {
+      const spread = Math.max(0.2, Math.abs(Math.cos((pose.turn * Math.PI) / 180)));
+      sh.style.opacity = (0.62 * pose.air).toFixed(3);
+      // Sits far below the card in depth so a bowed edge never dips under it;
+      // the scale cancels the perspective shrink (2600px perspective, 600px back).
+      sh.style.transform = `translateZ(-600px) scale(1.2308) translate(${pose.air * 70}px, ${pose.air * 90}px) scaleX(${spread})`;
+    }
+  };
+
+  useMotionValueEvent(progress, "change", (p) => {
+    if (!reducedMotion) apply(p);
+  });
+  useLayoutEffect(() => {
+    if (!reducedMotion) apply(progress.get());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reducedMotion]);
+
+  // Reduced motion: no turning. The back fades in over the still-opaque front.
+  const frontOpacity = useTransform(progress, [0.59, 0.6], [1, 0]);
+  const backOpacity = useTransform(progress, [0.4, 0.6], [0, 1]);
+
+  if (reducedMotion) {
+    return (
+      <div className={styles.root} data-state="static">
+        <motion.div className={styles.flat} style={{ ...faceStyle(FRONT, 0), opacity: frontOpacity }}>
+          <div className={styles.frontText} data-slot="postcard-front-text" />
+        </motion.div>
+        <motion.div className={styles.flat} style={{ ...faceStyle(BACK, 0), opacity: backOpacity }}>
+          <div className={styles.backText} data-slot="postcard-back-text" />
+        </motion.div>
+        <span className={styles.srOnly}>Postcard with a stamp showing a photo of Ayushi Gupta.</span>
+      </div>
+    );
+  }
+
+  return (
+    <div ref={rootRef} className={styles.root} data-state="front">
+      <div ref={shadowRef} className={styles.shadow} aria-hidden="true" />
+
+      {/* Flat faces at rest: crisp, no strip seams. */}
+      <div className={`${styles.flat} ${styles.flatFront}`} style={faceStyle(FRONT, 0)}>
+        <div className={styles.frontText} data-slot="postcard-front-text" />
+      </div>
+      <div className={`${styles.flat} ${styles.flatBack}`} style={faceStyle(BACK, 0)}>
+        <div className={styles.backText} data-slot="postcard-back-text" />
+      </div>
+
+      {/* Bending card, only while turning. */}
+      <div ref={flipperRef} className={styles.flipper} aria-hidden="true">
+        <div className={styles.anchor}>
+          <Chain side={1} register={register} />
+          <Chain side={-1} register={register} />
+        </div>
+      </div>
+
+      <span className={styles.srOnly}>Postcard with a stamp showing a photo of Ayushi Gupta.</span>
+    </div>
+  );
+}

@@ -1,0 +1,107 @@
+# Interaction Specification
+
+The central design specification. One block per screen. A screen moves to **Approved** only after you sign off on the summary; code starts after that.
+
+**Status key:** Not started · Awaiting reference · In analysis · Awaiting approval · Approved · Building · Built · Revised
+
+## Summary
+| ID | Screen | Status |
+|---|---|---|
+| S01 | Screen 1 — Postcard on the grass | Built (copy pending) |
+| S02 | Opening sequence | Awaiting reference — may be superseded by S01, to confirm |
+| S03 | Desk | Awaiting reference |
+| S04 | About letter | Awaiting reference |
+| S05 | Project postcard | Awaiting reference |
+| S06 | Case study | Awaiting reference |
+| S07 | Resume booklet | Awaiting reference |
+| S08 | Music play cards | Awaiting reference |
+| S09 | Illustrations | Awaiting reference |
+| S10 | Contact stamps | Awaiting reference |
+| S11 | Mystery notes | Awaiting reference |
+| S12 | Crayon mode | Awaiting reference |
+| S13 | Postcard studio | Awaiting reference |
+| S14 | Goodbye note | Awaiting reference |
+
+---
+
+## Template (copy per screen)
+
+### SXX — Screen name
+**Status:**
+**Purpose:**
+**Entry points:**
+**Exit points:**
+
+**Layout and positioning**
+- Desktop:
+- Tablet:
+- Mobile:
+
+**Interactive elements and states**
+| Element | Default | Hover | Focus | Active / pressed | Disabled | Touch |
+|---|---|---|---|---|---|---|
+
+**Animation and transitions**
+| Trigger | Motion | Duration / easing | Reduced-motion version |
+|---|---|---|---|
+
+**Keyboard**
+- Tab order:
+- Keys:
+
+**Screen reader**
+- Announced as:
+
+**Assets required:** (IDs from ASSET_INVENTORY.md)
+**References:** (links / filenames)
+**Open questions:**
+**Decisions log:**
+
+---
+
+<!-- Screen blocks are added below as references arrive. -->
+
+### S01 — Screen 1: Postcard on the grass
+**Status:** v2 built 2026-11-28 · front and back copy pending · placemat and seal not yet placed on mobile
+**Purpose:** First screen. Introduces Ayushi through a postcard that turns over as the visitor scrolls.
+**Entry points:** Page load (top of site).
+**Exit points:** None for now — the site is this one screen. Scrolling only drives changes on this screen; the page ends when the flip ends.
+
+**Layout and positioning** (all values from Figma, file "Resume and Portfolio")
+- Desktop: frame "Screen 1" (1440×1024). Artboard scaled to fit the viewport; grass fills any spare space.
+- Mobile: frame "Frame 8 / Mobile A — same angles" (390×844), as adjusted by Ayushi. Used for portrait viewports (width ÷ height < 0.8).
+- Tablet: uses mobile artboard in portrait, desktop in landscape. Not separately designed.
+- Layer order: grass → placemat → envelope → postcard → iPod → year stamp (wax seal).
+- Desktop artboard is anchored to the window's left edge (placemat and iPod are cropped at the frame's left edge); spare width on wide screens shows grass on the right.
+
+**Interactive elements and states**
+| Element | Default | Scroll | Touch | Keyboard |
+|---|---|---|---|---|
+| Postcard | Front (airmail border, stamp, divider, address lines) | Turns with scroll, ½ scroll = ½ turn | Same as scroll | Space / arrows / Page Down scroll as normal and drive the flip |
+| Scroll hint | Visible on load | Fades out over the first 8% of the flip | — | Hidden from screen readers (decorative) |
+| Year stamp (wax seal "2026") | Visible on the postcard's corner | Fades out with a slight lift over the first 6% of the scroll; returns when scrolled back to the top | Same | Alt text "Wax seal: 2026" |
+| Grass, placemat, envelope, iPod | Static | Static | Static | — |
+
+**Animation and transitions**
+| Trigger | Motion | Duration / easing | Reduced-motion version |
+|---|---|---|---|
+| Scroll through the pinned screen | Paper flip around the card's own tilted (13.3°) axis: right edge curls up first, card bows and lifts off the grass with a moving shadow, turns over, settles flat. Screen stays pinned | Tied 1:1 to scroll; one screen-height of scroll for the full turn | No rotation; back fades in over the front between 40–60% |
+| Scroll up | Card turns back | Same | Same, reversed |
+| Load | Scroll hint wheel nudges down, looping | 1.6s ease-in-out | Wheel still |
+
+**Faces**
+- Front: Pattern PC + Offwhite PC + Ayushi Stamp + 5 lines (drawn in SVG from Figma coordinates).
+- Back: Pattern PC + Offwhite PC (per Ayushi, 2026-11-28). Copy to come.
+
+**Screen reader:** Section labelled "Postcard". Stamp alt "Ayushi Gupta". Other artwork decorative. Both faces' text will be real text, front then back.
+
+**Assets required:** A001–A006 (see ASSET_INVENTORY.md)
+**References:** Figma "Resume and Portfolio" → page Portfolio-Homepage → "Screen 1", "Frame 8 / Mobile A — same angles"
+**Open questions:** Front and back copy; final scroll-hint styling; what the next section is.
+**Decisions log:**
+- 2026-11-28 Flip is scroll-scrubbed, screen pinned during flip, reversible by scrolling up (Ayushi).
+- 2026-11-28 Back = off-white + airmail border; flip length = one screen-height; scroll hint added (Ayushi).
+- 2026-11-28 Mobile layout = Mobile A with Ayushi's edits (Ayushi).
+- 2026-11-28 v2: one screen only — scrolling changes/flips elements on this screen, never scrolls to another section (Ayushi).
+- 2026-11-28 v2: placemat and year stamp added from Figma; year stamp disappears once the flip starts (Ayushi).
+- 2026-11-28 Flip must feel like real paper, matching the reference recording (Ayushi). Built as 32 bending strips with per-strip shading; flat faces at rest.

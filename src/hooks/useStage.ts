@@ -1,0 +1,38 @@
+import { useEffect, useState } from "react";
+import { ANCHOR_LEFT, DESKTOP, MOBILE, MOBILE_MAX_ASPECT, type StageLayout } from "../screens/screen-01/layout";
+
+type Stage = { layout: StageLayout; scale: number; isMobile: boolean; left: number; top: number };
+
+function measure(): Stage {
+  const vw = window.innerWidth;
+  // Visual viewport height avoids mobile browser-bar jumps.
+  const vh = window.visualViewport?.height ?? window.innerHeight;
+  const isMobile = vw / vh < MOBILE_MAX_ASPECT;
+  const layout = isMobile ? MOBILE : DESKTOP;
+  // Fit the whole artboard inside the viewport; grass fills any spare space.
+  const scale = Math.min(vw / layout.width, vh / layout.height);
+  const spareX = vw - layout.width * scale;
+  const left = ANCHOR_LEFT[isMobile ? "mobile" : "desktop"] ? 0 : spareX / 2;
+  const top = (vh - layout.height * scale) / 2;
+  return { layout, scale, isMobile, left, top };
+}
+
+/** Picks the desktop or mobile artboard and the scale to fit the viewport. */
+export function useStage(): Stage {
+  const [stage, setStage] = useState(measure);
+  useEffect(() => {
+    let frame = 0;
+    const onResize = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setStage(measure()));
+    };
+    window.addEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+    };
+  }, []);
+  return stage;
+}

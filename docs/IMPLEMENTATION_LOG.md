@@ -1,0 +1,86 @@
+# Implementation Log
+
+Newest first. Every entry: what changed, what was decided, by whom, what's next.
+
+---
+
+## 2026-11-28 — Screen 1 v2
+
+**Changed (Ayushi's direction)**
+- Single screen: removed the "next section" placeholder. Scrolling only turns the postcard; the page ends with the flip.
+- Added placemat and year stamp (wax seal) from Figma. Seal fades out as the flip starts and returns at the top.
+- Paper-style flip (from the reference recording): leading-edge curl, bow, lift, moving shadow.
+
+**Fixed**
+- Exports are cropped to the Figma frame, so images now use the layers' visible render bounds. iPod had been drawn ~8% too large and envelope ~2% stretched (also in v1).
+- Desktop artboard anchored left so the cropped placemat meets the window edge.
+
+**Checked**: pixel comparison with Figma "Screen 1" (all objects within ~1px); 390×844, 1366×768, 1440×1024, 1920×1080; reduced motion.
+
+**Versions**: v1 source kept at `versions/screen-01-v1-source.zip`; v1 and v2 previews both kept.
+
+**Open**: placemat and seal not yet placed on Mobile A; on screens wider than 1440×1024 proportion the scene sits left with extra grass on the right.
+
+---
+
+## 2026-11-28 — Screen 1 built
+
+**Direction set (Ayushi)**
+- Reference: Aarya Shah's portfolio (Wall of Portfolios) for interaction, navigation and tone — patterns, not its signature visuals.
+- Navigation leaning towards a guided scroll; Screen 1 is the first scroll scene. IA doc to be revised once the next screens are known.
+
+**Built**
+- Vite 8 + React 19 + TypeScript + Motion 14. Project lives in Ayushi's `Portfolio Assets` folder.
+- S01: desktop + mobile layouts from Figma, scroll-scrubbed pinned postcard flip, back face, scroll hint, reduced-motion fade, placeholder next section.
+- Asset script: un-tilts postcard pieces, outputs 1x/2x WebP (~1 MB total at 2x).
+
+**Checked**
+- Chrome at 1440×1024, 1366×768, 390×844 (2x), and 390×844 with reduced motion, at 0/25/50/75/100% of the flip. Matches Figma placement; reduced-motion back-face bug found and fixed.
+
+**Known gaps**
+- Grass on mobile is a centre crop of the desktop export, so it differs slightly from the Figma mobile frame.
+- Scroll-hint styling is provisional.
+- Not yet tested on a real phone or in Safari/Firefox.
+
+**Next**
+- Ayushi: review preview; send front/back copy and the next screen.
+
+---
+
+## 2026-11-23 — Project setup (no website code yet)
+
+**Repository inspection**
+- `ayushigupta-57/portfolio` (GitHub, public) contains one commit and one file: `Ayushi Gupta- UXDesignerResume.pdf`.
+- No code, no package.json, no config. **Greenfield project.**
+
+**Created**
+- `docs/` with the six project documents.
+- Initial IA (text in INFORMATION_ARCHITECTURE.md, visual map on FigJam).
+
+**Decided (by Ayushi, in the brief)**
+- Concept, roles, process, implementation rules.
+- Starting stack: React, Vite, TypeScript, CSS Modules, Motion, Canvas, Supabase (only if needed), Vercel.
+
+**Proposed, awaiting approval**
+- Case studies and Postcard studio get their own URLs; other objects are overlays on the Desk.
+- Dependency list below.
+
+**Dependencies (candidates — nothing installed)**
+| Package | Latest | Need | Status |
+|---|---|---|---|
+| react, react-dom | 19.3 | Core | Decided |
+| vite | 8.3 | Build | Decided |
+| typescript | 7.0 | Language | Decided |
+| motion | 14.14 | Animation, gestures, drag, layout transitions | Decided |
+| react-router | 8.5 | Deep links for case studies / studio | Provisional — depends on IA approval |
+| Canvas API (built-in) | — | Crayon + studio drawing, PNG export via `toBlob` | Decided |
+| perfect-freehand | 1.2 | Pressure-aware stroke shapes | Provisional — test against crayon reference first; a texture-stamp brush may suit wax crayon better |
+| @supabase/supabase-js | 2.119 | Goodbye note storage (text + drawing images) | Deferred until S14 |
+| vite-imagetools or sharp | 12.0 | Responsive WebP/AVIF generation | Provisional |
+| ESLint + Prettier | — | Code quality | Provisional |
+| Vitest + Testing Library | — | Tests for drawing/export logic | Provisional |
+| Lottie / video | — | Only if the envelope reference needs frame-based animation | Not needed yet |
+
+**Next**
+- Ayushi to review IA and answer open questions Q1–Q10 where possible.
+- Ayushi to send first screen reference.

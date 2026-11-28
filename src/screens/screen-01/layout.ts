@@ -1,0 +1,113 @@
+/**
+ * Screen 01 layout — values come straight from Figma
+ * (file "Resume and Portfolio": frame "Screen 1" for desktop,
+ * "Frame 8 / Mobile A — same angles" for mobile).
+ *
+ * Units are Figma pixels inside each artboard. The stage is scaled to fit
+ * the viewport, so these never need converting by hand.
+ *
+ * Rotation: Figma measures counter-clockwise, CSS clockwise. Values here are
+ * already CSS degrees.
+ */
+
+export type Box = {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  rotate: number;
+  /**
+   * Where the image sits inside the box, when the export was cropped by the
+   * Figma frame edge and so covers only part of the layer. Box-local units.
+   */
+  image?: { x: number; y: number; w: number; h: number };
+};
+
+export type StageLayout = {
+  width: number;
+  height: number;
+  envelope: Box;
+  ipod: Box;
+  /** Optional: not yet placed in the mobile frame. */
+  placemat?: Box;
+  /** Wax seal; disappears as soon as the flip starts. */
+  yearStamp?: Box;
+  /** Card centre, scale relative to the desktop card, and tilt. */
+  postcard: { cx: number; cy: number; scale: number; rotate: number };
+};
+
+/** Postcard in its own upright coordinates (desktop size, Figma units). */
+export const CARD = {
+  width: 844.1259155273438,
+  height: 613.9857788085938,
+  paper: { cx: 422.5627, cy: 306.9928, w: 785.0472, h: 549.6832 },
+  stamp: { cx: 684.4129, cy: 161.2751, w: 223.1784, h: 223.1784 },
+  lineWidth: 2,
+  lines: [
+    { x1: 401.5359, y1: 194.9818, x2: 401.5359, y2: 506.1232 }, // divider
+    { x1: 454.6063, y1: 359.8868, x2: 755.007, y2: 359.8868 }, // address 1
+    { x1: 454.606, y1: 422.1152, x2: 755.0067, y2: 422.1152 }, // address 2
+    { x1: 454.6049, y1: 484.343, x2: 755.0055, y2: 484.343 }, // address 3
+    { x1: 66.0875, y1: 549.6828, x2: 266.3547, y2: 549.6828 }, // signature
+  ],
+} as const;
+
+const CARD_TILT = -13.327794081491886;
+
+// Exports are cropped to the desktop frame ("Screen 1"), so each PNG matches the
+// layer's visible render bounds there, not its full layer box:
+//  - Envelope: exported when its top was at y = -17 (now -20), so the image's
+//    first row is 17 units below the envelope's true top. Image 961.5 x 866.5.
+//  - iPod: layer box (-46, 339, 623.5 x 735.3); the export is only the visible
+//    part, 577.5 x 685, starting 46 units in from the layer's left edge.
+const ENV_IMG = { w: 961.5, h: 866.5, cropTop: 17 };
+const ENV_LAYER = { w: 961.011, h: 883.298 };
+const IPOD_LAYER = { w: 623.475, h: 735.29 };
+const IPOD_IMG = { x: 46, y: 0, w: 577.5, h: 685 };
+
+export const DESKTOP: StageLayout = {
+  width: 1440,
+  height: 1024,
+  envelope: { cx: 51 + ENV_IMG.w / 2, cy: -20 + ENV_IMG.cropTop + ENV_IMG.h / 2, w: ENV_IMG.w, h: ENV_IMG.h, rotate: 0 },
+  ipod: { cx: IPOD_IMG.w / 2, cy: 339 + IPOD_IMG.h / 2, w: IPOD_IMG.w, h: IPOD_IMG.h, rotate: 0 },
+  postcard: { cx: 881.4642, cy: 589.7442, scale: 1, rotate: CARD_TILT },
+  placemat: { cx: 1185 / 2, cy: 1024 / 2, w: 1185, h: 1024, rotate: 0 },
+  yearStamp: { cx: 1153 + 287 / 2, cy: 650 + 306 / 2, w: 287, h: 306, rotate: 0 },
+};
+
+// Mobile A reuses the desktop exports, scaled and (for the iPod) re-rotated.
+// The box is the full layer; the image sits inside it where it was cropped.
+const ENV_S = 422.41 / 960.02;
+const IPOD_S = 234.58 / 475.2;
+export const MOBILE: StageLayout = {
+  width: 390,
+  height: 844,
+  envelope: {
+    cx: -89 + (ENV_LAYER.w * ENV_S) / 2,
+    cy: 32 + (ENV_LAYER.h * ENV_S) / 2,
+    w: ENV_LAYER.w * ENV_S,
+    h: ENV_LAYER.h * ENV_S,
+    rotate: 0,
+    image: { x: 0, y: ENV_IMG.cropTop * ENV_S, w: ENV_IMG.w * ENV_S, h: ENV_IMG.h * ENV_S },
+  },
+  ipod: {
+    cx: -56 + 389.136 / 2,
+    cy: 481 + 384.157 / 2,
+    w: IPOD_LAYER.w * IPOD_S,
+    h: IPOD_LAYER.h * IPOD_S,
+    // Figma: 47.581deg in mobile vs -15.056deg baked into the export.
+    rotate: -(47.581 - -15.056),
+    image: { x: IPOD_IMG.x * IPOD_S, y: 0, w: IPOD_IMG.w * IPOD_S, h: IPOD_IMG.h * IPOD_S },
+  },
+  postcard: { cx: 199.6589, cy: 432.2088, scale: 379.8566589355469 / CARD.width, rotate: CARD_TILT },
+};
+
+/**
+ * Horizontal anchoring of the artboard when the window is wider than it.
+ * Desktop is anchored left because the placemat and iPod are cropped at the
+ * frame's left edge and must meet the window edge.
+ */
+export const ANCHOR_LEFT = { desktop: true, mobile: false } as const;
+
+/** Portrait viewports use the mobile artboard. */
+export const MOBILE_MAX_ASPECT = 0.8;
