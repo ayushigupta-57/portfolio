@@ -183,3 +183,4 @@ Scroll stages (desktop): 1 flip → 2 drag-out → 3 project cards spread across
 - 2026-11-30: Oral Care Ecosystem — added the Service Blueprint slide (Figma 356:485) after "The System Design", before the kiosk slide.
 - 2026-11-30: Oracare app heading "Oracare: Dental Companion App"; Platform fact removed; Status "Android APK".
 - 2026-11-30: Spread now holds for two screens of scroll before the cards gather (6 stages on desktop). Decorative artwork no longer takes clicks: the iPod image's transparent box was covering most of the resume.
+- 2026-11-30: Added a full screen of rest after the drag-out (7 stages on desktop) so the resume can be clicked; before, the resume was only clickable in a ~40px band between the drag-out ending and the spread starting.

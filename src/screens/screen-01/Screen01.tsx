@@ -124,10 +124,13 @@ export function Screen01() {
 
   // Scroll is split into stages: the flip, the drag-out (if this layout has it),
   // then the view slides down the world to the contact area.
-  // Desktop: flip → drag-out → cards spread across the table → spread holds still
-  // (two screens of scroll to look at them) → cards gather back and the view slides down to contact.
+  // Desktop: flip → drag-out → a screen of rest with the resume out (click it here)
+  // → cards spread across the table → spread holds still (two screens of scroll to
+  // look at them) → cards gather back and the view slides down to contact.
   // Mobile (no drag-out yet): flip → slide down to contact.
-  const stages = layout.dragOut ? 6 : 2;
+  const stages = layout.dragOut ? 7 : 2;
+  /** Stage in which the project cards spread out. */
+  const SPREAD_STAGE = 3;
   // Each stage completes slightly before its end (3% slack): browsers with display
   // scaling (e.g. Windows at 125%) can stop a fraction of a pixel short of the
   // bottom, which would otherwise leave the last stage unfinished.
@@ -145,7 +148,7 @@ export function Screen01() {
   const spreadRaw = useTransform(scrollYProgress, (p) => {
     if (!layout.dragOut) return 0;
     const gather = Math.min(1, stageP(p, stages - 1) / GATHER);
-    return stageP(p, 2) * (1 - gather);
+    return stageP(p, SPREAD_STAGE) * (1 - gather);
   });
   const spreadP = useSpring(spreadRaw, { stiffness: 160, damping: 30, mass: 0.6, restDelta: 0.0005 });
   const contactP = useTransform(contactRaw, (v) => Math.max(0, (v - GATHER) / (1 - GATHER)));
@@ -161,7 +164,7 @@ export function Screen01() {
     const el = sectionRef.current;
     if (!el) return;
     const total = el.offsetHeight - window.innerHeight;
-    window.scrollTo(0, total * (3.5 / stages));
+    window.scrollTo(0, total * ((SPREAD_STAGE + 1.5) / stages));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
