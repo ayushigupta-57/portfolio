@@ -3,6 +3,8 @@ import { BREEZY } from "./breezy";
 import styles from "./CaseStudy.module.css";
 import "@fontsource/fraunces/600.css";
 import "@fontsource/fraunces/400-italic.css";
+import "@fontsource/fraunces/400.css";
+import "@fontsource/oswald/600.css";
 
 const A = import.meta.env.BASE_URL + "work/breezy/";
 
@@ -100,17 +102,11 @@ export function CaseStudy() {
       </nav>
 
       <header className={styles.intro}>
+        <div className={styles.masthead}>
+          <h1 className={styles.headline}>{BREEZY.intro.heading}</h1>
+        </div>
         <p className={styles.kicker}>{BREEZY.intro.kicker}</p>
-        <h1 className={styles.headline}>{BREEZY.intro.heading}</h1>
         <p className={styles.dek}>{BREEZY.intro.oneLiner}</p>
-        <dl className={styles.meta}>
-          {BREEZY.intro.meta.map((m) => (
-            <div key={m.label}>
-              <dt>{m.label}</dt>
-              <dd>{m.value}</dd>
-            </div>
-          ))}
-        </dl>
         <div className={styles.summary}>
           {BREEZY.intro.summary.map((p, i) => (
             <p key={i}>{p}</p>
@@ -121,7 +117,30 @@ export function CaseStudy() {
             {BREEZY.intro.play.label} <span aria-hidden="true">↗</span>
           </a>
         )}
-        <p className={styles.startHint} aria-hidden="true">The story ↓</p>
+
+        <dl className={styles.stats}>
+          {BREEZY.intro.stats.map((m) => (
+            <div key={m.label} className={styles.stat}>
+              <dt className={styles.ruled}>{m.label}</dt>
+              <dd>
+                <span className={styles.figure}>{m.value}</span>
+                <span className={styles.caption}>{m.caption}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <section className={styles.role} aria-labelledby="my-role">
+          <h2 id="my-role" className={styles.ruled}>My role</h2>
+          <ol>
+            {BREEZY.intro.role.map((r) => (
+              <li key={r.title}>
+                <strong>{r.title}</strong>
+                <span>{r.text}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
       </header>
 
       <main className={styles.deck} ref={deckRef}>
