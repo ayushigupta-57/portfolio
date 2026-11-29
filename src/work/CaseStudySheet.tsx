@@ -146,7 +146,7 @@ export function CaseStudySheet({
                       draggable={false}
                     />
                     <span className={styles.moreName}>
-                      {p.name ?? p.title} {url ? <span aria-hidden="true">→</span> : null}
+                      {p.name ?? p.title}
                     </span>
                     {!url && <span className={styles.moreSoon}>Case study coming soon</span>}
                   </button>

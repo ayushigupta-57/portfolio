@@ -247,6 +247,15 @@
 .moreName {
   font-size: 18px;
   font-weight: 700;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.2s;
+}
+
+/* Open case studies: the name underlines on hover/focus. */
+.moreCard:not([data-soon="true"]):hover .moreName,
+.moreCard:not([data-soon="true"]):focus-visible .moreName {
+  text-decoration-color: currentColor;
 }
 
 .moreSoon {
