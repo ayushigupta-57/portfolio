@@ -9,6 +9,10 @@
   background: rgba(30, 36, 18, 0.16);
 }
 
+.overlay:focus {
+  outline: none;
+}
+
 /* PROVISIONAL styling for the close button — no reference yet. */
 .close {
   position: fixed;

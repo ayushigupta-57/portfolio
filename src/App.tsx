@@ -1,9 +1,7 @@
 import { Screen01 } from "./screens/screen-01/Screen01";
-import { CaseStudy } from "./work/CaseStudy";
 
 export default function App() {
-  // Case studies live at /work/<name>; everything else is the table.
-  if (window.location.pathname.replace(/\/$/, "") === "/work/breezy") return <CaseStudy />;
+  // Case studies (/work/<name>) open over the table, so every address renders the table.
   return (
     <main>
       {/* Visually hidden page title for screen readers; final wording TBD with Ayushi. */}

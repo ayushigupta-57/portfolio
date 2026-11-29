@@ -27,6 +27,8 @@ type Props = {
   progress: MotionValue<number>;
   reducedMotion: boolean;
   onOpenResume: () => void;
+  /** Opens one of my own case studies (internal /work/... links) over the table. */
+  onOpenProject: (url: string) => void;
   /** Scroll stage 3: 0 = cards on the table, 1 = spread across the table. */
   spread: MotionValue<number>;
   /** Stop the "click me" cues once the visitor has opened something. */
@@ -74,7 +76,7 @@ function place(el: HTMLElement | null, pose: Pose, live: Live, j = { x: 0, y: 0,
  * the postcard in stop-motion frames, then the project cards fan out one by one.
  * Scrolling back runs the same frames in reverse.
  */
-export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, spread, hinted, onReadyChange }: Props) {
+export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onOpenProject, spread, hinted, onReadyChange }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const resumeRef = useRef<HTMLDivElement>(null);
   const projectRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -162,8 +164,8 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, spr
                 if (rootRef.current?.dataset.spread !== "open") return;
                 const url = PROJECT_DATA[i]?.caseStudyUrl;
                 if (!url) return;
-                // Own case studies open in this tab; outside links in a new one.
-                if (url.startsWith("/")) window.location.href = url;
+                // Own case studies open over the table; outside links in a new tab.
+                if (url.startsWith("/")) onOpenProject(url);
                 else window.open(url, "_blank", "noopener");
               }}
               title={PROJECT_DATA[i]?.caseStudyUrl ? "Open case study" : "Case study coming soon"}

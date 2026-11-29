@@ -1,0 +1,199 @@
+/* Case study sheet: off-white paper over the blurred table, like the resume letter. */
+.wrap {
+  min-height: 100%;
+  padding: clamp(56px, 7vh, 88px) clamp(16px, 4vw, 64px) clamp(48px, 8vh, 96px);
+  display: flex;
+  justify-content: center;
+}
+
+.sheet {
+  position: relative;
+  width: min(1180px, 100%);
+  background: #fbf8f0; /* matches the slides' paper */
+  color: #1f1d1a;
+  border-radius: 6px;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.12),
+    0 24px 60px rgba(0, 0, 0, 0.22);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Back pill, fixed in the top-left corner (over the blurred table on wide screens). */
+.back {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f1d1a;
+  font: inherit;
+  font-size: 14px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+}
+
+.back:hover,
+.backBottom:hover {
+  background: #f1ece2;
+}
+
+.back:focus-visible,
+.backBottom:focus-visible,
+.note a:focus-visible {
+  outline: 3px solid #b8342b;
+  outline-offset: 3px;
+}
+
+/* Opening: title + two sentences on the left, postmarked card on the right,
+   then a row of facts and a small note. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 48px;
+  padding: clamp(32px, 5vw, 64px) clamp(24px, 6vw, 88px) clamp(40px, 5vw, 64px);
+}
+
+.heroText {
+  align-self: end;
+  max-width: 600px;
+}
+
+.title {
+  margin: 0 0 16px;
+  font-size: clamp(34px, 4vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.description {
+  margin: 0;
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.6;
+  color: #4a4640;
+}
+
+.stamp {
+  position: relative;
+  grid-row: 1;
+  grid-column: 2;
+  width: clamp(130px, 15vw, 190px);
+  align-self: start;
+}
+
+.stamp img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: rotate(3deg);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.18));
+}
+
+.postmark {
+  position: absolute;
+  z-index: 1;
+  left: -58%;
+  top: 34%;
+  width: 90%;
+  color: rgba(52, 58, 110, 0.7);
+  pointer-events: none;
+}
+
+.facts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 48px;
+  margin: 48px 0 0;
+}
+
+.facts dt {
+  font-size: 12px;
+  color: #8a847a;
+  margin-bottom: 4px;
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.note {
+  grid-column: 1 / -1;
+  margin: 28px 0 0;
+  font-size: 13px;
+  color: #8a847a;
+}
+
+.note a {
+  color: #1f1d1a;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+/* Chapters: Ayushi's frames, edge to edge on the paper. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 4vw, 56px);
+}
+
+.chapter {
+  display: flex;
+  flex-direction: column;
+}
+
+.figure {
+  margin: 0;
+}
+
+.figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0 56px;
+}
+
+.backBottom {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid #d9d2c4;
+  border-radius: 999px;
+  background: transparent;
+  color: #1f1d1a;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+  .stamp {
+    grid-row: auto;
+    grid-column: 1;
+    width: 120px;
+    margin: 0 0 24px auto;
+    order: -1;
+  }
+  .facts {
+    gap: 16px 32px;
+  }
+}

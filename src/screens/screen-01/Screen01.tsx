@@ -1,10 +1,11 @@
-import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { Img } from "../../components/Img";
 import { useStage } from "../../hooks/useStage";
 import { ContactArea } from "../contact/ContactScreen";
 import { DragOut } from "./DragOut";
 import { Overlay } from "./Overlay";
+import { CaseStudySheet } from "../../work/CaseStudySheet";
 import { ResumeLetter } from "./ResumeLetter";
 import { CARD, type Box } from "./layout";
 import { Postcard } from "./Postcard";
@@ -74,14 +75,40 @@ export function Screen01() {
 
   const { postcard: pc } = layout;
 
-  const [panel, setPanel] = useState<null | "resume" | "projects">(null);
+  // Case studies have their own address (/work/breezy) so a link can open one directly.
+  const CASE_PATH = "/work/breezy";
+  const atCasePath = () => window.location.pathname.replace(/\/$/, "") === CASE_PATH;
+  const [panel, setPanel] = useState<null | "resume" | "breezy">(() => (atCasePath() ? "breezy" : null));
   const [hinted, setHinted] = useState(false);
   const [landed, setLanded] = useState(false);
-  const openPanel = (which: "resume" | "projects") => {
+  const openPanel = (which: "resume" | "breezy") => {
     setPanel(which);
     setHinted(true);
   };
-  const closePanel = useCallback(() => setPanel(null), []);
+  const openCaseStudy = (url: string) => {
+    if (url.replace(/\/$/, "") !== CASE_PATH) return;
+    history.pushState({ caseStudy: true }, "", CASE_PATH);
+    openPanel("breezy");
+  };
+  const closePanel = useCallback(() => {
+    if (atCasePath()) {
+      // Opened from the table: step back in history. Opened from a link: just drop the address.
+      if ((history.state as { caseStudy?: boolean } | null)?.caseStudy) {
+        history.back();
+        return; // popstate closes it
+      }
+      history.replaceState(null, "", "/");
+    }
+    setPanel(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Browser back/forward opens and closes the case study.
+  useEffect(() => {
+    const onPop = () => setPanel((p) => (atCasePath() ? "breezy" : p === "breezy" ? null : p));
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Scroll is split into stages: the flip, the drag-out (if this layout has it),
   // then the view slides down the world to the contact area.
@@ -116,8 +143,9 @@ export function Screen01() {
   // Back from a case study (?return=work): jump straight to the open project spread.
   useLayoutEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    if (q.get("return") !== "work" || !layout.dragOut) return;
-    history.replaceState(null, "", window.location.pathname);
+    // Also when the page is opened at a case study's address: the spread waits behind it.
+    if ((q.get("return") !== "work" && !atCasePath()) || !layout.dragOut) return;
+    if (!atCasePath()) history.replaceState(null, "", window.location.pathname);
     const el = sectionRef.current;
     if (!el) return;
     const total = el.offsetHeight - window.innerHeight;
@@ -173,6 +201,7 @@ export function Screen01() {
               progress={dragP}
               reducedMotion={reducedMotion}
               onOpenResume={() => openPanel("resume")}
+              onOpenProject={openCaseStudy}
               spread={spreadP}
               hinted={hinted}
               onReadyChange={setLanded}
@@ -214,6 +243,10 @@ export function Screen01() {
 
       <Overlay open={panel === "resume"} onClose={closePanel} label="Resume" reducedMotion={reducedMotion}>
         <ResumeLetter reducedMotion={reducedMotion} />
+      </Overlay>
+
+      <Overlay open={panel === "breezy"} onClose={closePanel} label="Breezy case study" reducedMotion={reducedMotion} showClose={false}>
+        <CaseStudySheet reducedMotion={reducedMotion} onBack={closePanel} />
       </Overlay>
 
     </section>

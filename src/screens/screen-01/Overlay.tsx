@@ -9,6 +9,8 @@ type Props = {
   label: string;
   children: ReactNode;
   reducedMotion: boolean;
+  /** Show the round × button. Off when the content has its own Back button. */
+  showClose?: boolean;
 };
 
 /**
@@ -16,8 +18,9 @@ type Props = {
  * the content. Closes with the × button, Escape, or a click on the blurred area.
  * Locks page scroll (so the postcard doesn't move) while open.
  */
-export function Overlay({ open, onClose, label, children, reducedMotion }: Props) {
+export function Overlay({ open, onClose, label, children, reducedMotion, showClose = true }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<Element | null>(null);
 
   useEffect(() => {
@@ -26,7 +29,7 @@ export function Overlay({ open, onClose, label, children, reducedMotion }: Props
     const html = document.documentElement;
     const prev = html.style.overflow;
     html.style.overflow = "hidden";
-    closeRef.current?.focus({ preventScroll: true });
+    (closeRef.current ?? dialogRef.current)?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => {
@@ -41,6 +44,8 @@ export function Overlay({ open, onClose, label, children, reducedMotion }: Props
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={dialogRef}
+          tabIndex={-1}
           className={styles.overlay}
           role="dialog"
           aria-modal="true"
@@ -54,11 +59,13 @@ export function Overlay({ open, onClose, label, children, reducedMotion }: Props
             if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.backdrop) onClose();
           }}
         >
+          {showClose && (
           <button ref={closeRef} className={styles.close} onClick={onClose} aria-label="Close">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
           </button>
+          )}
           {children}
         </motion.div>
       )}

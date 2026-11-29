@@ -12,7 +12,7 @@ The central design specification. One block per screen. A screen moves to **Appr
 | S03 | Desk | Awaiting reference |
 | S04 | About letter | Awaiting reference |
 | S05 | Project postcard | Awaiting reference |
-| S06 | Case study | Awaiting reference |
+| S06 | Case study | Built (overlay, fade-in on scroll) |
 | S07 | Resume booklet | Awaiting reference |
 | S08 | Music play cards | Awaiting reference |
 | S09 | Illustrations | Awaiting reference |
@@ -165,10 +165,9 @@ Scroll stages (desktop): 1 flip → 2 drag-out → 3 project cards spread across
 - Mobile: flip → contact (no resume/cards on mobile yet).
 
 ### Case study — Breezy (`/work/breezy`)
-**Status:** Built 2026-11-29. Content: Figma "Breezy / v4 story deck (off-white)", 19 frames exported as 1920-wide images (1× for now), each with its words as hidden text for screen readers/search.
-- Opened from the Vadodara card (3rd card) in the project spread; same tab. "Back to the table" returns to the open project spread.
-- Chapter rail (left edge, slim): one bar per chapter (15), each bar's length proportional to its chapter's length (Ayushi), fills as you read, airmail red/blue alternating; hover/focus shows the chapter name; click jumps. Phones: a thin segmented bar along the top.
-- Left out for now: "12b Gameplay — video slot" (empty in Figma; needs the gameplay video). Character motion shown still (no animation in the Figma file).
-- 2026-11-29 Layout version B (default): dedicated left sidebar (190–240px) with "Case study / Breezy" and every chapter name always visible, bar lengths by chapter size, read chapters filled; deck in a centred column (max 1600px) on a light frame. Version A (full-width deck, hover labels) kept at `/work/breezy?layout=overlay`. Phones use the top segment bar in both.
-- 2026-11-29 Editorial opening above the slides (Ayushi): kicker, "Breezy" headline (Fraunces), italic one-liner, role/timeline/team/type, two-paragraph summary with drop cap, "Play Breezy ↗" (breezy-sage.vercel.app). Opening and slides share one centred column (max 1600px); the chapter sidebar sits in the left margin and appears only once the slides are on screen. "Case study / Breezy" title removed from the sidebar. Wording of the opening provisional until Ayushi approves.
-- 2026-11-29 Editorial pass (Ayushi's reference: printed masthead): BREEZY masthead between rules (Oswald), italic kicker, serif uppercase dek, centred summary, outlined "Play Breezy"; stats row (Timeline / Team / Games / Age group) with labels sitting on rules and vertical dividers; "My role" row (Experience / Interaction / Visual system). Each chapter is its own sheet with a gap between chapters; slides centred in the space right of the sidebar (max 1500px).
+**Status:** Rebuilt 2026-11-29 after Ayushi's new reference (Aarya Shah, Wall of Portfolios). The earlier separate page (chapter sidebar, editorial masthead) is retired; it stays in git history.
+- Opens like the resume: a sheet of paper rises over the table, the table blurred behind it. Opened from the Vadodara card (3rd card) in the project spread. The address changes to `/work/breezy` so the link can be shared; opening that link shows the table at the spread with the case study open.
+- Closes with "← Back" (fixed top-left), "Back to the table" at the end, Escape, a click on the blurred table, or the browser's back button. The table stays at the open spread.
+- Opening, written like the reference: title, two plain first-person sentences, a row of facts (Role, Team, Timeline, For, Status), a small note with "Play Breezy →". The project card sits top-right with wavy cancellation lines. Wording is a draft until Ayushi approves it.
+- Below: the 19 Figma frames (1920-wide images, words as hidden text). Each one fades in and rises slightly as it scrolls into view (once). Reduced motion: fade only.
+- Left out for now: the gameplay video slot; a "next project" row at the end (the reference has one) — not built without approval.

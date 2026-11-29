@@ -8,41 +8,35 @@ export type Chapter = { id: string; title: string; sections: Section[] };
 
 const s = (img: string, h: number, text: string): Section => ({ img, w: 1920, h, text });
 
+/** Opening of the case study, written the way the reference writes it:
+ *  a title, two plain first-person sentences, then a row of short facts. */
 export type Intro = {
-  kicker: string;
-  heading: string;
-  oneLiner: string;
-  /** Big figures row: value + short caption. */
-  stats: { label: string; value: string; caption: string }[];
-  /** My role: three areas, each with a short line. */
-  role: { title: string; text: string }[];
-  summary: string[];
+  title: string;
+  description: string;
+  facts: { label: string; value: string }[];
+  note: string;
   play?: { label: string; href: string };
+  /** The project card, shown postmarked beside the title. */
+  card: string;
 };
 
 export const BREEZY: { title: string; intro: Intro; chapters: Chapter[] } = {
   title: "Breezy — breathe easy",
-  // Editorial opening. Facts from Ayushi; wording provisional until she approves it.
+  // Facts from Ayushi; wording is a draft until she approves it.
   intro: {
-    kicker: "Academic project · Healthcare · Interaction & game design",
-    heading: "Breezy",
-    oneLiner: "Turning breathing practice into play",
-    stats: [
-      { label: "Timeline", value: "3 wks", caption: "From brief to working prototype" },
-      { label: "Team", value: "5", caption: "Designers, one shared kit" },
-      { label: "Games", value: "4", caption: "Four places, four kinds of breath" },
-      { label: "Age group", value: "5–10", caption: "Years, with an adult nearby" },
+    title: "Breezy",
+    description:
+      "A set of breathing games for children, played by blowing into a recorder flute, so daily breathing practice feels like play. We were a team of five; I shaped the experience, the visual system and the box it comes in.",
+    facts: [
+      { label: "Role", value: "Experience & visual design" },
+      { label: "Team", value: "5 designers" },
+      { label: "Timeline", value: "3 weeks" },
+      { label: "For", value: "Children aged 5–10" },
+      { label: "Status", value: "Working prototype" },
     ],
-    role: [
-      { title: "Experience", text: "The loop from breath to screen: how intensity and duration drive the game." },
-      { title: "Interaction", text: "Game UI, progression and the four worlds, shaped with the team." },
-      { title: "Visual system", text: "Brand, characters, illustration and the box the kit comes in." },
-    ],
-    summary: [
-      "Breathing practice is part of everyday care for children with mild breathing problems, but it is invisible and repetitive, so practice slips. Breezy makes each breath visible. A child blows into a recorder flute; a pressure sensor and an Arduino read the breath, and a frog hops, an owl glides, a bird sings or a garden grows in response.",
-      "Each of the four games practises a different kind of breath, and a quick soft-and-strong blow at the start sets every child's own range, so a short breath never feels like failing.",
-    ],
+    note: "Academic project. The games run in the browser with a flute, a pressure sensor and an Arduino.",
     play: { label: "Play Breezy", href: "https://breezy-sage.vercel.app" },
+    card: "project-3",
   },
   chapters: [
     { id: "intro", title: "Opening", sections: [s("01-hook", 1009, "Academic project · UX design. Healthcare · interaction design · game design. Breathe easy with Breezy!")] },
