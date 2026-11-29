@@ -33,7 +33,7 @@ export const ORACARE_APP: CaseStudy = {
         href: "https://www.figma.com/proto/5nXv7wLJ0kaUqbMaIUDJ2O/Oracare--Interface-for-Mobile?node-id=374-1189&p=f&viewport=25%2C131%2C0.06&t=8XqXtX7hKEdIXXsX-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=374%3A1174&page-id=426%3A4271",
       },
       {
-        label: "Daily use prototype",
+        label: "Daily user prototype",
         href: "https://www.figma.com/proto/5nXv7wLJ0kaUqbMaIUDJ2O/Oracare--Interface-for-Mobile?page-id=374%3A1173&node-id=439-3027&p=f&viewport=25%2C204%2C0.06&t=qqOP6eSpFFMvPSDd-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=439%3A3027",
       },
     ],
@@ -48,8 +48,8 @@ export const ORACARE_APP: CaseStudy = {
       id: "flows",
       title: "User flows",
       sections: [
-        s("05-flow-first", 1980, "Day one, at the dental camp: from scan to Home in eight steps, one decision per screen. Choose language, create profile, confirm scan, confirm location, select locality, caretaker details, time for reminders, Home. Every Not now or Don't allow still leads forward."),
-        s("06-flow-daily", 2000, "Every day after, one tap to check in: a reminder becomes a finished routine, and points become money off a visit. Reminder, guided routine, finish routine, +20 HP earned and savings, redeem HP at checkout. Missed the window? The caretaker gets an SMS, WhatsApp or email alert."),
+        { ...s("05-flow-first-poster", 1188, "Day one, at the dental camp: from scan to Home in eight steps, one decision per screen. Choose language, create profile, confirm scan, confirm location, select locality, caretaker details, time for reminders, Home. Every Not now or Don't allow still leads forward."), w: 1152, video: "05-flow-first" },
+        { ...s("06-flow-daily-poster", 1200, "Every day after, one tap to check in: a reminder becomes a finished routine, and points become money off a visit. Reminder, guided routine, finish routine, +20 HP earned and savings, redeem HP at checkout. Missed the window? The caretaker gets an SMS, WhatsApp or email alert."), w: 1152, video: "06-flow-daily" },
       ],
     },
     {
