@@ -168,7 +168,8 @@ Scroll stages (desktop): 1 flip → 2 drag-out → 3 project cards spread across
 **Status:** Rebuilt 2026-11-29 after Ayushi's new reference (Aarya Shah, Wall of Portfolios). The earlier separate page (chapter sidebar, editorial masthead) is retired; it stays in git history.
 - Opens like the resume: a sheet of paper rises over the table, the table blurred behind it. Opened from the Vadodara card (3rd card) in the project spread. The address changes to `/work/breezy` so the link can be shared; opening that link shows the table at the spread with the case study open.
 - Closes with "← Back" (fixed top-left), Escape, a click on the blurred table, or the browser's back button. The table stays at the open spread.
-- Opening, written like the reference: title, two plain first-person sentences, a row of facts (Role, Team, Timeline, For, Status), a small note with "Play Breezy →". The project card sits top-right with wavy cancellation lines. Wording is a draft until Ayushi approves it.
+- Opening, written like the reference: title, two plain first-person sentences, a row of facts (Role, Team, Timeline, For, Status), a "Play Breezy →" button (the academic-project note was removed: visitors won't have the flute kit). The project card sits top-right with wavy cancellation lines. Wording is a draft until Ayushi approves it.
+- First slide is animated (Ayushi's GIF, served as a looping muted MP4 with a still poster; reduced motion shows the still).
 - Below: the 19 Figma frames (1920-wide images, words as hidden text). Each one waits until it is well on screen, then rises (72px) and fades in over 1.1s (once). Reduced motion: short fade only.
 - End: "More work" row with the other project cards (Mumbai, Ahmedabad); a card opens its case study once its link exists, until then it says "Case study coming soon". "Back to the table" button removed (Ayushi, 2026-11-29).
 - Left out for now: the gameplay video slot.

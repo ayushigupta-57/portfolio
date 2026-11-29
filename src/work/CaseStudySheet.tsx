@@ -79,14 +79,13 @@ export function CaseStudySheet({
             ))}
           </motion.dl>
 
-          <motion.p className={styles.note} {...reveal(0.45)}>
-            {intro.note}{" "}
-            {intro.play && (
-              <a href={intro.play.href} target="_blank" rel="noopener">
-                {intro.play.label} →
+          {intro.play && (
+            <motion.div className={styles.playRow} {...reveal(0.45)}>
+              <a className={styles.play} href={intro.play.href} target="_blank" rel="noopener">
+                {intro.play.label} <span aria-hidden="true">→</span>
               </a>
-            )}
-          </motion.p>
+            </motion.div>
+          )}
         </header>
 
         <div className={styles.body}>
@@ -94,15 +93,29 @@ export function CaseStudySheet({
             <section key={c.id} className={styles.chapter} aria-label={c.title}>
               {c.sections.map((s) => (
                 <motion.figure key={s.img} className={styles.figure} {...reveal()}>
-                  <img
-                    src={`${A}${s.img}.webp`}
-                    width={s.w}
-                    height={s.h}
-                    alt={s.text}
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                  />
+                  {s.video && !reducedMotion ? (
+                    <video
+                      src={`${A}${s.video}.mp4`}
+                      poster={`${A}${s.img}.webp`}
+                      width={s.w}
+                      height={s.h}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      aria-label={s.text}
+                    />
+                  ) : (
+                    <img
+                      src={`${A}${s.img}.webp`}
+                      width={s.w}
+                      height={s.h}
+                      alt={s.text}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                    />
+                  )}
                 </motion.figure>
               ))}
             </section>
