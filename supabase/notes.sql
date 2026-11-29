@@ -20,12 +20,13 @@ create policy "Visitors can send a note"
 grant insert on public.notes to anon;
 
 -- Keep-alive: a tiny function the GitHub Action calls every 3 days, so the free
--- project counts as active. It reads nothing private (just counts the notes).
+-- project counts as active. It touches the notes table but only ever returns true,
+-- so it reveals nothing (not even how many notes there are).
 create or replace function public.keepalive()
-returns bigint
+returns boolean
 language sql
 security definer
 set search_path = public
-as $$ select count(*) from public.notes $$;
+as $$ select count(*) >= 0 from public.notes $$;
 
 grant execute on function public.keepalive() to anon;
