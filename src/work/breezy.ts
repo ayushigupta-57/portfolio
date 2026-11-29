@@ -55,7 +55,7 @@ export const BREEZY: { title: string; intro: Intro; chapters: Chapter[] } = {
         s("11-expressions-h", 252, "Expressions"),
         { ...s("12-expressions-poster", 480, "Expressions of the frog, owl, bluebird and butterfly, animated."), video: "12-expressions" },
         s("13-motion-h", 252, "Character motion"),
-        s("14-motion", 480, "Character motion: frog jump loop, owl fly loop, bird fly loop, butterfly fly loop."),
+        { ...s("14-motion-poster", 480, "Character motion: frog jump loop, owl fly loop, bluebird fly loop, butterfly fly loop."), video: "14-motion" },
       ],
     },
     { id: "worlds", title: "Worlds", sections: [s("15-worlds", 1961, "Four worlds, four palettes: a leafy pond, a red-curtained stage, a sunny garden and a glowing cave.")] },
