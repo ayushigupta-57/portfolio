@@ -224,12 +224,13 @@
   width: clamp(120px, 13vw, 160px);
   height: auto;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
-  transform: rotate(-2deg);
+  /* Each card keeps its own slight tilt; hover lifts and straightens any card. */
+  transform: rotate(var(--tilt, -2deg));
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.moreList li:nth-child(2) .moreCard img {
-  transform: rotate(2deg);
+.moreList li:nth-child(even) .moreCard {
+  --tilt: 2deg;
 }
 
 .moreCard:hover img,

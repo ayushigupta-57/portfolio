@@ -17,7 +17,7 @@ export const ORACARE: CaseStudy = {
   intro: {
     title: "An Accessible Oral Care Ecosystem",
     description:
-      "A connected oral care system for older adults in India: a community kiosk that scans teeth and explains the results in the local language, and a companion app that turns that advice into a daily routine. We were a team of four; I led the research and ideation, and reframed separate concepts into one connected system.",
+      "A connected oral care system for older adults in India: a community kiosk that scans teeth and explains the results in the local language, and a companion app that turns that advice into a daily routine. I led the research and ideation, brought separate concepts together into one connected system, and designed the companion app.",
     facts: [
       { label: "Role", value: "Research, ideation & system design" },
       { label: "Team", value: "4 members" },
