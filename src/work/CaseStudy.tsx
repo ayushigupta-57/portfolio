@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { BREEZY } from "./breezy";
 import styles from "./CaseStudy.module.css";
+import "@fontsource/fraunces/600.css";
+import "@fontsource/fraunces/400-italic.css";
 
 const A = import.meta.env.BASE_URL + "work/breezy/";
 
@@ -26,6 +28,9 @@ export function CaseStudy() {
   // Fill of each chapter's bar, 0..1.
   const [fill, setFill] = useState<number[]>(() => chapters.map(() => 0));
   const [active, setActive] = useState(0);
+  // The chapter sidebar appears only once the slides reach the screen.
+  const deckRef = useRef<HTMLElement>(null);
+  const [inDeck, setInDeck] = useState(false);
   // Each bar's length follows its chapter's length.
   const lengths = chapters.map((c) => c.sections.reduce((t, s) => t + s.h, 0));
   const total = lengths.reduce((a, b) => a + b, 0);
@@ -47,6 +52,8 @@ export function CaseStudy() {
       let a = 0;
       next.forEach((v, i) => { if (v > 0) a = i; });
       setActive(a);
+      const d = deckRef.current?.getBoundingClientRect();
+      setInDeck(!!d && d.top < window.innerHeight * 0.4 && d.bottom > 0);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
@@ -65,16 +72,12 @@ export function CaseStudy() {
   };
 
   return (
-    <div className={styles.page} data-layout={LAYOUT}>
+    <div className={styles.page} data-layout={LAYOUT} data-in-deck={inDeck}>
       <a className={styles.back} href={import.meta.env.BASE_URL + "?return=work"}>
         <span aria-hidden="true">←</span> Back to the table
       </a>
 
       <nav className={styles.rail} aria-label="Chapters">
-        <p className={styles.railTitle}>
-          <span>Case study</span>
-          Breezy
-        </p>
         <ol>
           {chapters.map((c, i) => (
             <li key={c.id} style={{ ["--share" as string]: lengths[i] / total }}>
@@ -96,8 +99,32 @@ export function CaseStudy() {
         </ol>
       </nav>
 
-      <main className={styles.deck}>
-        <h1 className={styles.srOnly}>{BREEZY.title}</h1>
+      <header className={styles.intro}>
+        <p className={styles.kicker}>{BREEZY.intro.kicker}</p>
+        <h1 className={styles.headline}>{BREEZY.intro.heading}</h1>
+        <p className={styles.dek}>{BREEZY.intro.oneLiner}</p>
+        <dl className={styles.meta}>
+          {BREEZY.intro.meta.map((m) => (
+            <div key={m.label}>
+              <dt>{m.label}</dt>
+              <dd>{m.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className={styles.summary}>
+          {BREEZY.intro.summary.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+        {BREEZY.intro.play && (
+          <a className={styles.play} href={BREEZY.intro.play.href} target="_blank" rel="noopener noreferrer">
+            {BREEZY.intro.play.label} <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        <p className={styles.startHint} aria-hidden="true">The story ↓</p>
+      </header>
+
+      <main className={styles.deck} ref={deckRef}>
         {chapters.map((c, i) => (
           <section key={c.id} id={c.id} ref={(el) => { refs.current[i] = el; }} aria-label={c.title} className={styles.chapter}>
             {c.sections.map((s, k) => (

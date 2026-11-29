@@ -8,10 +8,36 @@ export type Chapter = { id: string; title: string; sections: Section[] };
 
 const s = (img: string, h: number, text: string): Section => ({ img, w: 1920, h, text });
 
-export const BREEZY: { title: string; chapters: Chapter[] } = {
+export type Intro = {
+  kicker: string;
+  heading: string;
+  oneLiner: string;
+  meta: { label: string; value: string }[];
+  summary: string[];
+  play?: { label: string; href: string };
+};
+
+export const BREEZY: { title: string; intro: Intro; chapters: Chapter[] } = {
   title: "Breezy — breathe easy",
+  // Editorial opening. Facts from Ayushi; wording provisional until she approves it.
+  intro: {
+    kicker: "Case study · Healthcare · Interaction design · Game design",
+    heading: "Breezy",
+    oneLiner: "A recorder flute and four small games that turn a child's breathing practice into play.",
+    meta: [
+      { label: "My role", value: "Interaction & experience design, game UI & visual design, brand & physical kit" },
+      { label: "Timeline", value: "3 weeks" },
+      { label: "Team", value: "5 designers" },
+      { label: "Type", value: "Academic project, M.Des" },
+    ],
+    summary: [
+      "Breathing practice is part of everyday care for children with mild breathing problems, but it is invisible and repetitive, so practice slips. Breezy makes each breath visible. A child blows into a recorder flute; a pressure sensor and an Arduino read the breath, and a frog hops, an owl glides, a bird sings or a garden grows in response.",
+      "Each of the four games practises a different kind of breath, and a quick soft-and-strong blow at the start sets every child's own range, so a short breath never feels like failing. I owned the experience from breath to screen: how intensity and duration drive the game, the game's look and its characters, and the brand and the box it comes in.",
+    ],
+    play: { label: "Play Breezy", href: "https://breezy-sage.vercel.app" },
+  },
   chapters: [
-    { id: "intro", title: "Breezy", sections: [s("01-hook", 1009, "Academic project · UX design. Healthcare · interaction design · game design. Breathe easy with Breezy!")] },
+    { id: "intro", title: "Opening", sections: [s("01-hook", 1009, "Academic project · UX design. Healthcare · interaction design · game design. Breathe easy with Breezy!")] },
     { id: "overview", title: "Overview", sections: [s("02-overview", 1577, "Breezy turns breath into play. Children blow into a recorder flute connected to a pressure sensor; an Arduino sends each input to a game where animal characters respond. Games: 4, four places, four kinds of breath. Age group: 5–10 years. Game controller: a recorder flute with a pressure sensor. Project timeline: 3 weeks. My role: interaction design, experience design, visual system, brand identity, packaging design.")] },
     { id: "who", title: "Who it's for", sections: [s("03-who", 858, "Made for mild breathing problems, and for calming nerves before a medical test. For a child with mild asthma or a mild breathing problem: a daily practice that feels like play, with an adult nearby. For a child facing an anxious moment, like before a medical test.")] },
     { id: "problem", title: "The problem", sections: [s("04-problem", 2928, "Why practice breathing? 13% of the world's asthma is in India. 22.7% of young people with asthma have an anxiety disorder. 51% average adherence to preventer inhalers in children. Children lose interest when progress isn't visible. How might we make breathing practice feel like play, every day and in anxious moments?")] },
