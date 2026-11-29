@@ -176,3 +176,6 @@ Scroll stages (desktop): 1 flip → 2 drag-out → 3 project cards spread across
 
 ### Case study — Oral Care Ecosystem (`/work/oral-care`)
 **Status:** Built 2026-11-29. Content: Figma "Resume and Portfolio / Portfolio- OraCare / Case Study Final — Refined", 17 frames exported (the "My role" slide removed by Ayushi) as 1920-wide images (the grey background frame left out). Opens from the Mumbai card (middle card), the same way as Breezy: sheet over the blurred table, fade-in on scroll, "More work" row at the end. The sheet is white to match these slides (Breezy's is off-white). Opening text and facts are a draft from the Figma content until Ayushi approves them; no play link.
+
+### Case study — Oracare app (`/work/oracare`)
+**Status:** Built 2026-11-29. Content: Figma "Oracare- Interface for Mobile / Case Study — Oracare App", 18 frames as 1920-wide images. Left out: the duplicate cover, the "read on Behance" line and the "Play the prototype / Read the ecosystem" button bar (images of buttons wouldn't be clickable). Instead the opening has a "Read the Oral Care Ecosystem case study" link that opens that case study over the table; a "Play the prototype" button waits for the prototype link. Opens from the Ahmedabad card (left card). Opening text and facts are a draft until Ayushi approves them.

@@ -15,7 +15,7 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   { id: "mumbai", title: "Mumbai", name: "Oral Care Ecosystem", image: "project-2", back: null, caseStudyUrl: "/work/oral-care" },
-  { id: "ahmedabad", title: "Ahmedabad", image: "project-1", back: null, caseStudyUrl: null },
+  { id: "ahmedabad", title: "Ahmedabad", name: "Oracare App", image: "project-1", back: null, caseStudyUrl: "/work/oracare" },
   { id: "vadodara", title: "Vadodara", name: "Breezy", image: "project-3", back: null, caseStudyUrl: "/work/breezy" },
 ];
 

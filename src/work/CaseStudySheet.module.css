@@ -126,6 +126,35 @@
 .playRow {
   grid-column: 1 / -1;
   margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+/* Secondary link next to the button: plain text that underlines on hover. */
+.related {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f1d1a;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.2s;
+  cursor: pointer;
+}
+
+.related:hover,
+.related:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.related:focus-visible {
+  outline: 3px solid #b8342b;
+  outline-offset: 3px;
 }
 
 .play {

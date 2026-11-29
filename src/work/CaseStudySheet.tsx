@@ -82,11 +82,23 @@ export function CaseStudySheet({
             ))}
           </motion.dl>
 
-          {intro.play && (
+          {(intro.play || intro.related) && (
             <motion.div className={styles.playRow} {...reveal(0.45)}>
-              <a className={styles.play} href={intro.play.href} target="_blank" rel="noopener">
-                {intro.play.label} <span aria-hidden="true">→</span>
-              </a>
+              {intro.play && (
+                <a className={styles.play} href={intro.play.href} target="_blank" rel="noopener">
+                  {intro.play.label} <span aria-hidden="true">→</span>
+                </a>
+              )}
+              {intro.related &&
+                (intro.related.href.startsWith("/") ? (
+                  <button className={styles.related} onClick={() => onOpenProject(intro.related!.href)}>
+                    {intro.related.label}
+                  </button>
+                ) : (
+                  <a className={styles.related} href={intro.related.href} target="_blank" rel="noopener">
+                    {intro.related.label}
+                  </a>
+                ))}
             </motion.div>
           )}
         </header>
