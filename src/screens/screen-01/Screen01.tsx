@@ -83,12 +83,16 @@ export function Screen01() {
 
   // Scroll is split into stages: the flip, then (if this layout has it) the drag-out.
   const stages = layout.dragOut ? 2 : 1;
-  const flipP = useTransform(scrollYProgress, (p) => Math.min(1, (p * stages) / 1));
+  // Each stage completes slightly before its end (3% slack): browsers with display
+  // scaling (e.g. Windows at 125%) can stop a fraction of a pixel short of the
+  // bottom, which would otherwise leave the last stage unfinished and unclickable.
+  const SLACK = 0.97;
+  const flipP = useTransform(scrollYProgress, (p) => Math.min(1, (p * stages) / SLACK));
   // A light spring between scroll and flip: the card glides between mouse-wheel
   // notches instead of jumping, and eases to rest when scrolling stops.
   // The drag-out stays tied directly to scroll (its stop-motion is intentional).
   const flipSmooth = useSpring(flipP, { stiffness: 170, damping: 30, mass: 0.6, restDelta: 0.0002 });
-  const dragP = useTransform(scrollYProgress, (p) => (stages === 2 ? Math.max(0, Math.min(1, p * 2 - 1)) : 0));
+  const dragP = useTransform(scrollYProgress, (p) => (stages === 2 ? Math.max(0, Math.min(1, (p * 2 - 1) / SLACK)) : 0));
 
   // The postcard's resting shadow fades out as it lifts (the flip draws its own
   // moving shadow in the air) and fades back in as it lands.
