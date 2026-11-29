@@ -25,6 +25,9 @@ export const SHADOWS = {
   envelope: { contact: { dx: 1.5, dy: 2, blur: 2.5, alpha: 0.3 }, ambient: { dx: 6, dy: 9, blur: 16, alpha: 0.2 } },
   // Card on top of the envelope / grass.
   postcard: { contact: { dx: 1.5, dy: 2, blur: 2, alpha: 0.32 }, ambient: { dx: 7, dy: 10, blur: 18, alpha: 0.22 } },
+  // Loose sheets dragged out from under the postcard.
+  paperLarge: { contact: { dx: 1.5, dy: 2, blur: 2, alpha: 0.3 }, ambient: { dx: 6, dy: 9, blur: 16, alpha: 0.2 } },
+  paperSmall: { contact: { dx: 1.2, dy: 1.6, blur: 1.6, alpha: 0.3 }, ambient: { dx: 4, dy: 6, blur: 10, alpha: 0.2 } },
   // Thickest object; the earphone cables share the same image, so this is a
   // middle value between the device (~1 cm) and the cables (~3 mm).
   ipod: { contact: { dx: 2.5, dy: 3.5, blur: 3, alpha: 0.36 }, ambient: { dx: 10, dy: 15, blur: 22, alpha: 0.24 } },

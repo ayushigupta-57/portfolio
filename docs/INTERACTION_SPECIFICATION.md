@@ -8,7 +8,7 @@ The central design specification. One block per screen. A screen moves to **Appr
 | ID | Screen | Status |
 |---|---|---|
 | S01 | Screen 1 — Postcard on the grass | Built (copy pending) |
-| S02 | Opening sequence | Awaiting reference — may be superseded by S01, to confirm |
+| S02 | Screen 2 — Resume and projects dragged out (same screen, scroll stage 2) | Built (preview) |
 | S03 | Desk | Awaiting reference |
 | S04 | About letter | Awaiting reference |
 | S05 | Project postcard | Awaiting reference |
@@ -111,3 +111,18 @@ The central design specification. One block per screen. A screen moves to **Appr
 - 2026-11-28 Photoreal drop shadows on every object, consistent with the light source (Ayushi).
 - 2026-11-28 Mobile placement of placemat and seal deferred (Ayushi).
 - 2026-11-28 Flip must feel like real paper, matching the reference recording (Ayushi). Built as 32 bending strips with per-strip shading; flat faces at rest.
+
+
+### S02 — Screen 2: resume and projects dragged out
+**Status:** Built 2026-11-29 (preview). Same screen as S01; second scroll stage.
+**Reference:** Figma "Screen 2" (end state).
+**Scroll timeline:** total = 1 screen + 2 screen-heights of scroll. First half: postcard flip (S01). Second half: drag-out.
+**Drag-out**
+- Resume and the project bundle start fully hidden under the postcard, lined up with it, and come out **at the same time** (first 60% of the stage), 8 stop-motion frames, each with a small wobble (±2px, ±1°), landing exactly on Figma positions.
+- Bundle comes out as one stack (pose of the middle card), then **fans one card at a time**: Vadodara card, then Ahmedabad card (3 frames each).
+- Scrolling up reverses frame by frame; pieces are hidden while the card is turning.
+- Shadows: paper shadows from the top-left light.
+- Reduced motion: 3 still steps, no wobble.
+**Flip style:** stop-motion by default for review (12 frames with wobble). Original smooth flip kept: add `?flip=smooth` to the URL. Switch in `src/screens/screen-01/stopMotion.ts`.
+**Assets:** Resume.png, Project1–3.png (upright, @2x). ResumeOpen.png kept for a later unfold.
+**Open questions:** final flip style; iPod above or below the postcard (Screen 1 vs Screen 2 differ); click behaviour for resume and cards; mobile.

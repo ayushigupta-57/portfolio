@@ -1,8 +1,10 @@
 /* Pinned for one screen, plus one screen-height of scroll for the flip. */
+/* Pinned for one screen, plus one screen-height of scroll per stage
+   (stage 1: flip; stage 2: drag-out). --stages is set from the layout. */
 .section {
-  --flip-distance: 100svh;
+  --stages: 1;
   position: relative;
-  height: calc(100svh + var(--flip-distance));
+  height: calc(100svh + 100svh * var(--stages));
 }
 
 .sticky {
@@ -52,4 +54,22 @@
 
 .shadowLayer > * {
   pointer-events: auto;
+}
+
+.dragOut {
+  position: absolute;
+  inset: 0;
+}
+
+.piece {
+  position: absolute;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.piece > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
 }

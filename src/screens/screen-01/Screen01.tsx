@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type Ref } from "react";
-import { useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Img } from "../../components/Img";
 import { useStage } from "../../hooks/useStage";
+import { DragOut } from "./DragOut";
 import { CARD, type Box } from "./layout";
 import { Postcard } from "./Postcard";
 import { ScrollHint } from "./ScrollHint";
@@ -52,9 +53,10 @@ function Artwork({ name, box, shadow, priority }: { name: string; box: Box; shad
 const restAmount = (p: number) => (p < 0.1 ? 1 - p / 0.1 : p > 0.9 ? (p - 0.9) / 0.1 : 0);
 
 /**
- * S01 — Postcard on the grass.
- * The whole page is this one screen: scrolling only turns the postcard over
- * (and scrolling up turns it back). Nothing scrolls away.
+ * S01 + S02 — Postcard on the grass.
+ * The whole page is this one screen. Scroll stage 1 turns the postcard over;
+ * stage 2 drags the resume and project cards out from under it (Figma
+ * "Screen 2"). Scrolling up reverses everything. Nothing scrolls away.
  */
 export function Screen01() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -68,17 +70,27 @@ export function Screen01() {
 
   const { postcard: pc } = layout;
 
+  // Scroll is split into stages: the flip, then (if this layout has it) the drag-out.
+  const stages = layout.dragOut ? 2 : 1;
+  const flipP = useTransform(scrollYProgress, (p) => Math.min(1, (p * stages) / 1));
+  const dragP = useTransform(scrollYProgress, (p) => (stages === 2 ? Math.max(0, Math.min(1, p * 2 - 1)) : 0));
+
   // The postcard's resting shadow fades out as it lifts (the flip draws its own
   // moving shadow in the air) and fades back in as it lands.
   const updateCardShadow = (p: number) => {
     const el = cardShadowRef.current;
     if (el) el.style.filter = shadowFilter(SHADOWS.postcard, pc.scale, reducedMotion ? 1 : restAmount(p));
   };
-  useMotionValueEvent(scrollYProgress, "change", updateCardShadow);
-  useLayoutEffect(() => updateCardShadow(scrollYProgress.get()));
+  useMotionValueEvent(flipP, "change", updateCardShadow);
+  useLayoutEffect(() => updateCardShadow(flipP.get()));
 
   return (
-    <section ref={sectionRef} className={styles.section} aria-label="Postcard">
+    <section
+      ref={sectionRef}
+      className={styles.section}
+      aria-label="Postcard"
+      style={{ ["--stages" as string]: stages } as CSSProperties}
+    >
       <div className={styles.sticky}>
         <Img src={A + "grass-blur"} alt="" className={styles.grass} priority />
 
@@ -94,6 +106,15 @@ export function Screen01() {
           {layout.placemat && <Artwork name="placemat" box={layout.placemat} shadow={SHADOWS.placemat} priority />}
           <Artwork name="envelope" box={layout.envelope} shadow={SHADOWS.envelope} priority />
 
+          {layout.dragOut && (
+            <DragOut
+              spec={layout.dragOut}
+              card={{ cx: pc.cx, cy: pc.cy, rotate: pc.rotate }}
+              progress={dragP}
+              reducedMotion={reducedMotion}
+            />
+          )}
+
           <ShadowLayer layerRef={cardShadowRef}>
             <div
               className={styles.card}
@@ -105,7 +126,7 @@ export function Screen01() {
                 transform: `rotate(${pc.rotate}deg) scale(${pc.scale})`,
               }}
             >
-              <Postcard progress={scrollYProgress} reducedMotion={reducedMotion} cardRotate={pc.rotate} />
+              <Postcard progress={flipP} reducedMotion={reducedMotion} cardRotate={pc.rotate} />
             </div>
           </ShadowLayer>
 
@@ -113,12 +134,12 @@ export function Screen01() {
 
           {layout.yearStamp && (
             <ShadowLayer spec={SHADOWS.yearStamp} scale={layout.yearStamp.shadowScale}>
-              <YearStamp progress={scrollYProgress} reducedMotion={reducedMotion} style={boxStyle(layout.yearStamp)} />
+              <YearStamp progress={flipP} reducedMotion={reducedMotion} style={boxStyle(layout.yearStamp)} />
             </ShadowLayer>
           )}
         </div>
 
-        <ScrollHint progress={scrollYProgress} centerX={left + (layout.width * scale) / 2} />
+        <ScrollHint progress={flipP} centerX={left + (layout.width * scale) / 2} />
       </div>
     </section>
   );

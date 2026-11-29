@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } 
 import { motion, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
 import { CARD } from "./layout";
 import { STRIPS_PER_HALF, poseAt, shadeFor } from "./paperFlip";
+import { FLIP_FRAMES, FLIP_STYLE, jitter, stepped } from "./stopMotion";
 import styles from "./Postcard.module.css";
 
 const A = import.meta.env.BASE_URL + "assets/screen-01/";
@@ -110,9 +111,14 @@ export function Postcard({ progress, reducedMotion, cardRotate }: Props) {
     [],
   );
 
-  const apply = (p: number) => {
+  const apply = (raw: number) => {
     const root = rootRef.current;
     if (!root) return;
+    // Stop-motion style snaps the flip to distinct frames with a small wobble.
+    // Smooth style (?flip=smooth) is the original continuous flip.
+    const sm = FLIP_STYLE === "stopmotion" ? stepped(raw, FLIP_FRAMES) : null;
+    const p = sm ? sm.t : raw;
+    const j = sm ? jitter(sm.frame, FLIP_FRAMES, 11, 3, 1.2) : { x: 0, y: 0, r: 0 };
     const state = p <= 0.0005 ? "front" : p >= 0.9995 ? "back" : "turning";
     root.dataset.state = state;
     if (state !== "turning") {
@@ -121,7 +127,7 @@ export function Postcard({ progress, reducedMotion, cardRotate }: Props) {
     }
     const pose = poseAt(p, W);
     if (flipperRef.current) {
-      flipperRef.current.style.transform = `translateZ(${pose.lift}px) rotateY(${pose.turn}deg)`;
+      flipperRef.current.style.transform = `translate(${j.x}px, ${j.y}px) rotate(${j.r}deg) translateZ(${pose.lift}px) rotateY(${pose.turn}deg)`;
     }
     // Orientation of every strip from far-left to far-right, then shade each
     // strip as a gradient between the averages with its neighbours.

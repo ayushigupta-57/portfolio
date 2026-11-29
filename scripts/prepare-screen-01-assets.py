@@ -30,6 +30,11 @@ AS_IS = {
     "Grass Blur.png": "grass-blur",
     "Placemat.png": "placemat",
     "Year Stamp.png": "year-stamp",
+    # Screen 2 stage (drag-out); exported upright at rotation 0
+    "Resume.png": "resume",
+    "Project1.png": "project-1",
+    "Project2.png": "project-2",
+    "Project3.png": "project-3",
 }
 
 
