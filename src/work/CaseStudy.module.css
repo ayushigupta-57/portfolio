@@ -70,7 +70,9 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
+  /* Total length shared out between the chapters by size. */
+  --rail: min(72vh, 640px);
 }
 
 .step {
@@ -88,7 +90,7 @@
   position: relative;
   display: block;
   width: 4px;
-  height: 26px;
+  height: max(6px, calc(var(--rail) * var(--share, 0.06)));
   border-radius: 2px;
   background: rgba(33, 54, 81, 0.14);
   overflow: hidden;
@@ -159,7 +161,8 @@ li:nth-child(even) .barFill {
     gap: 3px;
   }
   .rail li {
-    flex: 1;
+    flex: var(--share, 1) 1 0;
+    min-width: 4px;
   }
   .step {
     width: 100%;

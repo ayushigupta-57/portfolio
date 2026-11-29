@@ -11,6 +11,9 @@ export function CaseStudy() {
   // Fill of each chapter's bar, 0..1.
   const [fill, setFill] = useState<number[]>(() => chapters.map(() => 0));
   const [active, setActive] = useState(0);
+  // Each bar's length follows its chapter's length.
+  const lengths = chapters.map((c) => c.sections.reduce((t, s) => t + s.h, 0));
+  const total = lengths.reduce((a, b) => a + b, 0);
 
   useEffect(() => {
     document.title = `${BREEZY.title} · Ayushi Gupta`;
@@ -55,7 +58,7 @@ export function CaseStudy() {
       <nav className={styles.rail} aria-label="Chapters">
         <ol>
           {chapters.map((c, i) => (
-            <li key={c.id}>
+            <li key={c.id} style={{ ["--share" as string]: lengths[i] / total }}>
               <button
                 className={styles.step}
                 data-active={i === active}
