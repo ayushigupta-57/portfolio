@@ -4,6 +4,21 @@ import styles from "./CaseStudy.module.css";
 
 const A = import.meta.env.BASE_URL + "work/breezy/";
 
+/**
+ * Layout versions (Ayushi, 2026-11-29):
+ *  - "sidebar" (default): a dedicated left column with every chapter name always
+ *    visible; the deck sits in a narrower, centred column.
+ *  - "overlay": the earlier version — full-width deck, slim bars over its left edge,
+ *    names on hover. Open with ?layout=overlay.
+ */
+const LAYOUT: "sidebar" | "overlay" = (() => {
+  try {
+    return new URLSearchParams(window.location.search).get("layout") === "overlay" ? "overlay" : "sidebar";
+  } catch {
+    return "sidebar";
+  }
+})();
+
 /** Breezy case study page, with a slim chapter rail on the left. */
 export function CaseStudy() {
   const { chapters } = BREEZY;
@@ -50,12 +65,16 @@ export function CaseStudy() {
   };
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-layout={LAYOUT}>
       <a className={styles.back} href={import.meta.env.BASE_URL + "?return=work"}>
         <span aria-hidden="true">←</span> Back to the table
       </a>
 
       <nav className={styles.rail} aria-label="Chapters">
+        <p className={styles.railTitle}>
+          <span>Case study</span>
+          Breezy
+        </p>
         <ol>
           {chapters.map((c, i) => (
             <li key={c.id} style={{ ["--share" as string]: lengths[i] / total }}>

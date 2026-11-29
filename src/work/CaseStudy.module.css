@@ -203,3 +203,109 @@ li:nth-child(even) .barFill {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+
+/* ================= Version B: dedicated sidebar (default) ================= */
+.railTitle {
+  display: none;
+}
+
+@media (min-width: 701px) {
+  .page[data-layout="sidebar"] {
+    --side: clamp(190px, 15vw, 240px);
+    background: #efe9dd;
+  }
+
+  /* The deck: a centred column in the space right of the sidebar. */
+  .page[data-layout="sidebar"] .deck {
+    margin-left: var(--side);
+    padding: 40px clamp(24px, 4vw, 72px) 72px;
+  }
+  .page[data-layout="sidebar"] .deck > .chapter {
+    max-width: 1600px;
+    margin: 0 auto;
+    background: var(--paper);
+  }
+  .page[data-layout="sidebar"] .deck > .chapter:first-of-type {
+    border-radius: 18px 18px 0 0;
+    padding-top: 8px;
+  }
+  .page[data-layout="sidebar"] .deck > .chapter:last-of-type {
+    border-radius: 0 0 18px 18px;
+    padding-bottom: 8px;
+  }
+  .page[data-layout="sidebar"] .deck {
+    filter: drop-shadow(0 6px 24px rgba(33, 54, 81, 0.1));
+  }
+
+  /* Sidebar: its own column, full height, chapters always named. */
+  .page[data-layout="sidebar"] .rail {
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--side);
+    transform: none;
+    padding: 28px 18px 80px 22px;
+    background: var(--paper);
+    border-right: 1px solid rgba(33, 54, 81, 0.1);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .page[data-layout="sidebar"] .railTitle {
+    display: block;
+    margin: 0 0 22px;
+    color: var(--ink);
+    font: 700 30px/1 "Caveat", "Segoe Print", cursive;
+  }
+  .page[data-layout="sidebar"] .railTitle span {
+    display: block;
+    margin-bottom: 6px;
+    font: 700 10px/1 system-ui, sans-serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #8b8478;
+  }
+  .page[data-layout="sidebar"] .rail ol {
+    gap: 3px;
+    --rail: min(62vh, 560px);
+  }
+  .page[data-layout="sidebar"] .step {
+    width: 100%;
+    align-items: stretch;
+    gap: 12px;
+    padding: 2px 6px 2px 0;
+    border-radius: 6px;
+    text-align: left;
+  }
+  .page[data-layout="sidebar"] .step:hover {
+    background: rgba(33, 54, 81, 0.05);
+  }
+  .page[data-layout="sidebar"] .bar {
+    flex: none;
+    height: auto;
+    min-height: max(22px, calc(var(--rail) * var(--share, 0.06)));
+  }
+  .page[data-layout="sidebar"] .step[data-active="true"] .bar {
+    width: 4px;
+  }
+  .page[data-layout="sidebar"] .label {
+    position: static;
+    opacity: 1;
+    transform: none;
+    padding: 4px 0;
+    background: none;
+    color: #6f6a61;
+    font: 500 13.5px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif;
+    white-space: normal;
+    pointer-events: none;
+  }
+  .page[data-layout="sidebar"] .step[data-active="true"] .label {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .page[data-layout="sidebar"] .back {
+    left: 18px;
+    bottom: 18px;
+  }
+}
