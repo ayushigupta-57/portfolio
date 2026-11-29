@@ -6,8 +6,8 @@
  * them. Notes are read in the Supabase dashboard by Ayushi only.
  * Leave both empty to show the email fallback instead of the form.
  */
-export const SUPABASE_URL = "";
-export const SUPABASE_ANON_KEY = "";
+export const SUPABASE_URL = "https://voizaigmqpxppxvkggek.supabase.co";
+export const SUPABASE_ANON_KEY = "sb_publishable_KwNWermRmZtp7YkyMRgX7Q_XxqlqgF5";
 
 export const CONTACT = {
   email: "ayushiguptaa29@gmail.com",

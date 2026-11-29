@@ -16,17 +16,26 @@ export const ORACARE_APP: CaseStudy = {
   paper: "#ffffff",
   // Facts from the Figma frames; wording is a draft until Ayushi approves it.
   intro: {
-    title: "Oracare",
+    title: "Oracare: Dental Companion App",
     description:
       "A mobile companion that helps older adults in India keep up their oral care: it turns one scan at a dental camp into a daily routine, reminders and points that count as money off a visit. I designed the app end to end, from structure and flows to the design system and an accessibility audit.",
     facts: [
       { label: "Role", value: "UI/UX & design system" },
       { label: "Timeline", value: "1 week" },
       { label: "For", value: "Adults aged 50–65" },
-      { label: "Platform", value: "Android" },
-      { label: "Status", value: "Concept" },
+      { label: "Status", value: "Android APK" },
     ],
-    related: { label: "Read the Oral Care Ecosystem case study", href: "/work/oral-care" },
+    // Figma prototypes (open in a new tab).
+    buttons: [
+      {
+        label: "Onboarding prototype",
+        href: "https://www.figma.com/proto/5nXv7wLJ0kaUqbMaIUDJ2O/Oracare--Interface-for-Mobile?node-id=374-1189&p=f&viewport=25%2C131%2C0.06&t=8XqXtX7hKEdIXXsX-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=374%3A1174&page-id=426%3A4271",
+      },
+      {
+        label: "Daily user prototype",
+        href: "https://www.figma.com/proto/5nXv7wLJ0kaUqbMaIUDJ2O/Oracare--Interface-for-Mobile?page-id=374%3A1173&node-id=439-3027&p=f&viewport=25%2C204%2C0.06&t=qqOP6eSpFFMvPSDd-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=439%3A3027",
+      },
+    ],
     card: "project-1",
   },
   chapters: [
@@ -38,8 +47,8 @@ export const ORACARE_APP: CaseStudy = {
       id: "flows",
       title: "User flows",
       sections: [
-        s("05-flow-first", 1980, "Day one, at the dental camp: from scan to Home in eight steps, one decision per screen. Choose language, create profile, confirm scan, confirm location, select locality, caretaker details, time for reminders, Home. Every Not now or Don't allow still leads forward."),
-        s("06-flow-daily", 2000, "Every day after, one tap to check in: a reminder becomes a finished routine, and points become money off a visit. Reminder, guided routine, finish routine, +20 HP earned and savings, redeem HP at checkout. Missed the window? The caretaker gets an SMS, WhatsApp or email alert."),
+        { ...s("05-flow-first-poster", 1188, "Day one, at the dental camp: from scan to Home in eight steps, one decision per screen. Choose language, create profile, confirm scan, confirm location, select locality, caretaker details, time for reminders, Home. Every Not now or Don't allow still leads forward."), w: 1152, video: "05-flow-first" },
+        { ...s("06-flow-daily-poster", 1200, "Every day after, one tap to check in: a reminder becomes a finished routine, and points become money off a visit. Reminder, guided routine, finish routine, +20 HP earned and savings, redeem HP at checkout. Missed the window? The caretaker gets an SMS, WhatsApp or email alert."), w: 1152, video: "06-flow-daily" },
       ],
     },
     {

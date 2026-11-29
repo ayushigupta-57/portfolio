@@ -25,7 +25,7 @@ export const BREEZY: CaseStudy = {
       { label: "For", value: "Children aged 5–10" },
       { label: "Status", value: "Working prototype" },
     ],
-    play: { label: "Play Breezy", href: "https://breezy-sage.vercel.app" },
+    buttons: [{ label: "Play Breezy", href: "https://breezy-sage.vercel.app" }],
     card: "project-3",
   },
   chapters: [
