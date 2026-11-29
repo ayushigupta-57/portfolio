@@ -16,14 +16,13 @@ export const ORACARE_APP: CaseStudy = {
   paper: "#ffffff",
   // Facts from the Figma frames; wording is a draft until Ayushi approves it.
   intro: {
-    title: "Oracare",
+    title: "Oracare: Dental Companion App",
     description:
       "A mobile companion that helps older adults in India keep up their oral care: it turns one scan at a dental camp into a daily routine, reminders and points that count as money off a visit. I designed the app end to end, from structure and flows to the design system and an accessibility audit.",
     facts: [
       { label: "Role", value: "UI/UX & design system" },
       { label: "Timeline", value: "1 week" },
       { label: "For", value: "Adults aged 50–65" },
-      { label: "Platform", value: "Android" },
       { label: "Status", value: "Android APK" },
     ],
     // Figma prototypes (open in a new tab).
