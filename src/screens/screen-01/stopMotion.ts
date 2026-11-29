@@ -4,13 +4,16 @@
  * Deterministic, so scrolling back and forth always shows the same frames.
  */
 
-/** Which flip style to use. Default is stop-motion; add ?flip=smooth to the URL for the original smooth flip. */
+/**
+ * Which flip style to use. Smooth is the chosen style (Ayushi, 2026-11-29).
+ * The stop-motion flip is kept for reference: add ?flip=stopmotion to the URL.
+ */
 export type FlipStyle = "stopmotion" | "smooth";
 export const FLIP_STYLE: FlipStyle = (() => {
   try {
-    return new URLSearchParams(window.location.search).get("flip") === "smooth" ? "smooth" : "stopmotion";
+    return new URLSearchParams(window.location.search).get("flip") === "stopmotion" ? "stopmotion" : "smooth";
   } catch {
-    return "stopmotion";
+    return "smooth";
   }
 })();
 

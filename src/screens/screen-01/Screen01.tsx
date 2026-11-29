@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type Ref } from "react";
-import { useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { Img } from "../../components/Img";
 import { useStage } from "../../hooks/useStage";
 import { DragOut } from "./DragOut";
@@ -73,6 +73,10 @@ export function Screen01() {
   // Scroll is split into stages: the flip, then (if this layout has it) the drag-out.
   const stages = layout.dragOut ? 2 : 1;
   const flipP = useTransform(scrollYProgress, (p) => Math.min(1, (p * stages) / 1));
+  // A light spring between scroll and flip: the card glides between mouse-wheel
+  // notches instead of jumping, and eases to rest when scrolling stops.
+  // The drag-out stays tied directly to scroll (its stop-motion is intentional).
+  const flipSmooth = useSpring(flipP, { stiffness: 170, damping: 30, mass: 0.6, restDelta: 0.0002 });
   const dragP = useTransform(scrollYProgress, (p) => (stages === 2 ? Math.max(0, Math.min(1, p * 2 - 1)) : 0));
 
   // The postcard's resting shadow fades out as it lifts (the flip draws its own
@@ -81,8 +85,8 @@ export function Screen01() {
     const el = cardShadowRef.current;
     if (el) el.style.filter = shadowFilter(SHADOWS.postcard, pc.scale, reducedMotion ? 1 : restAmount(p));
   };
-  useMotionValueEvent(flipP, "change", updateCardShadow);
-  useLayoutEffect(() => updateCardShadow(flipP.get()));
+  useMotionValueEvent(flipSmooth, "change", updateCardShadow);
+  useLayoutEffect(() => updateCardShadow(flipSmooth.get()));
 
   return (
     <section
@@ -126,7 +130,7 @@ export function Screen01() {
                 transform: `rotate(${pc.rotate}deg) scale(${pc.scale})`,
               }}
             >
-              <Postcard progress={flipP} reducedMotion={reducedMotion} cardRotate={pc.rotate} />
+              <Postcard progress={flipSmooth} reducedMotion={reducedMotion} cardRotate={pc.rotate} />
             </div>
           </ShadowLayer>
 

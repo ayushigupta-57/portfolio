@@ -123,6 +123,6 @@ The central design specification. One block per screen. A screen moves to **Appr
 - Scrolling up reverses frame by frame; pieces are hidden while the card is turning.
 - Shadows: paper shadows from the top-left light.
 - Reduced motion: 3 still steps, no wobble.
-**Flip style:** stop-motion by default for review (12 frames with wobble). Original smooth flip kept: add `?flip=smooth` to the URL. Switch in `src/screens/screen-01/stopMotion.ts`.
+**Flip style:** smooth (chosen by Ayushi 2026-11-29), with a light spring so it glides between mouse-wheel notches and eases to rest. Stop-motion flip kept for reference at `?flip=stopmotion`. Drag-out stays stop-motion.
 **Assets:** Resume.png, Project1–3.png (upright, @2x). ResumeOpen.png kept for a later unfold.
 **Open questions:** final flip style; iPod above or below the postcard (Screen 1 vs Screen 2 differ); click behaviour for resume and cards; mobile.

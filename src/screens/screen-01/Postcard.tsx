@@ -119,7 +119,7 @@ export function Postcard({ progress, reducedMotion, cardRotate }: Props) {
     const sm = FLIP_STYLE === "stopmotion" ? stepped(raw, FLIP_FRAMES) : null;
     const p = sm ? sm.t : raw;
     const j = sm ? jitter(sm.frame, FLIP_FRAMES, 11, 3, 1.2) : { x: 0, y: 0, r: 0 };
-    const state = p <= 0.0005 ? "front" : p >= 0.9995 ? "back" : "turning";
+    const state = p <= 0.003 ? "front" : p >= 0.997 ? "back" : "turning";
     root.dataset.state = state;
     if (state !== "turning") {
       if (shadowRef.current) shadowRef.current.style.opacity = "0";

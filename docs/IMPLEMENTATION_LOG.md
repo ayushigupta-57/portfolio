@@ -7,7 +7,7 @@ Newest first. Every entry: what changed, what was decided, by whom, what's next.
 ## 2026-11-29 — Screen 2 drag-out (preview)
 
 - Scroll stage 2 added: resume + project bundle dragged out from under the postcard in stop-motion, simultaneously; cards then fan one by one (Ayushi).
-- Stop-motion flip as default for review; smooth flip kept behind `?flip=smooth` so it can be restored (Ayushi).
+- Tried a stop-motion flip; Ayushi chose smooth. Flip made smoother with a spring between scroll and flip (no jumps per wheel notch). Stop-motion flip kept at `?flip=stopmotion`.
 - Scroll length: one extra screen-height for stage 2 (Ayushi: may shorten later).
 - Checked end state against Figma "Screen 2". Known difference: iPod is drawn above the postcard (as in Screen 1); in Screen 2 it is below.
 
