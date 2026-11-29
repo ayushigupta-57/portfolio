@@ -16,3 +16,5 @@ create policy "Visitors can send a note"
   with check (true);
 
 -- No select/update/delete policies: notes are private to the dashboard.
+
+grant insert on public.notes to anon;
