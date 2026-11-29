@@ -1,43 +1,42 @@
-/* S03 — PROVISIONAL styling until Ayushi's Figma design. Same picnic world: grass + paper. */
-.screen {
-  position: relative;
-  min-height: 100svh;
-  padding: clamp(40px, 8vh, 96px) clamp(16px, 5vw, 80px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(20px, 4vh, 44px);
-  background-color: #5d8a32;
-  background-size: 1440px 1024px;
-  background-repeat: repeat;
+/* S03 — PROVISIONAL styling until Ayushi's Figma design. Lives inside the scaled stage (artboard units). */
+.area {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.area > * {
+  pointer-events: auto;
 }
 
 .title {
+  position: absolute;
   margin: 0;
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg));
   color: #fffaf0;
-  font: 700 clamp(44px, 6vw, 72px)/1 "Caveat", "Segoe Print", cursive;
-  text-shadow: 1px 2px 6px rgba(28, 24, 8, 0.35);
-}
-
-.layout {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(28px, 5vw, 80px);
-  flex-wrap: wrap;
-  width: 100%;
-  max-width: 1240px;
+  font-family: "Caveat", "Segoe Print", cursive;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 2px 3px 8px rgba(28, 24, 8, 0.45);
 }
 
 /* ---- Social stamps ---- */
 .links {
+  position: absolute;
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
   gap: 22px;
+}
+
+.links[data-direction="row"] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 350px;
 }
 
 .links li {
@@ -108,12 +107,12 @@
 
 /* ---- Note postcard ---- */
 .card {
-  width: min(680px, 100%);
+  position: absolute;
   aspect-ratio: 844 / 614;
   padding: 3.7% 3.5%;
   background-size: 100% 100%;
   filter: drop-shadow(1.5px 2px 2px rgba(28, 24, 8, 0.32)) drop-shadow(7px 10px 18px rgba(28, 24, 8, 0.22));
-  transform: rotate(-1.5deg);
+  transform: rotate(var(--r, 0deg));
 }
 
 .paper {
@@ -247,25 +246,32 @@
   min-height: 44px;
 }
 
-/* Phones: the card becomes a tall note so the form fits. */
+/* Phones: the card becomes a tall note so the form fits; stamps go compact. */
 @media (max-width: 600px) {
   .card {
     aspect-ratio: auto;
-    transform: none;
   }
   .paper {
-    min-height: 420px;
+    min-height: 440px;
   }
   .form {
     grid-template-columns: 1fr;
   }
   .stamp {
     min-width: 0;
+    grid-template-columns: 34px auto;
+    padding: calc(8px + var(--p));
   }
-  .links {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
+  .stampIcon {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+  }
+  .stampLabel {
+    font-size: 22px;
+  }
+  .stampText {
+    display: none;
   }
 }
 

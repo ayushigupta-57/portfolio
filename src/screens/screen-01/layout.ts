@@ -38,6 +38,17 @@ export type StageLayout = {
   dragOut?: DragOut;
   /** Card centre, scale relative to the desktop card, and tilt. */
   postcard: { cx: number; cy: number; scale: number; rotate: number };
+  /**
+   * Contact area: the part of the world directly below this screen (artboard
+   * units, y beyond `height`). The last scroll stage slides the view down here.
+   */
+  contact: ContactSpec;
+};
+
+export type ContactSpec = {
+  title: { cx: number; cy: number; size: number; rotate: number };
+  stamps: { x: number; y: number; direction: "column" | "row"; rotate: number[] };
+  card: { cx: number; top: number; w: number; rotate: number };
 };
 
 /** A piece's resting pose: centre, size, CSS rotation. */
@@ -92,6 +103,12 @@ export const DESKTOP: StageLayout = {
   // left and top edges, so it fills the margin on wide screens.
   placemat: { cx: -574 + 1679 / 2, cy: -354 + 1679 / 2, w: 1679, h: 1679, rotate: 0 },
   yearStamp: { cx: 1153 + 287 / 2, cy: 650 + 306 / 2, w: 287, h: 306, rotate: 0 },
+  // World area below Screens 1–2 (world y 1536–2560): placemat's lower edge, then grass.
+  contact: {
+    title: { cx: 600, cy: 1120, size: 92, rotate: -4 },
+    stamps: { x: 150, y: 1330, direction: "column", rotate: [-6, 4, -3] },
+    card: { cx: 1000, top: 1290, w: 720, rotate: -2 },
+  },
   // Figma "Screen 2" (end state after the flip). Rotations converted to CSS.
   dragOut: {
     resume: { cx: 667.2, cy: 440.33, w: 596.12, h: 516.76, rotate: -30.693 }, // pulled further out (Figma, 2026-11-29)
@@ -132,6 +149,11 @@ export const MOBILE: StageLayout = {
     shadowScale: IPOD_S,
   },
   postcard: { cx: 199.6589, cy: 432.2088, scale: 379.8566589355469 / CARD.width, rotate: CARD_TILT },
+  contact: {
+    title: { cx: 195, cy: 844 + 70, size: 52, rotate: -4 },
+    stamps: { x: 20, y: 844 + 120, direction: "row", rotate: [-4, 3, -2] },
+    card: { cx: 195, top: 844 + 250, w: 360, rotate: 0 },
+  },
 };
 
 /**

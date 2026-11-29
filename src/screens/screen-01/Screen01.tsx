@@ -1,7 +1,8 @@
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
-import { useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { Img } from "../../components/Img";
 import { useStage } from "../../hooks/useStage";
+import { ContactArea } from "../contact/ContactScreen";
 import { DragOut } from "./DragOut";
 import { Overlay } from "./Overlay";
 import { ProjectSpread } from "./ProjectSpread";
@@ -14,6 +15,7 @@ import { YearStamp } from "./YearStamp";
 import styles from "./Screen01.module.css";
 
 const A = import.meta.env.BASE_URL + "assets/screen-01/";
+const GRASS = import.meta.env.BASE_URL + "assets/world/grass-tile";
 
 const boxStyle = (b: Box): CSSProperties => ({
   left: b.cx - b.w / 2,
@@ -82,18 +84,26 @@ export function Screen01() {
   };
   const closePanel = useCallback(() => setPanel(null), []);
 
-  // Scroll is split into stages: the flip, then (if this layout has it) the drag-out.
-  const stages = layout.dragOut ? 2 : 1;
+  // Scroll is split into stages: the flip, the drag-out (if this layout has it),
+  // then the view slides down the world to the contact area.
+  const stages = layout.dragOut ? 3 : 2;
   // Each stage completes slightly before its end (3% slack): browsers with display
   // scaling (e.g. Windows at 125%) can stop a fraction of a pixel short of the
-  // bottom, which would otherwise leave the last stage unfinished and unclickable.
+  // bottom, which would otherwise leave the last stage unfinished.
   const SLACK = 0.97;
-  const flipP = useTransform(scrollYProgress, (p) => Math.min(1, (p * stages) / SLACK));
+  const stageP = (p: number, i: number) => Math.max(0, Math.min(1, (p * stages - i) / SLACK));
+  const flipP = useTransform(scrollYProgress, (p) => stageP(p, 0));
   // A light spring between scroll and flip: the card glides between mouse-wheel
   // notches instead of jumping, and eases to rest when scrolling stops.
   // The drag-out stays tied directly to scroll (its stop-motion is intentional).
   const flipSmooth = useSpring(flipP, { stiffness: 170, damping: 30, mass: 0.6, restDelta: 0.0002 });
-  const dragP = useTransform(scrollYProgress, (p) => (stages === 2 ? Math.max(0, Math.min(1, (p * 2 - 1) / SLACK)) : 0));
+  const dragP = useTransform(scrollYProgress, (p) => (layout.dragOut ? stageP(p, 1) : 0));
+  const contactP = useTransform(scrollYProgress, (p) => stageP(p, stages - 1));
+  const contactSmooth = useSpring(contactP, { stiffness: 140, damping: 30, mass: 0.7, restDelta: 0.0005 });
+  // Slide the whole world up by one artboard height, ending on the contact area.
+  const cameraY = useTransform(contactSmooth, (v) => -v * layout.height);
+  const [atContact, setAtContact] = useState(false);
+  useMotionValueEvent(contactP, "change", (v) => setAtContact(v > 0.02));
 
   // The postcard's resting shadow fades out as it lifts (the flip draws its own
   // moving shadow in the air) and fades back in as it lands.
@@ -112,8 +122,6 @@ export function Screen01() {
       style={{ ["--stages" as string]: stages } as CSSProperties}
     >
       <div className={styles.sticky} data-dimmed={panel !== null}>
-        <Img src={A + "grass-blur"} alt="" className={styles.grass} priority />
-
         <div
           className={styles.stage}
           data-layout={isMobile ? "mobile" : "desktop"}
@@ -123,6 +131,13 @@ export function Screen01() {
             transform: `translate(${left}px, ${top}px) scale(${scale})`,
           }}
         >
+          <motion.div className={styles.camera} style={{ y: cameraY }}>
+          {/* Seamless grass that moves with the world, so the screens join without a seam. */}
+          <div
+            className={styles.worldGrass}
+            aria-hidden="true"
+            style={{ backgroundImage: `image-set(url("${GRASS}@1x.webp") 1x, url("${GRASS}@2x.webp") 2x)` }}
+          />
           {layout.placemat && <Artwork name="placemat" box={layout.placemat} shadow={SHADOWS.placemat} priority />}
           <Artwork name="envelope" box={layout.envelope} shadow={SHADOWS.envelope} priority />
 
@@ -162,11 +177,14 @@ export function Screen01() {
               <YearStamp progress={flipP} reducedMotion={reducedMotion} style={boxStyle(layout.yearStamp)} />
             </ShadowLayer>
           )}
+
+          <ContactArea spec={layout.contact} />
+          </motion.div>
         </div>
 
-        <ScrollHint progress={flipP} centerX={left + (layout.width * scale) / 2} />
+        {!atContact && <ScrollHint progress={flipP} centerX={left + (layout.width * scale) / 2} />}
         {layout.dragOut && (
-          <EndHint visible={landed && !hinted && panel === null} centerX={left + (layout.width * scale) / 2} />
+          <EndHint visible={landed && !hinted && panel === null && !atContact} centerX={left + (layout.width * scale) / 2} />
         )}
       </div>
 

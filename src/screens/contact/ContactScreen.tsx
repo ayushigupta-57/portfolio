@@ -1,19 +1,19 @@
 import { useState, type FormEvent } from "react";
 import { CONTACT } from "../../config";
+import type { ContactSpec } from "../screen-01/layout";
 import { notesEnabled, sendNote } from "./sendNote";
 import styles from "./ContactScreen.module.css";
 
 const A = import.meta.env.BASE_URL + "assets/screen-01/";
-const GRASS = import.meta.env.BASE_URL + "assets/world/grass-tile";
 const img = (n: string) => `image-set(url("${A}${n}@1x.webp") 1x, url("${A}${n}@2x.webp") 2x)`;
 
 type Status = "idle" | "sending" | "sent" | "error";
 
 /**
- * S03 — Contact: social links + one "Send a note to me" postcard.
- * PROVISIONAL layout and styling (Ayushi will replace with her Figma design).
+ * S03 — Contact, placed in the world directly below the postcard (artboard units).
+ * Social stamps + one "Send a note to me" postcard. PROVISIONAL styling.
  */
-export function ContactScreen() {
+export function ContactArea({ spec }: { spec: ContactSpec }) {
   const [status, setStatus] = useState<Status>("idle");
   const [name, setName] = useState("");
 
@@ -42,13 +42,24 @@ export function ContactScreen() {
   ];
 
   return (
-    <section className={styles.screen} aria-labelledby="contact-title" style={{ backgroundImage: `image-set(url("${GRASS}@1x.webp") 1x, url("${GRASS}@2x.webp") 2x)` }}>
-      <h2 id="contact-title" className={styles.title}>say hello</h2>
+    <section className={styles.area} aria-labelledby="contact-title">
+      <h2
+        id="contact-title"
+        className={styles.title}
+        style={{ left: spec.title.cx, top: spec.title.cy, fontSize: spec.title.size, ["--r" as string]: `${spec.title.rotate}deg` }}
+      >
+        say hello
+      </h2>
 
-      <div className={styles.layout}>
-        <ul className={styles.links} aria-label="Find me elsewhere">
+      <div>
+        <ul
+          className={styles.links}
+          data-direction={spec.stamps.direction}
+          style={{ left: spec.stamps.x, top: spec.stamps.y }}
+          aria-label="Find me elsewhere"
+        >
           {links.map((l, i) => (
-            <li key={l.label} style={{ ["--r" as string]: `${[-4, 3, -2][i % 3]}deg` }}>
+            <li key={l.label} style={{ ["--r" as string]: `${spec.stamps.rotate[i % spec.stamps.rotate.length]}deg` }}>
               <a className={styles.stamp} href={l.href} target={l.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer">
                 <span className={styles.stampIcon} aria-hidden="true">{l.icon}</span>
                 <span className={styles.stampLabel}>{l.label}</span>
@@ -58,7 +69,10 @@ export function ContactScreen() {
           ))}
         </ul>
 
-        <div className={styles.card} style={{ backgroundImage: img("postcard-pattern") }}>
+        <div
+          className={styles.card}
+          style={{ left: spec.card.cx - spec.card.w / 2, top: spec.card.top, width: spec.card.w, ["--r" as string]: `${spec.card.rotate}deg`, backgroundImage: img("postcard-pattern") }}
+        >
           <div className={styles.paper} style={{ backgroundImage: img("postcard-paper") }}>
             {status === "sent" ? (
               <div className={styles.thanks} role="status">

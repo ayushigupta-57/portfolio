@@ -151,7 +151,7 @@ The central design specification. One block per screen. A screen moves to **Appr
 
 ### S03 — Contact ("say hello")
 **Status:** Built 2026-11-29 (provisional design; Ayushi's Figma later).
-- One more scroll after the drag-out leads down to this screen (normal page scroll).
+- One more scroll after the drag-out slides the view DOWN the same world (not a new page): the placemat and seamless grass continue from Screens 1–2 into this area (Ayushi, 2026-11-29). Positions in `layout.ts` → `contact`.
 - Social stamps: LinkedIn, Email (address shown), Behance (appears once the URL is added in `src/config.ts`).
 - "Send a note to me" postcard: name*, email*, note* → saved to a private Supabase table (`supabase/notes.sql`). Visitors can only add notes; Ayushi reads them in the Supabase dashboard. Honeypot field against bots. Thank-you uses the sender's name.
 - Until Supabase keys are set in `src/config.ts`, the card shows "Write to me at <email>" instead of the form.

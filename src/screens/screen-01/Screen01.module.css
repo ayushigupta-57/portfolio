@@ -42,6 +42,27 @@
   transform-origin: 0 0;
 }
 
+/* Everything in the world; slides up to reveal the contact area. */
+.camera {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* Seamless grass covering far beyond the artboard (wide screens, the area below).
+   Aligned to the world grid so it matches the world version. */
+.worldGrass {
+  position: absolute;
+  left: -2880px;
+  top: -2048px;
+  width: 7200px;
+  height: 6144px;
+  background-color: #5d8a32;
+  background-position: 0 512px;
+  background-size: 1440px 1024px;
+  background-repeat: repeat;
+}
+
 .object {
   position: absolute;
   display: block;
