@@ -126,3 +126,10 @@ The central design specification. One block per screen. A screen moves to **Appr
 **Flip style:** smooth (chosen by Ayushi 2026-11-29), with a light spring so it glides between mouse-wheel notches and eases to rest. Stop-motion flip kept for reference at `?flip=stopmotion`. Drag-out stays stop-motion.
 **Assets:** Resume.png, Project1–3.png (upright, @2x). ResumeOpen.png kept for a later unfold.
 **Open questions:** final flip style; iPod above or below the postcard (Screen 1 vs Screen 2 differ); click behaviour for resume and cards; mobile.
+
+**Click cue and panels (2026-11-29)**
+- Once the drag-out has landed, the resume and project cards are clickable. Cue: each piece pops up briefly every ~3.6s (staggered) until the visitor opens something; hover/focus lifts it with a deeper shadow; pointer cursor. Reduced motion: no repeating pop.
+- **Resume** → the ResumeOpen letter opens over the table (table blurred but visible either side). Long, scrollable letter built from top + repeating 5-wave strip + bottom of ResumeOpen.png. Content: labelled placeholder (Ayushi to supply). Download link at the bottom → `public/resume.pdf` (currently the June 2026 PDF; Ayushi will send the latest).
+- **Projects** → the three cards spread side by side over the blurred table, each fully visible, slight tilts. Hover/focus flips a card (lift + turn); click opens its case study (links to come). Touch: first tap flips, second opens. Card backs: labelled placeholder until artwork arrives.
+- Close: × button, Escape, or click the blurred area. Page scroll is locked while open, so the postcard doesn't move.
+- Data: `src/screens/screen-01/projects.ts` (titles, case-study URLs, back artwork, PDF).

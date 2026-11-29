@@ -1,0 +1,22 @@
+/**
+ * Project cards, in the order they appear left-to-right when spread out.
+ * caseStudyUrl: Ayushi will send these; until then clicking a card does nothing.
+ * back: artwork for the card's back; null shows a labelled placeholder.
+ */
+export type Project = {
+  id: string;
+  title: string;
+  image: string; // asset base name in public/assets/screen-01
+  back: string | null;
+  caseStudyUrl: string | null;
+};
+
+export const PROJECTS: Project[] = [
+  { id: "mumbai", title: "Mumbai", image: "project-2", back: null, caseStudyUrl: null },
+  { id: "ahmedabad", title: "Ahmedabad", image: "project-1", back: null, caseStudyUrl: null },
+  { id: "vadodara", title: "Vadodara", image: "project-3", back: null, caseStudyUrl: null },
+];
+
+/** Resume PDF for the download link. Replace public/resume.pdf with the latest version. */
+export const RESUME_PDF = "resume.pdf";
+export const RESUME_PDF_NAME = "Ayushi Gupta — Resume.pdf";

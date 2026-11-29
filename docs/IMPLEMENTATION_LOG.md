@@ -4,6 +4,14 @@ Newest first. Every entry: what changed, what was decided, by whom, what's next.
 
 ---
 
+## 2026-11-29 — Click cue, resume letter, project spread (preview)
+
+- Click cue (periodic pop + hover lift), resume letter overlay with PDF download, project spread overlay with hover flip (Ayushi).
+- Placeholders: resume text, card backs, case-study links, latest PDF — Ayushi to supply.
+- Fixed during testing: an empty full-stage layer blocked clicks; overlay drew under the 3D postcard (now portalled + isolated); browser backdrop blur failed over 3D layers (table now blurred directly); a filter flattened the card flip (moved to the outer card).
+
+---
+
 ## 2026-11-29 — Screen 2 drag-out (preview)
 
 - Scroll stage 2 added: resume + project bundle dragged out from under the postcard in stop-motion, simultaneously; cards then fan one by one (Ayushi).

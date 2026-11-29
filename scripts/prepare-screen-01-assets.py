@@ -66,3 +66,14 @@ for src_name, name in AS_IS.items():
     if name == "grass-blur":
         img = img.convert("RGB")  # background: no transparency needed
     save(img, name)
+
+
+# Resume letter, split so it can be any length: top + middle strip (repeated) + bottom.
+# The strip is exactly 5 waves of the border (550px @2x), so repeats are seamless.
+LETTER = SRC / "ResumeOpen.png"
+if LETTER.exists():
+    img = Image.open(LETTER).convert("RGB")
+    TOP, STRIP = 400, 550
+    save(img.crop((0, 0, img.width, TOP)), "resume-letter-top")
+    save(img.crop((0, TOP, img.width, TOP + STRIP)), "resume-letter-strip")
+    save(img.crop((0, TOP + STRIP, img.width, img.height)), "resume-letter-bottom")

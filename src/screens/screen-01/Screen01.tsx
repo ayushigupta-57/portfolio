@@ -1,8 +1,11 @@
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type Ref } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { Img } from "../../components/Img";
 import { useStage } from "../../hooks/useStage";
 import { DragOut } from "./DragOut";
+import { Overlay } from "./Overlay";
+import { ProjectSpread } from "./ProjectSpread";
+import { ResumeLetter } from "./ResumeLetter";
 import { CARD, type Box } from "./layout";
 import { Postcard } from "./Postcard";
 import { ScrollHint } from "./ScrollHint";
@@ -70,6 +73,14 @@ export function Screen01() {
 
   const { postcard: pc } = layout;
 
+  const [panel, setPanel] = useState<null | "resume" | "projects">(null);
+  const [hinted, setHinted] = useState(false);
+  const openPanel = (which: "resume" | "projects") => {
+    setPanel(which);
+    setHinted(true);
+  };
+  const closePanel = useCallback(() => setPanel(null), []);
+
   // Scroll is split into stages: the flip, then (if this layout has it) the drag-out.
   const stages = layout.dragOut ? 2 : 1;
   const flipP = useTransform(scrollYProgress, (p) => Math.min(1, (p * stages) / 1));
@@ -95,7 +106,7 @@ export function Screen01() {
       aria-label="Postcard"
       style={{ ["--stages" as string]: stages } as CSSProperties}
     >
-      <div className={styles.sticky}>
+      <div className={styles.sticky} data-dimmed={panel !== null}>
         <Img src={A + "grass-blur"} alt="" className={styles.grass} priority />
 
         <div
@@ -116,6 +127,9 @@ export function Screen01() {
               card={{ cx: pc.cx, cy: pc.cy, rotate: pc.rotate }}
               progress={dragP}
               reducedMotion={reducedMotion}
+              onOpenResume={() => openPanel("resume")}
+              onOpenProjects={() => openPanel("projects")}
+              hinted={hinted}
             />
           )}
 
@@ -145,6 +159,13 @@ export function Screen01() {
 
         <ScrollHint progress={flipP} centerX={left + (layout.width * scale) / 2} />
       </div>
+
+      <Overlay open={panel === "resume"} onClose={closePanel} label="Resume" reducedMotion={reducedMotion}>
+        <ResumeLetter reducedMotion={reducedMotion} />
+      </Overlay>
+      <Overlay open={panel === "projects"} onClose={closePanel} label="Projects" reducedMotion={reducedMotion}>
+        <ProjectSpread reducedMotion={reducedMotion} />
+      </Overlay>
     </section>
   );
 }

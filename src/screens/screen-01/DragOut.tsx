@@ -23,6 +23,10 @@ type Props = {
   /** 0 = all hidden under the postcard, 1 = Screen 2 end state. */
   progress: MotionValue<number>;
   reducedMotion: boolean;
+  onOpenResume: () => void;
+  onOpenProjects: () => void;
+  /** Stop the "click me" nudge once the visitor has opened something. */
+  hinted: boolean;
 };
 
 type Live = { cx: number; cy: number; rotate: number };
@@ -55,7 +59,7 @@ function place(el: HTMLElement | null, pose: Pose, live: Live, j = { x: 0, y: 0,
  * the postcard in stop-motion frames, then the project cards fan out one by one.
  * Scrolling back runs the same frames in reverse.
  */
-export function DragOut({ spec, card, progress, reducedMotion }: Props) {
+export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onOpenProjects, hinted }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const resumeRef = useRef<HTMLDivElement>(null);
   const projectRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -69,6 +73,8 @@ export function DragOut({ spec, card, progress, reducedMotion }: Props) {
     const root = rootRef.current;
     if (!root) return;
     root.style.visibility = p <= 0 ? "hidden" : "visible";
+    // Clickable only once everything has landed.
+    root.dataset.ready = p >= 1 ? "true" : "false";
 
     const frames = reducedMotion ? 3 : EXIT_FRAMES;
     const exit = stepped(range(p, 0, EXIT_END), frames);
@@ -101,31 +107,39 @@ export function DragOut({ spec, card, progress, reducedMotion }: Props) {
   const boxOf = (pose: Pose) => ({ left: pose.cx - pose.w / 2, top: pose.cy - pose.h / 2, width: pose.w, height: pose.h });
 
   return (
-    <div ref={rootRef} className={styles.dragOut} style={{ visibility: "hidden" }}>
+    <div ref={rootRef} className={styles.dragOut} style={{ visibility: "hidden" }} data-ready="false" data-hinted={hinted}>
       {spec.projects.map((pose, i) => (
         <div key={i} className={styles.shadowLayer} style={{ filter: shadowFilter(SHADOWS.paperSmall) }}>
           <div ref={(el) => { projectRefs.current[i] = el; }} className={styles.piece} style={boxOf(pose)}>
-            <img
-              src={`${A}${PROJECT_IMAGES[i]}@2x.webp`}
-              srcSet={`${A}${PROJECT_IMAGES[i]}@1x.webp 1x, ${A}${PROJECT_IMAGES[i]}@2x.webp 2x`}
-              alt={PROJECT_LABELS[i]}
-              draggable={false}
-              decoding="async"
-              loading="lazy"
-            />
+            <button className={styles.hit} onClick={onOpenProjects} aria-label={`Open projects (${PROJECT_LABELS[i]})`} style={{ ["--hint-delay" as string]: `${0.5 + i * 0.12}s` }}>
+              <span className={styles.lift}>
+                <img
+                  src={`${A}${PROJECT_IMAGES[i]}@2x.webp`}
+                  srcSet={`${A}${PROJECT_IMAGES[i]}@1x.webp 1x, ${A}${PROJECT_IMAGES[i]}@2x.webp 2x`}
+                  alt=""
+                  draggable={false}
+                  decoding="async"
+                  loading="lazy"
+                />
+              </span>
+            </button>
           </div>
         </div>
       ))}
       <div className={styles.shadowLayer} style={{ filter: shadowFilter(SHADOWS.paperLarge) }}>
         <div ref={resumeRef} className={styles.piece} style={boxOf(spec.resume)}>
-          <img
-            src={`${A}resume@2x.webp`}
-            srcSet={`${A}resume@1x.webp 1x, ${A}resume@2x.webp 2x`}
-            alt="Resume"
-            draggable={false}
-            decoding="async"
-            loading="lazy"
-          />
+          <button className={styles.hit} onClick={onOpenResume} aria-label="Open resume" style={{ ["--hint-delay" as string]: "0s" }}>
+            <span className={styles.lift}>
+              <img
+                src={`${A}resume@2x.webp`}
+                srcSet={`${A}resume@1x.webp 1x, ${A}resume@2x.webp 2x`}
+                alt=""
+                draggable={false}
+                decoding="async"
+                loading="lazy"
+              />
+            </span>
+          </button>
         </div>
       </div>
     </div>
