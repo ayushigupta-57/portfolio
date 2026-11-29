@@ -85,9 +85,10 @@ export function Screen01() {
 
   // Scroll is split into stages: the flip, the drag-out (if this layout has it),
   // then the view slides down the world to the contact area.
-  // Desktop: flip → drag-out → cards spread across the table → slide down to contact.
+  // Desktop: flip → drag-out → cards spread across the table → spread holds still
+  // (one scroll to look at them) → cards gather back and the view slides down to contact.
   // Mobile (no drag-out yet): flip → slide down to contact.
-  const stages = layout.dragOut ? 4 : 2;
+  const stages = layout.dragOut ? 5 : 2;
   // Each stage completes slightly before its end (3% slack): browsers with display
   // scaling (e.g. Windows at 125%) can stop a fraction of a pixel short of the
   // bottom, which would otherwise leave the last stage unfinished.
@@ -104,7 +105,7 @@ export function Screen01() {
   const GATHER = layout.dragOut ? 0.35 : 0;
   const spreadRaw = useTransform(scrollYProgress, (p) => {
     if (!layout.dragOut) return 0;
-    const gather = Math.min(1, stageP(p, 3) / GATHER);
+    const gather = Math.min(1, stageP(p, 4) / GATHER);
     return stageP(p, 2) * (1 - gather);
   });
   const spreadP = useSpring(spreadRaw, { stiffness: 160, damping: 30, mass: 0.6, restDelta: 0.0005 });

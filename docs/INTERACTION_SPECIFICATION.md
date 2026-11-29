@@ -157,7 +157,7 @@ The central design specification. One block per screen. A screen moves to **Appr
 - Until Supabase keys are set in `src/config.ts`, the card shows "Write to me at <email>" instead of the form.
 
 **2026-11-29 — Projects open on scroll, not click (Ayushi)**
-Scroll stages (desktop): 1 flip → 2 drag-out → 3 project cards spread across the dimmed table (left to right Mumbai, Ahmedabad, Vadodara; all fully visible) → 4 cards gather back into the bundle, then the view slides down to "say hello". Each stage = one screen-height of scroll (total 4).
+Scroll stages (desktop): 1 flip → 2 drag-out → 3 project cards spread across the dimmed table (left to right Mumbai, Ahmedabad, Vadodara; all fully visible) → 4 spread holds still (added 2026-11-29 at Ayushi's request: it went away too fast) → 5 cards gather back into the bundle, then the view slides down to "say hello". Each stage = one screen-height of scroll (total 5).
 - Resume: still opens on click (letter overlay).
 - Spread cards: click opens the case study (links to come; tooltip "case study coming soon"). Hover lifts the card. The card flip on hover is off for now (backs are placeholders) — to revisit when back artwork exists.
 - "my work" label: scrolls on to the spread. End-of-scroll hint: "Click the resume to open it · keep scrolling for my work".
