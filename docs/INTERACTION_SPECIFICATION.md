@@ -1,0 +1,181 @@
+# Interaction Specification
+
+The central design specification. One block per screen. A screen moves to **Approved** only after you sign off on the summary; code starts after that.
+
+**Status key:** Not started · Awaiting reference · In analysis · Awaiting approval · Approved · Building · Built · Revised
+
+## Summary
+| ID | Screen | Status |
+|---|---|---|
+| S01 | Screen 1 — Postcard on the grass | Built (copy pending) |
+| S02 | Screen 2 — Resume and projects dragged out (same screen, scroll stage 2) | Built (preview) |
+| S03 | Desk | Awaiting reference |
+| S04 | About letter | Awaiting reference |
+| S05 | Project postcard | Awaiting reference |
+| S06 | Case study | Built (overlay, fade-in on scroll) |
+| S07 | Resume booklet | Awaiting reference |
+| S08 | Music play cards | Awaiting reference |
+| S09 | Illustrations | Awaiting reference |
+| S10 | Contact stamps | Awaiting reference |
+| S11 | Mystery notes | Awaiting reference |
+| S12 | Crayon mode | Awaiting reference |
+| S13 | Postcard studio | Awaiting reference |
+| S14 | Goodbye note | Awaiting reference |
+
+---
+
+## Template (copy per screen)
+
+### SXX — Screen name
+**Status:**
+**Purpose:**
+**Entry points:**
+**Exit points:**
+
+**Layout and positioning**
+- Desktop:
+- Tablet:
+- Mobile:
+
+**Interactive elements and states**
+| Element | Default | Hover | Focus | Active / pressed | Disabled | Touch |
+|---|---|---|---|---|---|---|
+
+**Animation and transitions**
+| Trigger | Motion | Duration / easing | Reduced-motion version |
+|---|---|---|---|
+
+**Keyboard**
+- Tab order:
+- Keys:
+
+**Screen reader**
+- Announced as:
+
+**Assets required:** (IDs from ASSET_INVENTORY.md)
+**References:** (links / filenames)
+**Open questions:**
+**Decisions log:**
+
+---
+
+<!-- Screen blocks are added below as references arrive. -->
+
+### S01 — Screen 1: Postcard on the grass
+**Status:** v2 built 2026-11-28 · front and back copy pending · placemat and seal not yet placed on mobile
+**Purpose:** First screen. Introduces Ayushi through a postcard that turns over as the visitor scrolls.
+**Entry points:** Page load (top of site).
+**Exit points:** None for now — the site is this one screen. Scrolling only drives changes on this screen; the page ends when the flip ends.
+
+**Layout and positioning** (all values from Figma, file "Resume and Portfolio")
+- Desktop: frame "Screen 1" (1440×1024). Artboard scaled to fit the viewport; grass fills any spare space.
+- Mobile: frame "Frame 8 / Mobile A — same angles" (390×844), as adjusted by Ayushi. Used for portrait viewports (width ÷ height < 0.8).
+- Tablet: uses mobile artboard in portrait, desktop in landscape. Not separately designed.
+- Layer order: grass → placemat → envelope → postcard → iPod → year stamp (wax seal).
+- Desktop artboard is anchored to the window's left edge (placemat and iPod are cropped at the frame's left edge); spare width on wide screens shows grass on the right.
+
+**Interactive elements and states**
+| Element | Default | Scroll | Touch | Keyboard |
+|---|---|---|---|---|
+| Postcard | Front (airmail border, stamp, divider, address lines) | Turns with scroll, ½ scroll = ½ turn | Same as scroll | Space / arrows / Page Down scroll as normal and drive the flip |
+| Scroll hint | Visible on load | Fades out over the first 8% of the flip | — | Hidden from screen readers (decorative) |
+| Year stamp (wax seal "2026") | Visible on the postcard's corner | Fades out with a slight lift over the first 6% of the scroll; returns when scrolled back to the top | Same | Alt text "Wax seal: 2026" |
+| Grass, placemat, envelope, iPod | Static | Static | Static | — |
+
+**Animation and transitions**
+| Trigger | Motion | Duration / easing | Reduced-motion version |
+|---|---|---|---|
+| Scroll through the pinned screen | Paper flip around the card's own tilted (13.3°) axis: right edge curls up first, card bows and lifts off the grass with a moving shadow, turns over, settles flat. Screen stays pinned | Tied 1:1 to scroll; one screen-height of scroll for the full turn | No rotation; back fades in over the front between 40–60% |
+| Scroll up | Card turns back | Same | Same, reversed |
+| Load | Scroll hint wheel nudges down, looping | 1.6s ease-in-out | Wheel still |
+
+**Shadows** (light from top-left, read from the photos)
+- Every object casts a two-layer shadow down-right: a tight contact shadow plus a soft ambient one, sized by how high it sits (placemat and paper shallow, iPod and wax seal deeper). Values in `src/screens/screen-01/shadows.ts`.
+- The postcard's resting shadow fades as it lifts; the in-air shadow takes over and also falls down-right.
+
+**Faces**
+- Front: Pattern PC + Offwhite PC + Ayushi Stamp + 5 lines (drawn in SVG from Figma coordinates).
+- Back: Pattern PC + Offwhite PC (per Ayushi, 2026-11-28). Copy to come.
+
+**Screen reader:** Section labelled "Postcard". Stamp alt "Ayushi Gupta". Other artwork decorative. Both faces' text will be real text, front then back.
+
+**Assets required:** A001–A006 (see ASSET_INVENTORY.md)
+**References:** Figma "Resume and Portfolio" → page Portfolio-Homepage → "Screen 1", "Frame 8 / Mobile A — same angles"
+**Open questions:** Front and back copy; final scroll-hint styling; what the next section is.
+**Decisions log:**
+- 2026-11-28 Flip is scroll-scrubbed, screen pinned during flip, reversible by scrolling up (Ayushi).
+- 2026-11-28 Back = off-white + airmail border; flip length = one screen-height; scroll hint added (Ayushi).
+- 2026-11-28 Mobile layout = Mobile A with Ayushi's edits (Ayushi).
+- 2026-11-28 v2: one screen only — scrolling changes/flips elements on this screen, never scrolls to another section (Ayushi).
+- 2026-11-28 v2: placemat and year stamp added from Figma; year stamp disappears once the flip starts (Ayushi).
+- 2026-11-28 Photoreal drop shadows on every object, consistent with the light source (Ayushi).
+- 2026-11-28 Mobile placement of placemat and seal deferred (Ayushi).
+- 2026-11-28 Flip must feel like real paper, matching the reference recording (Ayushi). Built as 32 bending strips with per-strip shading; flat faces at rest.
+
+
+### S02 — Screen 2: resume and projects dragged out
+**Status:** Built 2026-11-29 (preview). Same screen as S01; second scroll stage.
+**Reference:** Figma "Screen 2" (end state).
+**Scroll timeline:** total = 1 screen + 2 screen-heights of scroll. First half: postcard flip (S01). Second half: drag-out.
+**Drag-out**
+- Resume and the project bundle start fully hidden under the postcard, lined up with it, and come out **at the same time** (first 60% of the stage), 8 stop-motion frames, each with a small wobble (±2px, ±1°), landing exactly on Figma positions.
+- Bundle comes out as one stack (pose of the middle card), then **fans one card at a time**: Vadodara card, then Ahmedabad card (3 frames each).
+- Scrolling up reverses frame by frame; pieces are hidden while the card is turning.
+- Shadows: paper shadows from the top-left light.
+- Reduced motion: 3 still steps, no wobble.
+**Flip style:** smooth (chosen by Ayushi 2026-11-29), with a light spring so it glides between mouse-wheel notches and eases to rest. Stop-motion flip kept for reference at `?flip=stopmotion`. Drag-out stays stop-motion.
+**Assets:** Resume.png, Project1–3.png (upright, @2x). ResumeOpen.png kept for a later unfold.
+**Open questions:** final flip style; iPod above or below the postcard (Screen 1 vs Screen 2 differ); click behaviour for resume and cards; mobile.
+
+**Click cue and panels (2026-11-29)**
+- Once the drag-out has landed, the resume and project cards are clickable. Cue: each piece pops up briefly every ~3.6s (staggered) until the visitor opens something; hover/focus lifts it with a deeper shadow; pointer cursor. Reduced motion: no repeating pop.
+- **Resume** → the ResumeOpen letter opens over the table (table blurred but visible either side). Long, scrollable letter built from top + repeating 5-wave strip + bottom of ResumeOpen.png. Content: labelled placeholder (Ayushi to supply). Download link at the bottom → `public/resume.pdf` (currently the June 2026 PDF; Ayushi will send the latest).
+- **Projects** → the three cards spread side by side over the blurred table, each fully visible, slight tilts. Hover/focus flips a card (lift + turn); click opens its case study (links to come). Touch: first tap flips, second opens. Card backs: labelled placeholder until artwork arrives.
+- Close: × button, Escape, or click the blurred area. Page scroll is locked while open, so the postcard doesn't move.
+- Data: `src/screens/screen-01/projects.ts` (titles, case-study URLs, back artwork, PDF).
+
+**More click cues (2026-11-29, Ayushi)**
+- **Handwritten labels** on taped paper tags with a doodled arrow: "my resume, open me" → resume, "my work" → project bundle. Appear when the drag-out lands; clicking a label opens the same panel. PROVISIONAL: wording and lettering (Caveat font) until Ayushi supplies her own handwriting and words.
+- Idle nudge (5s slide/fan) was tried and removed (Ayushi, 2026-11-29).
+- **End-of-scroll hint**: the pill returns as "Click the resume or a card to open" once everything has landed; hidden after the first open.
+- The earlier periodic pop is kept.
+
+- 2026-11-29 Resume pulled further out in Figma Screen 2: centre (667.2, 440.3), was (703.2, 488.3).
+
+- 2026-11-29 While the project spread is open, the bundle (and its "my work" label) is removed from the blurred table — the cards are "picked up". On close they reappear in their table position after the spread has gone (Ayushi).
+
+- 2026-11-29 Hover pull-out kept (Ayushi): on hover/focus the resume slides further out from under the postcard; the project cards fan open. Idle (timed) nudge stays removed.
+- 2026-11-29 Periodic pop removed: nothing moves on a timer. Pull-out only on hover/focus — over the piece itself or its label. Resume moves 12px out, cards fan a few degrees (Ayushi).
+- 2026-11-29 Card hover is per card again: only the hovered card slides out and turns slightly; the "my work" label still fans the whole bundle (Ayushi).
+
+
+### S03 — Contact ("say hello")
+**Status:** Built 2026-11-29 (provisional design; Ayushi's Figma later).
+- One more scroll after the drag-out slides the view DOWN the same world (not a new page): the placemat and seamless grass continue from Screens 1–2 into this area (Ayushi, 2026-11-29). Positions in `layout.ts` → `contact`.
+- Social stamps: LinkedIn, Email (address shown), Behance (appears once the URL is added in `src/config.ts`).
+- "Send a note to me" postcard: name*, email*, note* → saved to a private Supabase table (`supabase/notes.sql`). Visitors can only add notes; Ayushi reads them in the Supabase dashboard. Honeypot field against bots. Thank-you uses the sender's name.
+- Until Supabase keys are set in `src/config.ts`, the card shows "Write to me at <email>" instead of the form.
+
+**2026-11-29 — Projects open on scroll, not click (Ayushi)**
+Scroll stages (desktop): 1 flip → 2 drag-out → 3 project cards spread across the dimmed table (left to right Mumbai, Ahmedabad, Vadodara; all fully visible) → 4 spread holds still (added 2026-11-29 at Ayushi's request: it went away too fast) → 5 cards gather back into the bundle, then the view slides down to "say hello". Each stage = one screen-height of scroll (total 5).
+- Resume: still opens on click (letter overlay).
+- Spread cards: click opens the case study (links to come; tooltip "case study coming soon"). Hover lifts the card. The card flip on hover is off for now (backs are placeholders) — to revisit when back artwork exists.
+- "my work" label: scrolls on to the spread. End-of-scroll hint: "Click the resume to open it · keep scrolling for my work".
+- The click-to-open project overlay is removed (component kept in the repo).
+- Mobile: flip → contact (no resume/cards on mobile yet).
+
+### Case study — Breezy (`/work/breezy`)
+**Status:** Rebuilt 2026-11-29 after Ayushi's new reference (Aarya Shah, Wall of Portfolios). The earlier separate page (chapter sidebar, editorial masthead) is retired; it stays in git history.
+- Opens like the resume: a sheet of paper rises over the table, the table blurred behind it. Opened from the Vadodara card (3rd card) in the project spread. The address changes to `/work/breezy` so the link can be shared; opening that link shows the table at the spread with the case study open.
+- Closes with "← Back" (fixed top-left), Escape, a click on the blurred table, or the browser's back button. The table stays at the open spread.
+- Opening, written like the reference: title, two plain first-person sentences, a row of facts (Role, Team, Timeline, For, Status), a "Play Breezy →" button (the academic-project note was removed: visitors won't have the flute kit). The project card sits top-right with wavy cancellation lines. Wording is a draft until Ayushi approves it.
+- Expressions slide is animated too (frog, owl, bluebird, butterfly GIFs from Ayushi, composed into one row matching the Figma frame); Character motion slide likewise (frog jump, owl, bluebird and butterfly fly loops). First slide is animated (Ayushi's GIF, served as a looping muted MP4 with a still poster; reduced motion shows the still).
+- Below: the 19 Figma frames (1920-wide images, words as hidden text). Each one waits until it is well on screen, then rises (72px) and fades in over 1.1s (once). Reduced motion: short fade only.
+- End: "More work" row with the other project cards (Mumbai, Ahmedabad); a card opens its case study once its link exists, until then it says "Case study coming soon". "Back to the table" button removed (Ayushi, 2026-11-29).
+- Left out for now: the gameplay video slot.
+
+### Case study — Oral Care Ecosystem (`/work/oral-care`)
+**Status:** Built 2026-11-29. Content: Figma "Resume and Portfolio / Portfolio- OraCare / Case Study Final — Refined", 17 frames exported (the "My role" slide removed by Ayushi) as 1920-wide images (the grey background frame left out). Opens from the Mumbai card (middle card), the same way as Breezy: sheet over the blurred table, fade-in on scroll, "More work" row at the end. The sheet is white to match these slides (Breezy's is off-white). Opening text and facts are a draft from the Figma content until Ayushi approves them; no play link.
+
+### Case study — Oracare app (`/work/oracare`)
+**Status:** Built 2026-11-29. Content: Figma "Oracare- Interface for Mobile / Case Study — Oracare App", 18 frames as 1920-wide images. Left out: the duplicate cover, the "read on Behance" line and the "Play the prototype / Read the ecosystem" button bar (images of buttons wouldn't be clickable). Instead the opening has a "Read the Oral Care Ecosystem case study" link that opens that case study over the table; a "Play the prototype" button waits for the prototype link. Opens from the Ahmedabad card (left card). Opening text and facts are a draft until Ayushi approves them.

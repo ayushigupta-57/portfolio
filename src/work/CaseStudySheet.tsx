@@ -1,0 +1,186 @@
+import { motion } from "motion/react";
+import type { CaseStudy } from "./types";
+import { PROJECTS } from "../screens/screen-01/projects";
+import styles from "./CaseStudySheet.module.css";
+
+const CARDS = import.meta.env.BASE_URL + "assets/screen-01/";
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/**
+ * A case study as a sheet of paper over the blurred table, opened
+ * the same way as the resume. The opening (title, two sentences, facts) is
+ * live text; the chapters below are Ayushi's Figma frames, each fading in
+ * as it scrolls into view.
+ */
+export function CaseStudySheet({
+  study,
+  reducedMotion,
+  onBack,
+  onOpenProject,
+}: {
+  study: CaseStudy;
+  reducedMotion: boolean;
+  onBack: () => void;
+  /** Opens another project's case study (internal /work/... or outside link). */
+  onOpenProject: (url: string) => void;
+}) {
+  const { intro, chapters } = study;
+  const A = `${import.meta.env.BASE_URL}work/${study.dir}/`;
+
+  // One shared fade: each block waits until it is well on screen, then rises
+  // and fades in slowly enough to see. Reduced motion: a short fade only.
+  const reveal = (delay = 0) => ({
+    initial: reducedMotion ? { opacity: 0 } : { opacity: 0, y: 72, scale: 0.97 },
+    whileInView: { opacity: 1, y: 0, scale: 1 },
+    viewport: { once: true, amount: 0.2, margin: "0px 0px -12% 0px" },
+    transition: { duration: reducedMotion ? 0.25 : 1.1, ease: EASE, delay: reducedMotion ? 0 : delay },
+  });
+  // The other projects, for the row at the end.
+  const others = PROJECTS.filter((p) => p.caseStudyUrl !== study.path);
+
+  return (
+    <div className={styles.wrap} data-backdrop="true">
+      <motion.article
+        className={styles.sheet}
+        style={{ background: study.paper }}
+        initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 80 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 50 }}
+        transition={{ duration: reducedMotion ? 0.15 : 0.6, ease: EASE }}
+        aria-labelledby="cs-title"
+      >
+        <button className={styles.back} onClick={onBack}>
+          <span aria-hidden="true">←</span> Back
+        </button>
+
+        <header className={styles.hero}>
+          <div className={styles.heroText}>
+            <motion.h2 id="cs-title" className={styles.title} {...reveal(0.15)}>
+              {intro.title}
+            </motion.h2>
+            <motion.p className={styles.description} {...reveal(0.25)}>
+              {intro.description}
+            </motion.p>
+          </div>
+
+          <motion.div className={styles.stamp} {...reveal(0.35)} aria-hidden="true">
+            <Postmark />
+            <img
+              src={`${CARDS}${intro.card}@2x.webp`}
+              srcSet={`${CARDS}${intro.card}@1x.webp 1x, ${CARDS}${intro.card}@2x.webp 2x`}
+              alt=""
+              draggable={false}
+            />
+          </motion.div>
+
+          <motion.dl className={styles.facts} {...reveal(0.4)}>
+            {intro.facts.map((f) => (
+              <div key={f.label}>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </motion.dl>
+
+          {(intro.play || intro.related) && (
+            <motion.div className={styles.playRow} {...reveal(0.45)}>
+              {intro.play && (
+                <a className={styles.play} href={intro.play.href} target="_blank" rel="noopener">
+                  {intro.play.label} <span aria-hidden="true">→</span>
+                </a>
+              )}
+              {intro.related &&
+                (intro.related.href.startsWith("/") ? (
+                  <button className={styles.related} onClick={() => onOpenProject(intro.related!.href)}>
+                    {intro.related.label}
+                  </button>
+                ) : (
+                  <a className={styles.related} href={intro.related.href} target="_blank" rel="noopener">
+                    {intro.related.label}
+                  </a>
+                ))}
+            </motion.div>
+          )}
+        </header>
+
+        <div className={styles.body}>
+          {chapters.map((c) => (
+            <section key={c.id} className={styles.chapter} aria-label={c.title}>
+              {c.sections.map((s) => (
+                <motion.figure key={s.img} className={styles.figure} {...reveal()}>
+                  {s.video && !reducedMotion ? (
+                    <video
+                      src={`${A}${s.video}.mp4`}
+                      poster={`${A}${s.img}.webp`}
+                      width={s.w}
+                      height={s.h}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      aria-label={s.text}
+                    />
+                  ) : (
+                    <img
+                      src={`${A}${s.img}.webp`}
+                      width={s.w}
+                      height={s.h}
+                      alt={s.text}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                    />
+                  )}
+                </motion.figure>
+              ))}
+            </section>
+          ))}
+        </div>
+
+        <motion.nav className={styles.more} aria-labelledby="cs-more" {...reveal()}>
+          <h3 id="cs-more" className={styles.moreTitle}>More work</h3>
+          <ul className={styles.moreList}>
+            {others.map((p) => {
+              const url = p.caseStudyUrl;
+              return (
+                <li key={p.id}>
+                  <button
+                    className={styles.moreCard}
+                    onClick={() => url && onOpenProject(url)}
+                    aria-disabled={!url}
+                    data-soon={!url}
+                  >
+                    <img
+                      src={`${CARDS}${p.image}@2x.webp`}
+                      srcSet={`${CARDS}${p.image}@1x.webp 1x, ${CARDS}${p.image}@2x.webp 2x`}
+                      alt=""
+                      loading="lazy"
+                      draggable={false}
+                    />
+                    <span className={styles.moreName}>
+                      {p.name ?? p.title}
+                    </span>
+                    {!url && <span className={styles.moreSoon}>Case study coming soon</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </motion.nav>
+      </motion.article>
+    </div>
+  );
+}
+
+/** Wavy cancellation lines running onto the card (its own artwork carries the date stamp). */
+function Postmark() {
+  return (
+    <svg className={styles.postmark} viewBox="0 0 124 70" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+        {[10, 24, 38, 52].map((y) => (
+          <path key={y} d={`M4 ${y} q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0`} />
+        ))}
+      </g>
+    </svg>
+  );
+}

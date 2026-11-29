@@ -1,0 +1,299 @@
+/* Pinned for one screen, plus one screen-height of scroll for the flip. */
+/* Pinned for one screen, plus one screen-height of scroll per stage
+   (stage 1: flip; stage 2: drag-out). --stages is set from the layout. */
+.section {
+  --stages: 1;
+  position: relative;
+  height: calc(100svh + 100svh * var(--stages));
+}
+
+.sticky {
+  /* Own stacking context, so the 3D postcard never draws over overlays. */
+  isolation: isolate;
+  z-index: 0;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  /* Matches the grass; shows only through the soft top/bottom edge of the image. */
+  background: #4f7a2c;
+}
+
+/* While the resume or projects are open, the table blurs but stays visible. */
+.sticky > * {
+  transition: filter 0.35s ease-out;
+}
+.sticky[data-dimmed="true"] > * {
+  filter: blur(9px) saturate(0.9);
+}
+
+.grass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+/* Everything in the world; slides up to reveal the contact area. */
+.camera {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* Seamless grass covering far beyond the artboard (wide screens, the area below).
+   Aligned to the world grid so it matches the world version. */
+.worldGrass {
+  position: absolute;
+  left: -2880px;
+  top: -2048px;
+  width: 7200px;
+  height: 6144px;
+  background-color: #5d8a32;
+  background-position: 0 512px;
+  background-size: 1440px 1024px;
+  background-repeat: repeat;
+}
+
+.object {
+  position: absolute;
+  display: block;
+  max-width: none;
+  user-select: none;
+}
+
+.card {
+  position: absolute;
+  transform-origin: center;
+  perspective: 2600px;
+  transform-style: preserve-3d;
+}
+
+/* Full-stage, never rotated, so drop shadows always fall away from the top-left light. */
+.shadowLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.shadowLayer > * {
+  pointer-events: auto;
+}
+
+.dragOut {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Only the visible pieces take clicks, never the empty stage-sized layers. */
+.dragOut .shadowLayer > * {
+  pointer-events: none;
+}
+.dragOut[data-ready="true"] .hit {
+  pointer-events: auto;
+}
+
+.piece {
+  position: absolute;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* ---- Clickable pieces (resume, project cards) ---- */
+.hit {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lift {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.lift > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+/* Hover / keyboard focus: the piece is pulled further out from under the postcard. */
+.hit:hover .lift,
+.hit:focus-visible .lift {
+  transform: translate(-3px, -6px) scale(1.035);
+  animation: none;
+}
+
+/* Resume slides out along its own direction, away from the postcard. */
+.resumeHit:hover .lift,
+.resumeHit:focus-visible .lift,
+.dragOut[data-hover="resume"] .resumeHit .lift {
+  transform: translate(-12px, -9px) scale(1.015);
+  transition-duration: 0.4s;
+}
+
+/* Project cards fan open, each by its own amount, pivoting near the bottom. */
+.cardHit .lift {
+  transform-origin: 20% 90%;
+}
+/* Each card moves on its own when hovered: it slides out a little and turns slightly. */
+.cardHit:hover .lift,
+.cardHit:focus-visible .lift {
+  transform: translate(-4px, -10px) rotate(var(--fan, 4deg)) scale(1.03);
+  transition-duration: 0.35s;
+  animation: none;
+}
+
+/* Hovering the "my work" label fans the whole bundle. */
+.dragOut[data-hover="projects"] .cardHit .lift {
+  transform: translate(-3px, -6px) rotate(var(--fan, 4deg)) scale(1.02);
+  transition-duration: 0.4s;
+  animation: none;
+}
+
+/* ...and its shadow grows to match. */
+.dragOut[data-hover="resume"] .resumeLayer,
+.shadowLayer:has(.hit:hover),
+.shadowLayer:has(.hit:focus-visible),
+.dragOut[data-hover="projects"] .projectLayer {
+  filter: drop-shadow(2px 3px 3px rgba(28, 24, 8, 0.3)) drop-shadow(12px 18px 22px rgba(28, 24, 8, 0.26)) !important;
+}
+
+.hit:focus-visible {
+  outline: none;
+}
+.hit:focus-visible .lift {
+  outline: 3px solid #fffaf0;
+  outline-offset: 4px;
+}
+
+
+
+/* ---- Handwritten labels (PROVISIONAL lettering and wording) ---- */
+.label {
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg)) translateY(-8px);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px 8px;
+  border: 0;
+  background: #fbf7ec;
+  color: #2d2a25;
+  box-shadow: 1px 2px 2px rgba(28, 24, 8, 0.25), 4px 8px 14px rgba(28, 24, 8, 0.18);
+  font: 600 34px/1 "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease-out, transform 0.4s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* A strip of tape holding the tag down. */
+.label::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 46px;
+  height: 18px;
+  margin-left: -23px;
+  background: rgba(240, 226, 180, 0.75);
+  transform: rotate(-4deg);
+}
+
+.dragOut[data-ready="true"] .label {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg));
+  transition-delay: 0.25s;
+}
+
+.label:hover {
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg)) translateY(-3px) !important;
+}
+
+.labelArrow {
+  position: absolute;
+  left: calc(100% - 14px);
+  top: 50%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.labelArrow[data-dir="right"] {
+  transform: translateY(-62%);
+}
+
+.labelArrow[data-dir="down-right"] {
+  transform: translateY(-10%);
+}
+
+.labelArrow path {
+  fill: none;
+  stroke: #fbf7ec;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(1px 1.5px 1px rgba(28, 24, 8, 0.45));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .label {
+    transition: opacity 0.2s;
+  }
+}
+
+/* ---- Scroll stage 3: project cards spread across the table ---- */
+.spreadDim {
+  position: absolute;
+  left: -3000px;
+  top: -3000px;
+  width: 9000px;
+  height: 9000px;
+  z-index: 4;
+  pointer-events: none;
+  background: rgba(24, 30, 14, calc(0.5 * var(--spread, 0)));
+  backdrop-filter: blur(calc(9px * var(--spread, 0)));
+  -webkit-backdrop-filter: blur(calc(9px * var(--spread, 0)));
+}
+
+.dragOut[data-spread="closed"] .spreadDim {
+  display: none;
+}
+
+/* Cards rise above everything (postcard included) while spreading. */
+.dragOut:not([data-spread="closed"]) .projectLayer {
+  z-index: 5;
+}
+
+/* While spread, the resume and labels step back. */
+.dragOut:not([data-spread="closed"]) .resumeHit,
+.dragOut:not([data-spread="closed"]) .label {
+  pointer-events: none !important;
+}
+.dragOut:not([data-spread="closed"]) .label {
+  opacity: 0 !important;
+}
+
+/* Spread cards: a pointer only when they can be opened. */
+.dragOut:not([data-spread="open"]) .cardHit {
+  cursor: default;
+}
