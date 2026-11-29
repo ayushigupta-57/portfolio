@@ -15,6 +15,8 @@ type Status = "idle" | "sending" | "sent" | "error";
  */
 export function ContactArea({ spec }: { spec: ContactSpec }) {
   const [status, setStatus] = useState<Status>("idle");
+  // Email is optional; the thank-you only promises a reply when one was left.
+  const [leftEmail, setLeftEmail] = useState(false);
   const [name, setName] = useState("");
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -29,6 +31,7 @@ export function ContactArea({ spec }: { spec: ContactSpec }) {
         message: String(f.get("message") ?? ""),
       });
       setName(String(f.get("name") ?? "").trim());
+      setLeftEmail(String(f.get("email") ?? "").trim() !== "");
       setStatus("sent");
     } catch {
       setStatus("error");
@@ -77,7 +80,7 @@ export function ContactArea({ spec }: { spec: ContactSpec }) {
             {status === "sent" ? (
               <div className={styles.thanks} role="status">
                 <p className={styles.hand}>thank you{name ? `, ${name}` : ""}!</p>
-                <p>Your note is on its way to me. I'll write back soon.</p>
+                <p>Your note is on its way to me.{leftEmail ? " I'll write back soon." : ""}</p>
                 <button type="button" className={styles.linkButton} onClick={() => setStatus("idle")}>
                   Send another note
                 </button>
@@ -90,8 +93,8 @@ export function ContactArea({ spec }: { spec: ContactSpec }) {
                   <input name="name" required maxLength={100} autoComplete="name" />
                 </label>
                 <label className={styles.field}>
-                  <span>Your email *</span>
-                  <input name="email" type="email" required maxLength={200} autoComplete="email" />
+                  <span>Your email (optional, if you'd like a reply)</span>
+                  <input name="email" type="email" maxLength={200} autoComplete="email" />
                 </label>
                 <label className={`${styles.field} ${styles.grow}`}>
                   <span>Note *</span>

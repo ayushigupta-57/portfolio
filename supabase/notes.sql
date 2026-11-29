@@ -30,3 +30,9 @@ set search_path = public
 as $$ select count(*) >= 0 from public.notes $$;
 
 grant execute on function public.keepalive() to anon;
+
+-- 2026-11-30: email is optional.
+alter table public.notes alter column email drop not null;
+alter table public.notes drop constraint if exists notes_email_check;
+alter table public.notes add constraint notes_email_check
+  check (email is null or char_length(email) between 3 and 200);
