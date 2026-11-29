@@ -4,6 +4,6 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // Relative paths so the build also works when hosted in a subfolder (previews).
-  base: './',
+  // Absolute paths so nested routes like /work/breezy load assets correctly.
+  base: '/',
 })

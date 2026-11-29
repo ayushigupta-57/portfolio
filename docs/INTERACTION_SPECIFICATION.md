@@ -163,3 +163,9 @@ Scroll stages (desktop): 1 flip → 2 drag-out → 3 project cards spread across
 - "my work" label: scrolls on to the spread. End-of-scroll hint: "Click the resume to open it · keep scrolling for my work".
 - The click-to-open project overlay is removed (component kept in the repo).
 - Mobile: flip → contact (no resume/cards on mobile yet).
+
+### Case study — Breezy (`/work/breezy`)
+**Status:** Built 2026-11-29. Content: Figma "Breezy / v4 story deck (off-white)", 19 frames exported as 1920-wide images (1× for now), each with its words as hidden text for screen readers/search.
+- Opened from the Vadodara card (3rd card) in the project spread; same tab. "Back to the table" returns to the open project spread.
+- Chapter rail (left edge, slim): one bar per chapter (15), fills as you read, airmail red/blue alternating; hover/focus shows the chapter name; click jumps. Phones: a thin segmented bar along the top.
+- Left out for now: "12b Gameplay — video slot" (empty in Figma; needs the gameplay video). Character motion shown still (no animation in the Figma file).

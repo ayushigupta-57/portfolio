@@ -113,6 +113,18 @@ export function Screen01() {
   const contactSmooth = useSpring(contactP, { stiffness: 140, damping: 30, mass: 0.7, restDelta: 0.0005 });
   // Slide the whole world up by one artboard height, ending on the contact area.
   const cameraY = useTransform(contactSmooth, (v) => -v * layout.height);
+  // Back from a case study (?return=work): jump straight to the open project spread.
+  useLayoutEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("return") !== "work" || !layout.dragOut) return;
+    history.replaceState(null, "", window.location.pathname);
+    const el = sectionRef.current;
+    if (!el) return;
+    const total = el.offsetHeight - window.innerHeight;
+    window.scrollTo(0, total * (3.5 / stages));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const [atContact, setAtContact] = useState(false);
   useMotionValueEvent(contactRaw, "change", (v) => setAtContact(v > 0.02));
   const [spreading, setSpreading] = useState(false);

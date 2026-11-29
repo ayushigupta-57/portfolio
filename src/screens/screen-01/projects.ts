@@ -14,7 +14,7 @@ export type Project = {
 export const PROJECTS: Project[] = [
   { id: "mumbai", title: "Mumbai", image: "project-2", back: null, caseStudyUrl: null },
   { id: "ahmedabad", title: "Ahmedabad", image: "project-1", back: null, caseStudyUrl: null },
-  { id: "vadodara", title: "Vadodara", image: "project-3", back: null, caseStudyUrl: null },
+  { id: "vadodara", title: "Vadodara", image: "project-3", back: null, caseStudyUrl: "/work/breezy" },
 ];
 
 /** Resume PDF for the download link. Replace public/resume.pdf with the latest version. */

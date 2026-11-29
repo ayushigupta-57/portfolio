@@ -161,7 +161,10 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, spr
                 // Cards open their case study only once spread across the table.
                 if (rootRef.current?.dataset.spread !== "open") return;
                 const url = PROJECT_DATA[i]?.caseStudyUrl;
-                if (url) window.open(url, "_blank", "noopener");
+                if (!url) return;
+                // Own case studies open in this tab; outside links in a new one.
+                if (url.startsWith("/")) window.location.href = url;
+                else window.open(url, "_blank", "noopener");
               }}
               title={PROJECT_DATA[i]?.caseStudyUrl ? "Open case study" : "Case study coming soon"}
               aria-label={`${PROJECT_LABELS[i]} — ${PROJECT_DATA[i]?.caseStudyUrl ? "open case study" : "case study coming soon"}`}
