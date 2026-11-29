@@ -147,3 +147,11 @@ The central design specification. One block per screen. A screen moves to **Appr
 - 2026-11-29 Hover pull-out kept (Ayushi): on hover/focus the resume slides further out from under the postcard; the project cards fan open. Idle (timed) nudge stays removed.
 - 2026-11-29 Periodic pop removed: nothing moves on a timer. Pull-out only on hover/focus — over the piece itself or its label. Resume moves 12px out, cards fan a few degrees (Ayushi).
 - 2026-11-29 Card hover is per card again: only the hovered card slides out and turns slightly; the "my work" label still fans the whole bundle (Ayushi).
+
+
+### S03 — Contact ("say hello")
+**Status:** Built 2026-11-29 (provisional design; Ayushi's Figma later).
+- One more scroll after the drag-out leads down to this screen (normal page scroll).
+- Social stamps: LinkedIn, Email (address shown), Behance (appears once the URL is added in `src/config.ts`).
+- "Send a note to me" postcard: name*, email*, note* → saved to a private Supabase table (`supabase/notes.sql`). Visitors can only add notes; Ayushi reads them in the Supabase dashboard. Honeypot field against bots. Thank-you uses the sender's name.
+- Until Supabase keys are set in `src/config.ts`, the card shows "Write to me at <email>" instead of the form.
