@@ -1,5 +1,6 @@
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "../../config";
 
+/** email may be empty: it is optional. */
 export type Note = { name: string; email: string; message: string };
 
 export const notesEnabled = () => Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
@@ -16,7 +17,7 @@ export async function sendNote(note: Note): Promise<void> {
     },
     body: JSON.stringify({
       name: note.name.trim().slice(0, 100),
-      email: note.email.trim().slice(0, 200),
+      email: note.email.trim().slice(0, 200) || null,
       message: note.message.trim().slice(0, 2000),
     }),
   });
