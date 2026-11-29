@@ -8,7 +8,7 @@ import { ProjectSpread } from "./ProjectSpread";
 import { ResumeLetter } from "./ResumeLetter";
 import { CARD, type Box } from "./layout";
 import { Postcard } from "./Postcard";
-import { ScrollHint } from "./ScrollHint";
+import { EndHint, ScrollHint } from "./ScrollHint";
 import { SHADOWS, shadowFilter, type ShadowSpec } from "./shadows";
 import { YearStamp } from "./YearStamp";
 import styles from "./Screen01.module.css";
@@ -75,6 +75,7 @@ export function Screen01() {
 
   const [panel, setPanel] = useState<null | "resume" | "projects">(null);
   const [hinted, setHinted] = useState(false);
+  const [landed, setLanded] = useState(false);
   const openPanel = (which: "resume" | "projects") => {
     setPanel(which);
     setHinted(true);
@@ -134,6 +135,7 @@ export function Screen01() {
               onOpenResume={() => openPanel("resume")}
               onOpenProjects={() => openPanel("projects")}
               hinted={hinted}
+              onReadyChange={setLanded}
             />
           )}
 
@@ -162,6 +164,9 @@ export function Screen01() {
         </div>
 
         <ScrollHint progress={flipP} centerX={left + (layout.width * scale) / 2} />
+        {layout.dragOut && (
+          <EndHint visible={landed && !hinted && panel === null} centerX={left + (layout.width * scale) / 2} />
+        )}
       </div>
 
       <Overlay open={panel === "resume"} onClose={closePanel} label="Resume" reducedMotion={reducedMotion}>

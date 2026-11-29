@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useMotionValueEvent, type MotionValue } from "motion/react";
 import type { DragOut as DragOutSpec, Pose } from "./layout";
 import { SHADOWS, shadowFilter } from "./shadows";
@@ -25,8 +25,23 @@ type Props = {
   reducedMotion: boolean;
   onOpenResume: () => void;
   onOpenProjects: () => void;
-  /** Stop the "click me" nudge once the visitor has opened something. */
+  /** Stop the "click me" cues once the visitor has opened something. */
   hinted: boolean;
+  /** Called when the pieces finish landing (true) or start moving again (false). */
+  onReadyChange: (ready: boolean) => void;
+};
+
+/** Idle nudge: first after this long with no click, then repeating. */
+const IDLE_FIRST_MS = 5000;
+const IDLE_REPEAT_MS = 10000;
+
+/**
+ * Handwritten labels beside each piece, in stage units.
+ * PROVISIONAL: wording and lettering are placeholders until Ayushi supplies hers.
+ */
+const LABELS = {
+  resume: { text: "my resume, open me", cx: 520, cy: 140, rotate: -9, arrow: "down-right" as const },
+  projects: { text: "my work", cx: 950, cy: 80, rotate: -4, arrow: "right" as const },
 };
 
 type Live = { cx: number; cy: number; rotate: number };
@@ -59,10 +74,11 @@ function place(el: HTMLElement | null, pose: Pose, live: Live, j = { x: 0, y: 0,
  * the postcard in stop-motion frames, then the project cards fan out one by one.
  * Scrolling back runs the same frames in reverse.
  */
-export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onOpenProjects, hinted }: Props) {
+export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onOpenProjects, hinted, onReadyChange }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const resumeRef = useRef<HTMLDivElement>(null);
   const projectRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const readyRef = useRef(false);
 
   // Start poses: fully hidden under the (opaque) postcard, lined up with it.
   const resumeStart: Live = { ...onCard(card, 0, 0), rotate: card.rotate };
@@ -74,7 +90,12 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
     if (!root) return;
     root.style.visibility = p <= 0 ? "hidden" : "visible";
     // Clickable only once everything has landed.
-    root.dataset.ready = p >= 1 ? "true" : "false";
+    const ready = p >= 1;
+    root.dataset.ready = ready ? "true" : "false";
+    if (ready !== readyRef.current) {
+      readyRef.current = ready;
+      onReadyChange(ready);
+    }
 
     const frames = reducedMotion ? 3 : EXIT_FRAMES;
     const exit = stepped(range(p, 0, EXIT_END), frames);
@@ -104,6 +125,32 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
   useMotionValueEvent(progress, "change", apply);
   useLayoutEffect(() => apply(progress.get()));
 
+  // Idle nudge: if nobody clicks within 5s of landing, the resume slides a little
+  // further out and the cards fan open and closed; repeats every 10s until a click.
+  useEffect(() => {
+    if (hinted || reducedMotion) return;
+    let timer = 0;
+    const root = rootRef.current;
+    const fire = () => {
+      if (root && root.dataset.ready === "true") {
+        root.dataset.nudge = "false";
+        void root.offsetWidth; // restart the animation
+        root.dataset.nudge = "true";
+      }
+      timer = window.setTimeout(fire, IDLE_REPEAT_MS);
+    };
+    const unsub = progress.on("change", () => {
+      window.clearTimeout(timer);
+      if (root) root.dataset.nudge = "false";
+      timer = window.setTimeout(fire, IDLE_FIRST_MS);
+    });
+    timer = window.setTimeout(fire, IDLE_FIRST_MS);
+    return () => {
+      window.clearTimeout(timer);
+      unsub();
+    };
+  }, [hinted, reducedMotion, progress]);
+
   const boxOf = (pose: Pose) => ({ left: pose.cx - pose.w / 2, top: pose.cy - pose.h / 2, width: pose.w, height: pose.h });
 
   return (
@@ -111,7 +158,12 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
       {spec.projects.map((pose, i) => (
         <div key={i} className={styles.shadowLayer} style={{ filter: shadowFilter(SHADOWS.paperSmall) }}>
           <div ref={(el) => { projectRefs.current[i] = el; }} className={styles.piece} style={boxOf(pose)}>
-            <button className={styles.hit} onClick={onOpenProjects} aria-label={`Open projects (${PROJECT_LABELS[i]})`} style={{ ["--hint-delay" as string]: `${0.5 + i * 0.12}s` }}>
+            <button
+              className={`${styles.hit} ${styles.fanNudge}`}
+              onClick={onOpenProjects}
+              aria-label={`Open projects (${PROJECT_LABELS[i]})`}
+              style={{ ["--hint-delay" as string]: `${0.5 + i * 0.12}s`, ["--fan" as string]: `${(i - 1) * 5 + 2}deg` }}
+            >
               <span className={styles.lift}>
                 <img
                   src={`${A}${PROJECT_IMAGES[i]}@2x.webp`}
@@ -128,7 +180,7 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
       ))}
       <div className={styles.shadowLayer} style={{ filter: shadowFilter(SHADOWS.paperLarge) }}>
         <div ref={resumeRef} className={styles.piece} style={boxOf(spec.resume)}>
-          <button className={styles.hit} onClick={onOpenResume} aria-label="Open resume" style={{ ["--hint-delay" as string]: "0s" }}>
+          <button className={`${styles.hit} ${styles.slideNudge}`} onClick={onOpenResume} aria-label="Open resume" style={{ ["--hint-delay" as string]: "0s" }}>
             <span className={styles.lift}>
               <img
                 src={`${A}resume@2x.webp`}
@@ -142,7 +194,32 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
           </button>
         </div>
       </div>
+
+      <HandLabel {...LABELS.resume} onClick={onOpenResume} />
+      <HandLabel {...LABELS.projects} onClick={onOpenProjects} />
     </div>
+  );
+}
+
+/** A small paper tag with handwritten text and a doodled arrow. Clicking it opens the same panel. */
+function HandLabel({ text, cx, cy, rotate, arrow, onClick }: { text: string; cx: number; cy: number; rotate: number; arrow: "right" | "down-right"; onClick: () => void }) {
+  return (
+    <button
+      className={styles.label}
+      onClick={onClick}
+      tabIndex={-1}
+      aria-hidden="true"
+      style={{ left: cx, top: cy, ["--r" as string]: `${rotate}deg` }}
+    >
+      <span className={styles.labelText}>{text}</span>
+      <svg className={styles.labelArrow} data-dir={arrow} viewBox="0 0 90 70" width="90" height="70" aria-hidden="true">
+        {arrow === "right" ? (
+          <path d="M4 40 C 26 22, 52 52, 80 30 M66 24 L81 30 L72 44" />
+        ) : (
+          <path d="M6 10 C 34 6, 56 22, 72 56 M58 52 L73 58 L76 42" />
+        )}
+      </svg>
+    </button>
   );
 }
 

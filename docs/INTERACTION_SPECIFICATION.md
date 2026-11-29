@@ -133,3 +133,9 @@ The central design specification. One block per screen. A screen moves to **Appr
 - **Projects** → the three cards spread side by side over the blurred table, each fully visible, slight tilts. Hover/focus flips a card (lift + turn); click opens its case study (links to come). Touch: first tap flips, second opens. Card backs: labelled placeholder until artwork arrives.
 - Close: × button, Escape, or click the blurred area. Page scroll is locked while open, so the postcard doesn't move.
 - Data: `src/screens/screen-01/projects.ts` (titles, case-study URLs, back artwork, PDF).
+
+**More click cues (2026-11-29, Ayushi)**
+- **Handwritten labels** on taped paper tags with a doodled arrow: "my resume, open me" → resume, "my work" → project bundle. Appear when the drag-out lands; clicking a label opens the same panel. PROVISIONAL: wording and lettering (Caveat font) until Ayushi supplies her own handwriting and words.
+- **Idle nudge**: 5s after landing with no click, the resume slides a little further out and the cards fan open and closed; repeats every 10s; stops after the first open or any scroll. Off with reduced motion.
+- **End-of-scroll hint**: the pill returns as "Click the resume or a card to open" once everything has landed; hidden after the first open.
+- The earlier periodic pop is kept.

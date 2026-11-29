@@ -47,3 +47,7 @@
 @media (prefers-reduced-motion: reduce) {
   .wheel { animation: none; }
 }
+
+.hand {
+  flex: none;
+}
