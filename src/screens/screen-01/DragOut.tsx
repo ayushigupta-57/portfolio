@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useMotionValueEvent, type MotionValue } from "motion/react";
 import type { DragOut as DragOutSpec, Pose } from "./layout";
 import { SHADOWS, shadowFilter } from "./shadows";
@@ -30,10 +30,6 @@ type Props = {
   /** Called when the pieces finish landing (true) or start moving again (false). */
   onReadyChange: (ready: boolean) => void;
 };
-
-/** Idle nudge: first after this long with no click, then repeating. */
-const IDLE_FIRST_MS = 5000;
-const IDLE_REPEAT_MS = 10000;
 
 /**
  * Handwritten labels beside each piece, in stage units.
@@ -125,31 +121,6 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
   useMotionValueEvent(progress, "change", apply);
   useLayoutEffect(() => apply(progress.get()));
 
-  // Idle nudge: if nobody clicks within 5s of landing, the resume slides a little
-  // further out and the cards fan open and closed; repeats every 10s until a click.
-  useEffect(() => {
-    if (hinted || reducedMotion) return;
-    let timer = 0;
-    const root = rootRef.current;
-    const fire = () => {
-      if (root && root.dataset.ready === "true") {
-        root.dataset.nudge = "false";
-        void root.offsetWidth; // restart the animation
-        root.dataset.nudge = "true";
-      }
-      timer = window.setTimeout(fire, IDLE_REPEAT_MS);
-    };
-    const unsub = progress.on("change", () => {
-      window.clearTimeout(timer);
-      if (root) root.dataset.nudge = "false";
-      timer = window.setTimeout(fire, IDLE_FIRST_MS);
-    });
-    timer = window.setTimeout(fire, IDLE_FIRST_MS);
-    return () => {
-      window.clearTimeout(timer);
-      unsub();
-    };
-  }, [hinted, reducedMotion, progress]);
 
   const boxOf = (pose: Pose) => ({ left: pose.cx - pose.w / 2, top: pose.cy - pose.h / 2, width: pose.w, height: pose.h });
 
@@ -159,10 +130,10 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
         <div key={i} className={styles.shadowLayer} style={{ filter: shadowFilter(SHADOWS.paperSmall) }}>
           <div ref={(el) => { projectRefs.current[i] = el; }} className={styles.piece} style={boxOf(pose)}>
             <button
-              className={`${styles.hit} ${styles.fanNudge}`}
+              className={styles.hit}
               onClick={onOpenProjects}
               aria-label={`Open projects (${PROJECT_LABELS[i]})`}
-              style={{ ["--hint-delay" as string]: `${0.5 + i * 0.12}s`, ["--fan" as string]: `${(i - 1) * 5 + 2}deg` }}
+              style={{ ["--hint-delay" as string]: `${0.5 + i * 0.12}s` }}
             >
               <span className={styles.lift}>
                 <img
@@ -180,7 +151,7 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
       ))}
       <div className={styles.shadowLayer} style={{ filter: shadowFilter(SHADOWS.paperLarge) }}>
         <div ref={resumeRef} className={styles.piece} style={boxOf(spec.resume)}>
-          <button className={`${styles.hit} ${styles.slideNudge}`} onClick={onOpenResume} aria-label="Open resume" style={{ ["--hint-delay" as string]: "0s" }}>
+          <button className={styles.hit} onClick={onOpenResume} aria-label="Open resume" style={{ ["--hint-delay" as string]: "0s" }}>
             <span className={styles.lift}>
               <img
                 src={`${A}resume@2x.webp`}

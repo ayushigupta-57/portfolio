@@ -94,7 +94,7 @@ export const DESKTOP: StageLayout = {
   yearStamp: { cx: 1153 + 287 / 2, cy: 650 + 306 / 2, w: 287, h: 306, rotate: 0 },
   // Figma "Screen 2" (end state after the flip). Rotations converted to CSS.
   dragOut: {
-    resume: { cx: 703.2, cy: 488.3, w: 596.1, h: 516.8, rotate: -30.69 },
+    resume: { cx: 667.2, cy: 440.33, w: 596.12, h: 516.76, rotate: -30.693 }, // pulled further out (Figma, 2026-11-29)
     projects: [
       { cx: 1272.2, cy: 275.4, w: 224, h: 312, rotate: 34.92 }, // Project3 (Vadodara) — bottom
       { cx: 1216.3, cy: 258.5, w: 237, h: 330, rotate: 16.82 }, // Project2 (Mumbai)

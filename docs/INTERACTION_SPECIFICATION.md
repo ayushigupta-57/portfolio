@@ -136,6 +136,8 @@ The central design specification. One block per screen. A screen moves to **Appr
 
 **More click cues (2026-11-29, Ayushi)**
 - **Handwritten labels** on taped paper tags with a doodled arrow: "my resume, open me" → resume, "my work" → project bundle. Appear when the drag-out lands; clicking a label opens the same panel. PROVISIONAL: wording and lettering (Caveat font) until Ayushi supplies her own handwriting and words.
-- **Idle nudge**: 5s after landing with no click, the resume slides a little further out and the cards fan open and closed; repeats every 10s; stops after the first open or any scroll. Off with reduced motion.
+- Idle nudge (5s slide/fan) was tried and removed (Ayushi, 2026-11-29).
 - **End-of-scroll hint**: the pill returns as "Click the resume or a card to open" once everything has landed; hidden after the first open.
 - The earlier periodic pop is kept.
+
+- 2026-11-29 Resume pulled further out in Figma Screen 2: centre (667.2, 440.3), was (703.2, 488.3).
