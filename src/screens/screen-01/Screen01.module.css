@@ -132,8 +132,15 @@
 .cardHit .lift {
   transform-origin: 20% 90%;
 }
-.dragOut:has(.cardHit:hover) .cardHit .lift,
-.dragOut:has(.cardHit:focus-visible) .cardHit .lift,
+/* Each card moves on its own when hovered: it slides out a little and turns slightly. */
+.cardHit:hover .lift,
+.cardHit:focus-visible .lift {
+  transform: translate(-4px, -10px) rotate(var(--fan, 4deg)) scale(1.03);
+  transition-duration: 0.35s;
+  animation: none;
+}
+
+/* Hovering the "my work" label fans the whole bundle. */
 .dragOut[data-hover="projects"] .cardHit .lift {
   transform: translate(-3px, -6px) rotate(var(--fan, 4deg)) scale(1.02);
   transition-duration: 0.4s;
@@ -144,7 +151,6 @@
 .dragOut[data-hover="resume"] .resumeLayer,
 .shadowLayer:has(.hit:hover),
 .shadowLayer:has(.hit:focus-visible),
-.dragOut:has(.cardHit:hover) .projectLayer,
 .dragOut[data-hover="projects"] .projectLayer {
   filter: drop-shadow(2px 3px 3px rgba(28, 24, 8, 0.3)) drop-shadow(12px 18px 22px rgba(28, 24, 8, 0.26)) !important;
 }
