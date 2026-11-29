@@ -113,16 +113,35 @@
   user-select: none;
 }
 
-/* Hover / keyboard focus: the piece lifts a little off the table... */
+/* Hover / keyboard focus: the piece is pulled further out from under the postcard. */
 .hit:hover .lift,
 .hit:focus-visible .lift {
   transform: translate(-3px, -6px) scale(1.035);
   animation: none;
 }
 
+/* Resume slides out along its own direction, away from the postcard. */
+.resumeHit:hover .lift,
+.resumeHit:focus-visible .lift {
+  transform: translate(-18px, -14px) scale(1.02);
+  transition-duration: 0.4s;
+}
+
+/* Project cards fan open, each by its own amount, pivoting near the bottom. */
+.cardHit .lift {
+  transform-origin: 20% 90%;
+}
+.dragOut:has(.cardHit:hover) .cardHit .lift,
+.dragOut:has(.cardHit:focus-visible) .cardHit .lift {
+  transform: translate(-3px, -6px) rotate(var(--fan, 4deg)) scale(1.02);
+  transition-duration: 0.4s;
+  animation: none;
+}
+
 /* ...and its shadow grows to match. */
 .shadowLayer:has(.hit:hover),
-.shadowLayer:has(.hit:focus-visible) {
+.shadowLayer:has(.hit:focus-visible),
+.dragOut:has(.cardHit:hover) .projectLayer {
   filter: drop-shadow(2px 3px 3px rgba(28, 24, 8, 0.3)) drop-shadow(12px 18px 22px rgba(28, 24, 8, 0.26)) !important;
 }
 

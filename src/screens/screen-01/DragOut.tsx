@@ -139,10 +139,10 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
         <div key={i} className={`${styles.shadowLayer} ${styles.projectLayer}`} style={{ filter: shadowFilter(SHADOWS.paperSmall) }}>
           <div ref={(el) => { projectRefs.current[i] = el; }} className={styles.piece} style={boxOf(pose)}>
             <button
-              className={styles.hit}
+              className={`${styles.hit} ${styles.cardHit}`}
               onClick={onOpenProjects}
               aria-label={`Open projects (${PROJECT_LABELS[i]})`}
-              style={{ ["--hint-delay" as string]: `${0.5 + i * 0.12}s` }}
+              style={{ ["--hint-delay" as string]: `${0.5 + i * 0.12}s`, ["--fan" as string]: `${(i - 1) * 5 + 2}deg` }}
             >
               <span className={styles.lift}>
                 <img
@@ -160,7 +160,7 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
       ))}
       <div className={styles.shadowLayer} style={{ filter: shadowFilter(SHADOWS.paperLarge) }}>
         <div ref={resumeRef} className={styles.piece} style={boxOf(spec.resume)}>
-          <button className={styles.hit} onClick={onOpenResume} aria-label="Open resume" style={{ ["--hint-delay" as string]: "0s" }}>
+          <button className={`${styles.hit} ${styles.resumeHit}`} onClick={onOpenResume} aria-label="Open resume" style={{ ["--hint-delay" as string]: "0s" }}>
             <span className={styles.lift}>
               <img
                 src={`${A}resume@2x.webp`}

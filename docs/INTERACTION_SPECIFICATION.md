@@ -143,3 +143,5 @@ The central design specification. One block per screen. A screen moves to **Appr
 - 2026-11-29 Resume pulled further out in Figma Screen 2: centre (667.2, 440.3), was (703.2, 488.3).
 
 - 2026-11-29 While the project spread is open, the bundle (and its "my work" label) is removed from the blurred table — the cards are "picked up". On close they reappear in their table position after the spread has gone (Ayushi).
+
+- 2026-11-29 Hover pull-out kept (Ayushi): on hover/focus the resume slides further out from under the postcard; the project cards fan open. Idle (timed) nudge stays removed.
