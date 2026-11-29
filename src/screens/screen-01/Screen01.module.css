@@ -261,16 +261,39 @@
   }
 }
 
-/* ---- Project cards picked up while the spread is open ----
-   They leave the table at once, and return to their spot only after the
-   spread has finished closing, so they never appear in two places. */
-.projectLayer {
-  transition: opacity 0.2s ease-out 0.4s, visibility 0s linear 0.4s;
+/* ---- Scroll stage 3: project cards spread across the table ---- */
+.spreadDim {
+  position: absolute;
+  left: -3000px;
+  top: -3000px;
+  width: 9000px;
+  height: 9000px;
+  z-index: 4;
+  pointer-events: none;
+  background: rgba(24, 30, 14, calc(0.5 * var(--spread, 0)));
+  backdrop-filter: blur(calc(9px * var(--spread, 0)));
+  -webkit-backdrop-filter: blur(calc(9px * var(--spread, 0)));
 }
 
-.dragOut[data-picked="projects"] .projectLayer,
-.label[data-picked="true"] {
+.dragOut[data-spread="closed"] .spreadDim {
+  display: none;
+}
+
+/* Cards rise above everything (postcard included) while spreading. */
+.dragOut:not([data-spread="closed"]) .projectLayer {
+  z-index: 5;
+}
+
+/* While spread, the resume and labels step back. */
+.dragOut:not([data-spread="closed"]) .resumeHit,
+.dragOut:not([data-spread="closed"]) .label {
+  pointer-events: none !important;
+}
+.dragOut:not([data-spread="closed"]) .label {
   opacity: 0 !important;
-  visibility: hidden;
-  transition: opacity 0.12s ease-out, visibility 0s linear 0.12s;
+}
+
+/* Spread cards: a pointer only when they can be opened. */
+.dragOut:not([data-spread="open"]) .cardHit {
+  cursor: default;
 }

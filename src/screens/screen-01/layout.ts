@@ -62,6 +62,8 @@ export type DragOut = {
   fanOrder: number[];
   /** The stack's pose once it is out, before fanning: the middle card's pose. */
   stackIndex: number;
+  /** Scroll stage 3: where each card sits when spread across the table (same order as projects). */
+  spread: { cx: number; cy: number; h: number; rotate: number }[];
 };
 
 /** Postcard in its own upright coordinates (desktop size, Figma units). */
@@ -119,6 +121,12 @@ export const DESKTOP: StageLayout = {
     ],
     stackIndex: 1,
     fanOrder: [0, 2],
+    // Left to right: Mumbai, Ahmedabad, Vadodara — all fully visible, slight tilts.
+    spread: [
+      { cx: 1150, cy: 520, h: 470, rotate: -1.5 }, // Project3 (Vadodara)
+      { cx: 290, cy: 520, h: 470, rotate: -3 }, // Project2 (Mumbai)
+      { cx: 720, cy: 520, h: 470, rotate: 2 }, // Project1 (Ahmedabad)
+    ],
   },
 };
 

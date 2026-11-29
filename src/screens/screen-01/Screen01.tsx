@@ -5,7 +5,6 @@ import { useStage } from "../../hooks/useStage";
 import { ContactArea } from "../contact/ContactScreen";
 import { DragOut } from "./DragOut";
 import { Overlay } from "./Overlay";
-import { ProjectSpread } from "./ProjectSpread";
 import { ResumeLetter } from "./ResumeLetter";
 import { CARD, type Box } from "./layout";
 import { Postcard } from "./Postcard";
@@ -86,7 +85,9 @@ export function Screen01() {
 
   // Scroll is split into stages: the flip, the drag-out (if this layout has it),
   // then the view slides down the world to the contact area.
-  const stages = layout.dragOut ? 3 : 2;
+  // Desktop: flip → drag-out → cards spread across the table → slide down to contact.
+  // Mobile (no drag-out yet): flip → slide down to contact.
+  const stages = layout.dragOut ? 4 : 2;
   // Each stage completes slightly before its end (3% slack): browsers with display
   // scaling (e.g. Windows at 125%) can stop a fraction of a pixel short of the
   // bottom, which would otherwise leave the last stage unfinished.
@@ -98,12 +99,23 @@ export function Screen01() {
   // The drag-out stays tied directly to scroll (its stop-motion is intentional).
   const flipSmooth = useSpring(flipP, { stiffness: 170, damping: 30, mass: 0.6, restDelta: 0.0002 });
   const dragP = useTransform(scrollYProgress, (p) => (layout.dragOut ? stageP(p, 1) : 0));
-  const contactP = useTransform(scrollYProgress, (p) => stageP(p, stages - 1));
+  const contactRaw = useTransform(scrollYProgress, (p) => stageP(p, stages - 1));
+  // Last stage: first the spread cards gather back into their bundle, then the view slides down.
+  const GATHER = layout.dragOut ? 0.35 : 0;
+  const spreadRaw = useTransform(scrollYProgress, (p) => {
+    if (!layout.dragOut) return 0;
+    const gather = Math.min(1, stageP(p, 3) / GATHER);
+    return stageP(p, 2) * (1 - gather);
+  });
+  const spreadP = useSpring(spreadRaw, { stiffness: 160, damping: 30, mass: 0.6, restDelta: 0.0005 });
+  const contactP = useTransform(contactRaw, (v) => Math.max(0, (v - GATHER) / (1 - GATHER)));
   const contactSmooth = useSpring(contactP, { stiffness: 140, damping: 30, mass: 0.7, restDelta: 0.0005 });
   // Slide the whole world up by one artboard height, ending on the contact area.
   const cameraY = useTransform(contactSmooth, (v) => -v * layout.height);
   const [atContact, setAtContact] = useState(false);
-  useMotionValueEvent(contactP, "change", (v) => setAtContact(v > 0.02));
+  useMotionValueEvent(contactRaw, "change", (v) => setAtContact(v > 0.02));
+  const [spreading, setSpreading] = useState(false);
+  useMotionValueEvent(spreadRaw, "change", (v) => setSpreading(v > 0.02));
 
   // The postcard's resting shadow fades out as it lifts (the flip draws its own
   // moving shadow in the air) and fades back in as it lands.
@@ -148,10 +160,9 @@ export function Screen01() {
               progress={dragP}
               reducedMotion={reducedMotion}
               onOpenResume={() => openPanel("resume")}
-              onOpenProjects={() => openPanel("projects")}
+              spread={spreadP}
               hinted={hinted}
               onReadyChange={setLanded}
-              projectsPickedUp={panel === "projects"}
             />
           )}
 
@@ -184,16 +195,14 @@ export function Screen01() {
 
         {!atContact && <ScrollHint progress={flipP} centerX={left + (layout.width * scale) / 2} />}
         {layout.dragOut && (
-          <EndHint visible={landed && !hinted && panel === null && !atContact} centerX={left + (layout.width * scale) / 2} />
+          <EndHint visible={landed && panel === null && !atContact && !spreading} centerX={left + (layout.width * scale) / 2} />
         )}
       </div>
 
       <Overlay open={panel === "resume"} onClose={closePanel} label="Resume" reducedMotion={reducedMotion}>
         <ResumeLetter reducedMotion={reducedMotion} />
       </Overlay>
-      <Overlay open={panel === "projects"} onClose={closePanel} label="Projects" reducedMotion={reducedMotion}>
-        <ProjectSpread reducedMotion={reducedMotion} />
-      </Overlay>
+
     </section>
   );
 }

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { useMotionValueEvent, type MotionValue } from "motion/react";
 import type { DragOut as DragOutSpec, Pose } from "./layout";
 import { SHADOWS, shadowFilter } from "./shadows";
+import { PROJECTS } from "./projects";
 import { easeOut, jitter, range, stepped } from "./stopMotion";
 import styles from "./Screen01.module.css";
 
@@ -10,6 +11,8 @@ const A = import.meta.env.BASE_URL + "assets/screen-01/";
 /** Bottom to top, matching DragOut.projects. */
 const PROJECT_IMAGES = ["project-3", "project-2", "project-1"];
 const PROJECT_LABELS = ["Project: Vadodara store", "Project: Mumbai", "Project: Ahmedabad store"];
+/** Case-study data for each card, matching PROJECT_IMAGES order. */
+const PROJECT_DATA = ["vadodara", "mumbai", "ahmedabad"].map((id) => PROJECTS.find((p) => p.id === id)!);
 
 /** Timeline inside the drag-out stage (0..1). */
 const EXIT_END = 0.6; // resume and stack both out by here
@@ -24,13 +27,12 @@ type Props = {
   progress: MotionValue<number>;
   reducedMotion: boolean;
   onOpenResume: () => void;
-  onOpenProjects: () => void;
+  /** Scroll stage 3: 0 = cards on the table, 1 = spread across the table. */
+  spread: MotionValue<number>;
   /** Stop the "click me" cues once the visitor has opened something. */
   hinted: boolean;
   /** Called when the pieces finish landing (true) or start moving again (false). */
   onReadyChange: (ready: boolean) => void;
-  /** True while the project spread is open: the cards are "picked up" off the table. */
-  projectsPickedUp: boolean;
 };
 
 /**
@@ -60,11 +62,11 @@ function onCard(card: Props["card"], localX: number, localY: number): { cx: numb
   };
 }
 
-function place(el: HTMLElement | null, pose: Pose, live: Live, j = { x: 0, y: 0, r: 0 }) {
+function place(el: HTMLElement | null, pose: Pose, live: Live, j = { x: 0, y: 0, r: 0 }, k = 1) {
   if (!el) return;
   const dx = live.cx - pose.cx + j.x;
   const dy = live.cy - pose.cy + j.y;
-  el.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${(live.rotate + j.r).toFixed(3)}deg)`;
+  el.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${(live.rotate + j.r).toFixed(3)}deg) scale(${k.toFixed(4)})`;
 }
 
 /**
@@ -72,7 +74,7 @@ function place(el: HTMLElement | null, pose: Pose, live: Live, j = { x: 0, y: 0,
  * the postcard in stop-motion frames, then the project cards fan out one by one.
  * Scrolling back runs the same frames in reverse.
  */
-export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onOpenProjects, hinted, onReadyChange, projectsPickedUp }: Props) {
+export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, spread, hinted, onReadyChange }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const resumeRef = useRef<HTMLDivElement>(null);
   const projectRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -83,13 +85,18 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
   const stackStart: Live = { ...onCard(card, 200, -110), rotate: card.rotate };
   const stackOut = spec.projects[spec.stackIndex];
 
-  const apply = (p: number) => {
+  const apply = () => {
+    const p = progress.get();
+    const sp = spread.get();
     const root = rootRef.current;
     if (!root) return;
     root.style.visibility = p <= 0 ? "hidden" : "visible";
     // Clickable only once everything has landed.
     const ready = p >= 1;
     root.dataset.ready = ready ? "true" : "false";
+    // Stage 3: the cards spread across the table; table dims behind them.
+    root.dataset.spread = sp >= 0.999 ? "open" : sp > 0.001 ? "moving" : "closed";
+    root.style.setProperty("--spread", sp.toFixed(3));
     if (ready !== readyRef.current) {
       readyRef.current = ready;
       onReadyChange(ready);
@@ -107,6 +114,13 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
     const stackLive = between(stackStart, stackOut, exitT);
     const stackJ = scale(jitter(exit.frame, frames, 2), amp);
     spec.projects.forEach((pose, i) => {
+      // Stage 3 (only after the drag-out has finished): from its resting pose to the spread.
+      if (sp > 0 && p >= 1) {
+        const t = sp * sp * (3 - 2 * sp);
+        const target = spec.spread[i];
+        place(projectRefs.current[i], pose, between(pose, target, t), undefined, 1 + (target.h / pose.h - 1) * t);
+        return;
+      }
       const fanSlot = spec.fanOrder.indexOf(i);
       if (fanSlot === -1 || exit.t < 1) {
         place(projectRefs.current[i], pose, stackLive, exit.t < 1 ? stackJ : undefined);
@@ -121,7 +135,8 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
   };
 
   useMotionValueEvent(progress, "change", apply);
-  useLayoutEffect(() => apply(progress.get()));
+  useMotionValueEvent(spread, "change", apply);
+  useLayoutEffect(() => apply());
 
 
   const boxOf = (pose: Pose) => ({ left: pose.cx - pose.w / 2, top: pose.cy - pose.h / 2, width: pose.w, height: pose.h });
@@ -130,18 +145,26 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
     <div
       ref={rootRef}
       className={styles.dragOut}
+      data-spread="closed"
       style={{ visibility: "hidden" }}
       data-ready="false"
       data-hinted={hinted}
-      data-picked={projectsPickedUp ? "projects" : "none"}
     >
+      {/* Dims the table while the cards are spread across it. */}
+      <div className={styles.spreadDim} aria-hidden="true" />
       {spec.projects.map((pose, i) => (
         <div key={i} className={`${styles.shadowLayer} ${styles.projectLayer}`} style={{ filter: shadowFilter(SHADOWS.paperSmall) }}>
           <div ref={(el) => { projectRefs.current[i] = el; }} className={styles.piece} style={boxOf(pose)}>
             <button
               className={`${styles.hit} ${styles.cardHit}`}
-              onClick={onOpenProjects}
-              aria-label={`Open projects (${PROJECT_LABELS[i]})`}
+              onClick={() => {
+                // Cards open their case study only once spread across the table.
+                if (rootRef.current?.dataset.spread !== "open") return;
+                const url = PROJECT_DATA[i]?.caseStudyUrl;
+                if (url) window.open(url, "_blank", "noopener");
+              }}
+              title={PROJECT_DATA[i]?.caseStudyUrl ? "Open case study" : "Case study coming soon"}
+              aria-label={`${PROJECT_LABELS[i]} — ${PROJECT_DATA[i]?.caseStudyUrl ? "open case study" : "case study coming soon"}`}
               style={{ ["--fan" as string]: `${(i - 1) * 5 + 2}deg` }}
             >
               <span className={styles.lift}>
@@ -176,7 +199,7 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
       </div>
 
       <HandLabel {...LABELS.resume} which="resume" onClick={onOpenResume} />
-      <HandLabel {...LABELS.projects} which="projects" onClick={onOpenProjects} picked={projectsPickedUp} />
+      <HandLabel {...LABELS.projects} which="projects" onClick={() => window.scrollBy({ top: window.innerHeight, behavior: "smooth" })} />
     </div>
   );
 }
