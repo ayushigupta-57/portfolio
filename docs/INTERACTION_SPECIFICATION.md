@@ -185,3 +185,4 @@ Scroll stages (desktop): 1 flip → 2 drag-out → 3 project cards spread across
 - 2026-11-30: Spread now holds for two screens of scroll before the cards gather (6 stages on desktop). Decorative artwork no longer takes clicks: the iPod image's transparent box was covering most of the resume.
 - 2026-11-30: Added a full screen of rest after the drag-out (7 stages on desktop) so the resume can be clicked; before, the resume was only clickable in a ~40px band between the drag-out ending and the spread starting.
 - 2026-11-30: Note form — email optional ("Your email (optional, if you'd like a reply)"); thank-you promises a reply only when an email was left. Needs the SQL at the end of supabase/notes.sql.
+- 2026-11-30: Resume letter shows the resume printed on the ResumeOpen paper (blue recoloured to the frame red), shortened sheet, download button in the band under Education; resume text hidden for screen readers.
