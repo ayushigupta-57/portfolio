@@ -26,7 +26,17 @@ export const ORACARE_APP: CaseStudy = {
       { label: "Platform", value: "Android" },
       { label: "Status", value: "Concept" },
     ],
-    related: { label: "Read the Oral Care Ecosystem case study", href: "/work/oral-care" },
+    // Figma prototypes (open in a new tab).
+    buttons: [
+      {
+        label: "Onboarding prototype",
+        href: "https://www.figma.com/proto/5nXv7wLJ0kaUqbMaIUDJ2O/Oracare--Interface-for-Mobile?node-id=374-1189&p=f&viewport=25%2C131%2C0.06&t=8XqXtX7hKEdIXXsX-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=374%3A1174&page-id=426%3A4271",
+      },
+      {
+        label: "Daily use prototype",
+        href: "https://www.figma.com/proto/5nXv7wLJ0kaUqbMaIUDJ2O/Oracare--Interface-for-Mobile?page-id=374%3A1173&node-id=439-3027&p=f&viewport=25%2C204%2C0.06&t=qqOP6eSpFFMvPSDd-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=439%3A3027",
+      },
+    ],
     card: "project-1",
   },
   chapters: [

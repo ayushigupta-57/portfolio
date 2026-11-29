@@ -12,7 +12,8 @@ export type Intro = {
   title: string;
   description: string;
   facts: { label: string; value: string }[];
-  play?: { label: string; href: string };
+  /** Buttons under the facts, side by side (e.g. play the game, open a prototype). */
+  buttons?: { label: string; href: string }[];
   /** A quieter link beside it; an internal /work/... address opens that case study over the table. */
   related?: { label: string; href: string };
   /** The project card, shown postmarked beside the title. */
