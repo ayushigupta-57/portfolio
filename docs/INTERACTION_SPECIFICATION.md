@@ -182,3 +182,4 @@ Scroll stages (desktop): 1 flip → 2 drag-out → 3 project cards spread across
 - 2026-11-30: user flow 1 and 2 slides replaced with Ayushi's animated versions (GIFs served as looping muted MP4s, 1152 wide; reduced motion shows the first frame).
 - 2026-11-30: Oral Care Ecosystem — added the Service Blueprint slide (Figma 356:485) after "The System Design", before the kiosk slide.
 - 2026-11-30: Oracare app heading "Oracare: Dental Companion App"; Platform fact removed; Status "Android APK".
+- 2026-11-30: Spread now holds for two screens of scroll before the cards gather (6 stages on desktop). Decorative artwork no longer takes clicks: the iPod image's transparent box was covering most of the resume.

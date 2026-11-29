@@ -88,6 +88,12 @@
   pointer-events: auto;
 }
 
+/* Decorative artwork (iPod and its cable, envelope, placemat…) never takes clicks:
+   its transparent image box used to cover the resume. */
+.shadowLayer > .object {
+  pointer-events: none;
+}
+
 .dragOut {
   position: absolute;
   inset: 0;
