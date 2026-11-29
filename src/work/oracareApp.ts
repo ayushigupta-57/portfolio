@@ -24,7 +24,7 @@ export const ORACARE_APP: CaseStudy = {
       { label: "Timeline", value: "1 week" },
       { label: "For", value: "Adults aged 50–65" },
       { label: "Platform", value: "Android" },
-      { label: "Status", value: "Concept" },
+      { label: "Status", value: "Android APK" },
     ],
     // Figma prototypes (open in a new tab).
     buttons: [
