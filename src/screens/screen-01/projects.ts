@@ -21,4 +21,4 @@ export const PROJECTS: Project[] = [
 
 /** Resume PDF for the download link. Replace public/resume.pdf with the latest version. */
 export const RESUME_PDF = "resume.pdf";
-export const RESUME_PDF_NAME = "Ayushi Gupta — Resume.pdf";
+export const RESUME_PDF_NAME = "Ayushi_Gupta_Resume_Product_UX_Portfolio.pdf";
