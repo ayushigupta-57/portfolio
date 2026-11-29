@@ -136,6 +136,7 @@ export function Screen01() {
               onOpenProjects={() => openPanel("projects")}
               hinted={hinted}
               onReadyChange={setLanded}
+              projectsPickedUp={panel === "projects"}
             />
           )}
 

@@ -29,6 +29,8 @@ type Props = {
   hinted: boolean;
   /** Called when the pieces finish landing (true) or start moving again (false). */
   onReadyChange: (ready: boolean) => void;
+  /** True while the project spread is open: the cards are "picked up" off the table. */
+  projectsPickedUp: boolean;
 };
 
 /**
@@ -70,7 +72,7 @@ function place(el: HTMLElement | null, pose: Pose, live: Live, j = { x: 0, y: 0,
  * the postcard in stop-motion frames, then the project cards fan out one by one.
  * Scrolling back runs the same frames in reverse.
  */
-export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onOpenProjects, hinted, onReadyChange }: Props) {
+export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onOpenProjects, hinted, onReadyChange, projectsPickedUp }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const resumeRef = useRef<HTMLDivElement>(null);
   const projectRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -125,9 +127,16 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
   const boxOf = (pose: Pose) => ({ left: pose.cx - pose.w / 2, top: pose.cy - pose.h / 2, width: pose.w, height: pose.h });
 
   return (
-    <div ref={rootRef} className={styles.dragOut} style={{ visibility: "hidden" }} data-ready="false" data-hinted={hinted}>
+    <div
+      ref={rootRef}
+      className={styles.dragOut}
+      style={{ visibility: "hidden" }}
+      data-ready="false"
+      data-hinted={hinted}
+      data-picked={projectsPickedUp ? "projects" : "none"}
+    >
       {spec.projects.map((pose, i) => (
-        <div key={i} className={styles.shadowLayer} style={{ filter: shadowFilter(SHADOWS.paperSmall) }}>
+        <div key={i} className={`${styles.shadowLayer} ${styles.projectLayer}`} style={{ filter: shadowFilter(SHADOWS.paperSmall) }}>
           <div ref={(el) => { projectRefs.current[i] = el; }} className={styles.piece} style={boxOf(pose)}>
             <button
               className={styles.hit}
@@ -167,16 +176,17 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
       </div>
 
       <HandLabel {...LABELS.resume} onClick={onOpenResume} />
-      <HandLabel {...LABELS.projects} onClick={onOpenProjects} />
+      <HandLabel {...LABELS.projects} onClick={onOpenProjects} picked={projectsPickedUp} />
     </div>
   );
 }
 
 /** A small paper tag with handwritten text and a doodled arrow. Clicking it opens the same panel. */
-function HandLabel({ text, cx, cy, rotate, arrow, onClick }: { text: string; cx: number; cy: number; rotate: number; arrow: "right" | "down-right"; onClick: () => void }) {
+function HandLabel({ text, cx, cy, rotate, arrow, onClick, picked = false }: { text: string; cx: number; cy: number; rotate: number; arrow: "right" | "down-right"; onClick: () => void; picked?: boolean }) {
   return (
     <button
       className={styles.label}
+      data-picked={picked}
       onClick={onClick}
       tabIndex={-1}
       aria-hidden="true"

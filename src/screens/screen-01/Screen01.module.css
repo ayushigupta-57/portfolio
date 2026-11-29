@@ -230,3 +230,17 @@
     transition: opacity 0.2s;
   }
 }
+
+/* ---- Project cards picked up while the spread is open ----
+   They leave the table at once, and return to their spot only after the
+   spread has finished closing, so they never appear in two places. */
+.projectLayer {
+  transition: opacity 0.2s ease-out 0.4s, visibility 0s linear 0.4s;
+}
+
+.dragOut[data-picked="projects"] .projectLayer,
+.label[data-picked="true"] {
+  opacity: 0 !important;
+  visibility: hidden;
+  transition: opacity 0.12s ease-out, visibility 0s linear 0.12s;
+}
