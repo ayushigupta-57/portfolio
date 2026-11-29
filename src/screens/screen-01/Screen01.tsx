@@ -1,12 +1,12 @@
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
-import { useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { Img } from "../../components/Img";
 import { useStage } from "../../hooks/useStage";
 import { DragOut } from "./DragOut";
 import { Overlay } from "./Overlay";
 import { ProjectSpread } from "./ProjectSpread";
 import { ResumeLetter } from "./ResumeLetter";
-import { CARD, type Box } from "./layout";
+import { CARD, type Box, type StageLayout } from "./layout";
 import { Postcard } from "./Postcard";
 import { EndHint, ScrollHint } from "./ScrollHint";
 import { SHADOWS, shadowFilter, type ShadowSpec } from "./shadows";
@@ -53,7 +53,7 @@ function Artwork({ name, box, shadow, priority }: { name: string; box: Box; shad
 }
 
 /** How much of the resting shadow the postcard shows: full at rest, none while it's in the air. */
-const restAmount = (p: number) => (p < 0.1 ? 1 - p / 0.1 : p > 0.9 ? (p - 0.9) / 0.1 : 0);
+export const restAmount = (p: number) => (p < 0.1 ? 1 - p / 0.1 : p > 0.9 ? (p - 0.9) / 0.1 : 0);
 
 /**
  * S01 + S02 — Postcard on the grass.
@@ -123,45 +123,18 @@ export function Screen01() {
             transform: `translate(${left}px, ${top}px) scale(${scale})`,
           }}
         >
-          {layout.placemat && <Artwork name="placemat" box={layout.placemat} shadow={SHADOWS.placemat} priority />}
-          <Artwork name="envelope" box={layout.envelope} shadow={SHADOWS.envelope} priority />
-
-          {layout.dragOut && (
-            <DragOut
-              spec={layout.dragOut}
-              card={{ cx: pc.cx, cy: pc.cy, rotate: pc.rotate }}
-              progress={dragP}
-              reducedMotion={reducedMotion}
-              onOpenResume={() => openPanel("resume")}
-              onOpenProjects={() => openPanel("projects")}
-              hinted={hinted}
-              onReadyChange={setLanded}
-              projectsPickedUp={panel === "projects"}
-            />
-          )}
-
-          <ShadowLayer layerRef={cardShadowRef}>
-            <div
-              className={styles.card}
-              style={{
-                left: pc.cx - CARD.width / 2,
-                top: pc.cy - CARD.height / 2,
-                width: CARD.width,
-                height: CARD.height,
-                transform: `rotate(${pc.rotate}deg) scale(${pc.scale})`,
-              }}
-            >
-              <Postcard progress={flipSmooth} reducedMotion={reducedMotion} cardRotate={pc.rotate} />
-            </div>
-          </ShadowLayer>
-
-          <Artwork name="ipod" box={layout.ipod} shadow={SHADOWS.ipod} priority />
-
-          {layout.yearStamp && (
-            <ShadowLayer spec={SHADOWS.yearStamp} scale={layout.yearStamp.shadowScale}>
-              <YearStamp progress={flipP} reducedMotion={reducedMotion} style={boxStyle(layout.yearStamp)} />
-            </ShadowLayer>
-          )}
+          <PostcardScene
+            layout={layout}
+            flipP={flipP}
+            flipSmooth={flipSmooth}
+            dragP={dragP}
+            reducedMotion={reducedMotion}
+            cardShadowRef={cardShadowRef}
+            onOpen={openPanel}
+            hinted={hinted}
+            onLanded={setLanded}
+            panel={panel}
+          />
         </div>
 
         <ScrollHint progress={flipP} centerX={left + (layout.width * scale) / 2} />
@@ -177,5 +150,68 @@ export function Screen01() {
         <ProjectSpread reducedMotion={reducedMotion} />
       </Overlay>
     </section>
+  );
+}
+
+type SceneProps = {
+  layout: StageLayout;
+  flipP: MotionValue<number>;
+  flipSmooth: MotionValue<number>;
+  dragP: MotionValue<number>;
+  reducedMotion: boolean;
+  cardShadowRef: Ref<HTMLDivElement>;
+  onOpen: (which: "resume" | "projects") => void;
+  hinted: boolean;
+  onLanded: (v: boolean) => void;
+  panel: null | "resume" | "projects";
+};
+
+/** Everything on the table for Screens 1–2, in artboard units. Shared by the scroll and world versions. */
+export function PostcardScene({ layout, flipP, flipSmooth, dragP, reducedMotion, cardShadowRef, onOpen, hinted, onLanded, panel }: SceneProps) {
+  const { postcard: pc } = layout;
+  const openPanel = onOpen;
+  const setLanded = onLanded;
+  return (
+    <>
+          {layout.placemat && <Artwork name="placemat" box={layout.placemat} shadow={SHADOWS.placemat} priority />}
+      <Artwork name="envelope" box={layout.envelope} shadow={SHADOWS.envelope} priority />
+
+      {layout.dragOut && (
+        <DragOut
+          spec={layout.dragOut}
+          card={{ cx: pc.cx, cy: pc.cy, rotate: pc.rotate }}
+          progress={dragP}
+          reducedMotion={reducedMotion}
+          onOpenResume={() => openPanel("resume")}
+          onOpenProjects={() => openPanel("projects")}
+          hinted={hinted}
+          onReadyChange={setLanded}
+          projectsPickedUp={panel === "projects"}
+        />
+      )}
+
+      <ShadowLayer layerRef={cardShadowRef}>
+        <div
+          className={styles.card}
+          style={{
+            left: pc.cx - CARD.width / 2,
+            top: pc.cy - CARD.height / 2,
+            width: CARD.width,
+            height: CARD.height,
+            transform: `rotate(${pc.rotate}deg) scale(${pc.scale})`,
+          }}
+        >
+          <Postcard progress={flipSmooth} reducedMotion={reducedMotion} cardRotate={pc.rotate} />
+        </div>
+      </ShadowLayer>
+
+      <Artwork name="ipod" box={layout.ipod} shadow={SHADOWS.ipod} priority />
+
+      {layout.yearStamp && (
+        <ShadowLayer spec={SHADOWS.yearStamp} scale={layout.yearStamp.shadowScale}>
+          <YearStamp progress={flipP} reducedMotion={reducedMotion} style={boxStyle(layout.yearStamp)} />
+        </ShadowLayer>
+      )}
+    </>
   );
 }

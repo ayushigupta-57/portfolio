@@ -1,0 +1,98 @@
+.root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #4f7a2c;
+  isolation: isolate;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none; /* we handle drag ourselves on touch screens */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.root[data-dragging="true"] .viewport {
+  cursor: grabbing;
+}
+
+/* While the resume or projects are open, the world blurs but stays visible. */
+.viewport {
+  transition: filter 0.35s ease-out;
+}
+.root[data-dimmed="true"] .viewport {
+  filter: blur(9px) saturate(0.9);
+}
+
+.world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.grass {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background-repeat: repeat;
+}
+
+.area {
+  position: absolute;
+}
+
+.piece {
+  position: absolute;
+  display: block;
+  max-width: none;
+  user-select: none;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* PLACEHOLDER tags for areas still to be designed. */
+.placeholderTag {
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg));
+  padding: 10px 16px;
+  background: #fbf7ec;
+  border: 2px dashed #b9ad99;
+  color: #6f6555;
+  font: 600 18px/1.3 ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  box-shadow: 2px 4px 10px rgba(28, 24, 8, 0.2);
+  pointer-events: none;
+}
+
+/* "Drag to look around" — PROVISIONAL styling, matches the other hint pills. */
+.dragHint {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(250, 247, 238, 0.92);
+  color: #2b2b2b;
+  font: 500 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+}
+
+.dragHint[data-visible="true"] {
+  opacity: 1;
+  transition-delay: 0.8s;
+}

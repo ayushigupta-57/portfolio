@@ -4,6 +4,19 @@ Newest first. Every entry: what changed, what was decided, by whom, what's next.
 
 ---
 
+## 2026-11-29 — "World" version (separate branch: preview/world)
+
+Alternative concept, kept separate so either can be chosen without rework.
+- The whole portfolio is one draggable picnic scene (Figma "Frame 9"), 2880×2048 world units; the placemat is the anchor, every area placed in the same coordinates.
+- Opens on the whole world, glides into the postcard (Screens 1–2 reused unchanged).
+- Drag (mouse or touch) to travel, with momentum and a gentle settle onto the postcard or studio when the drag ends nearby. Arrow keys also travel.
+- Scroll/trackpad near the postcard runs the flip and drag-out as before; Space/Page Down too; tapping the table plays it on touch screens.
+- Seamless grass tile generated from Grass Blur (two-pass offset blend).
+- Studio area from Figma "Screen 6": cutting board (1× export, TEMPORARY) + blank postcard, labelled placeholder. Social links and mystery notes: labelled placeholder tags.
+- Known: phone view uses the desktop layout of the postcard scene (cards partly off-screen); proper mobile layout still to design.
+
+---
+
 ## 2026-11-29 — Click cue, resume letter, project spread (preview)
 
 - Click cue (periodic pop + hover lift), resume letter overlay with PDF download, project spread overlay with hover flip (Ayushi).
