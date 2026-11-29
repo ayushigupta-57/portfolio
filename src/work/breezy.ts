@@ -53,7 +53,7 @@ export const BREEZY: { title: string; intro: Intro; chapters: Chapter[] } = {
       sections: [
         s("10-characters", 1304, "A character for every breath: frog, owl, bird and butterfly, each with its own palette."),
         s("11-expressions-h", 252, "Expressions"),
-        s("12-expressions", 480, "Expressions of the frog, owl, bird and butterfly."),
+        { ...s("12-expressions-poster", 480, "Expressions of the frog, owl, bluebird and butterfly, animated."), video: "12-expressions" },
         s("13-motion-h", 252, "Character motion"),
         s("14-motion", 480, "Character motion: frog jump loop, owl fly loop, bird fly loop, butterfly fly loop."),
       ],
