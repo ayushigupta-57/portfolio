@@ -1,29 +1,31 @@
 import { motion } from "motion/react";
-import { BREEZY } from "./breezy";
+import type { CaseStudy } from "./types";
 import { PROJECTS } from "../screens/screen-01/projects";
 import styles from "./CaseStudySheet.module.css";
 
-const A = import.meta.env.BASE_URL + "work/breezy/";
 const CARDS = import.meta.env.BASE_URL + "assets/screen-01/";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * The Breezy case study as a sheet of paper over the blurred table, opened
+ * A case study as a sheet of paper over the blurred table, opened
  * the same way as the resume. The opening (title, two sentences, facts) is
  * live text; the chapters below are Ayushi's Figma frames, each fading in
  * as it scrolls into view.
  */
 export function CaseStudySheet({
+  study,
   reducedMotion,
   onBack,
   onOpenProject,
 }: {
+  study: CaseStudy;
   reducedMotion: boolean;
   onBack: () => void;
   /** Opens another project's case study (internal /work/... or outside link). */
   onOpenProject: (url: string) => void;
 }) {
-  const { intro, chapters } = BREEZY;
+  const { intro, chapters } = study;
+  const A = `${import.meta.env.BASE_URL}work/${study.dir}/`;
 
   // One shared fade: each block waits until it is well on screen, then rises
   // and fades in slowly enough to see. Reduced motion: a short fade only.
@@ -34,12 +36,13 @@ export function CaseStudySheet({
     transition: { duration: reducedMotion ? 0.25 : 1.1, ease: EASE, delay: reducedMotion ? 0 : delay },
   });
   // The other projects, for the row at the end.
-  const others = PROJECTS.filter((p) => p.caseStudyUrl !== "/work/breezy");
+  const others = PROJECTS.filter((p) => p.caseStudyUrl !== study.path);
 
   return (
     <div className={styles.wrap} data-backdrop="true">
       <motion.article
         className={styles.sheet}
+        style={{ background: study.paper }}
         initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 80 }}
         animate={{ opacity: 1, y: 0 }}
         exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 50 }}
@@ -143,7 +146,7 @@ export function CaseStudySheet({
                       draggable={false}
                     />
                     <span className={styles.moreName}>
-                      {p.title} {url ? <span aria-hidden="true">→</span> : null}
+                      {p.name ?? p.title} {url ? <span aria-hidden="true">→</span> : null}
                     </span>
                     {!url && <span className={styles.moreSoon}>Case study coming soon</span>}
                   </button>

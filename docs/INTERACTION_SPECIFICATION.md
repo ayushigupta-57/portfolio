@@ -173,3 +173,6 @@ Scroll stages (desktop): 1 flip → 2 drag-out → 3 project cards spread across
 - Below: the 19 Figma frames (1920-wide images, words as hidden text). Each one waits until it is well on screen, then rises (72px) and fades in over 1.1s (once). Reduced motion: short fade only.
 - End: "More work" row with the other project cards (Mumbai, Ahmedabad); a card opens its case study once its link exists, until then it says "Case study coming soon". "Back to the table" button removed (Ayushi, 2026-11-29).
 - Left out for now: the gameplay video slot.
+
+### Case study — Oral Care Ecosystem (`/work/oral-care`)
+**Status:** Built 2026-11-29. Content: Figma "Resume and Portfolio / Portfolio- OraCare / Case Study Final — Refined", 18 frames exported as 1920-wide images (the grey background frame left out). Opens from the Mumbai card (middle card), the same way as Breezy: sheet over the blurred table, fade-in on scroll, "More work" row at the end. The sheet is white to match these slides (Breezy's is off-white). Opening text and facts are a draft from the Figma content until Ayushi approves them; no play link.

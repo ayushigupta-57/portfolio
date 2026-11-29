@@ -169,7 +169,7 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
                 else window.open(url, "_blank", "noopener");
               }}
               title={PROJECT_DATA[i]?.caseStudyUrl ? "Open case study" : "Case study coming soon"}
-              aria-label={`${PROJECT_LABELS[i]} — ${PROJECT_DATA[i]?.caseStudyUrl ? "open case study" : "case study coming soon"}`}
+              aria-label={`${PROJECT_DATA[i]?.name ? `Project: ${PROJECT_DATA[i].name}` : PROJECT_LABELS[i]} — ${PROJECT_DATA[i]?.caseStudyUrl ? "open case study" : "case study coming soon"}`}
               style={{ ["--fan" as string]: `${(i - 1) * 5 + 2}deg` }}
             >
               <span className={styles.lift}>

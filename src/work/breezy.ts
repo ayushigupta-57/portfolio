@@ -3,25 +3,16 @@
  * Each section is Ayushi's Figma frame exported as an image (1920 wide, 1x for now);
  * `text` is the section's words for screen readers and search.
  */
-/** `video`: an animated slide (looping, muted); `img` is then its still first frame. */
-export type Section = { img: string; w: number; h: number; text: string; video?: string };
-export type Chapter = { id: string; title: string; sections: Section[] };
+import type { CaseStudy, Section } from "./types";
 
 const s = (img: string, h: number, text: string): Section => ({ img, w: 1920, h, text });
 
-/** Opening of the case study, written the way the reference writes it:
- *  a title, two plain first-person sentences, then a row of short facts. */
-export type Intro = {
-  title: string;
-  description: string;
-  facts: { label: string; value: string }[];
-  play?: { label: string; href: string };
-  /** The project card, shown postmarked beside the title. */
-  card: string;
-};
-
-export const BREEZY: { title: string; intro: Intro; chapters: Chapter[] } = {
-  title: "Breezy — breathe easy",
+export const BREEZY: CaseStudy = {
+  id: "breezy",
+  path: "/work/breezy",
+  dir: "breezy",
+  label: "Breezy case study",
+  paper: "#fbf8f0",
   // Facts from Ayushi; wording is a draft until she approves it.
   intro: {
     title: "Breezy",

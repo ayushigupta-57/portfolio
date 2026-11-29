@@ -6,6 +6,7 @@ import { ContactArea } from "../contact/ContactScreen";
 import { DragOut } from "./DragOut";
 import { Overlay } from "./Overlay";
 import { CaseStudySheet } from "../../work/CaseStudySheet";
+import { CASE_STUDIES, caseStudyAt } from "../../work";
 import { ResumeLetter } from "./ResumeLetter";
 import { CARD, type Box } from "./layout";
 import { Postcard } from "./Postcard";
@@ -75,23 +76,28 @@ export function Screen01() {
 
   const { postcard: pc } = layout;
 
-  // Case studies have their own address (/work/breezy) so a link can open one directly.
-  const CASE_PATH = "/work/breezy";
-  const atCasePath = () => window.location.pathname.replace(/\/$/, "") === CASE_PATH;
-  const [panel, setPanel] = useState<null | "resume" | "breezy">(() => (atCasePath() ? "breezy" : null));
+  // Case studies have their own address (/work/<name>) so a link can open one directly.
+  const studyHere = () => caseStudyAt(window.location.pathname)?.id ?? null;
+  const [panel, setPanel] = useState<null | "resume" | { study: string }>(() => {
+    const id = studyHere();
+    return id ? { study: id } : null;
+  });
   const [hinted, setHinted] = useState(false);
   const [landed, setLanded] = useState(false);
-  const openPanel = (which: "resume" | "breezy") => {
+  const openPanel = (which: "resume" | { study: string }) => {
     setPanel(which);
     setHinted(true);
   };
   const openCaseStudy = (url: string) => {
-    if (url.replace(/\/$/, "") !== CASE_PATH) return;
-    history.pushState({ caseStudy: true }, "", CASE_PATH);
-    openPanel("breezy");
+    const study = caseStudyAt(url);
+    if (!study) return;
+    // From one case study to another: swap the address instead of stacking history.
+    if (studyHere()) history.replaceState({ caseStudy: true }, "", study.path);
+    else history.pushState({ caseStudy: true }, "", study.path);
+    openPanel({ study: study.id });
   };
   const closePanel = useCallback(() => {
-    if (atCasePath()) {
+    if (studyHere()) {
       // Opened from the table: step back in history. Opened from a link: just drop the address.
       if ((history.state as { caseStudy?: boolean } | null)?.caseStudy) {
         history.back();
@@ -102,13 +108,19 @@ export function Screen01() {
     setPanel(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  // Browser back/forward opens and closes the case study.
+  // Browser back/forward opens and closes case studies.
   useEffect(() => {
-    const onPop = () => setPanel((p) => (atCasePath() ? "breezy" : p === "breezy" ? null : p));
+    const onPop = () =>
+      setPanel((p) => {
+        const id = studyHere();
+        if (id) return { study: id };
+        return p && p !== "resume" ? null : p;
+      });
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const openStudy = panel && panel !== "resume" ? CASE_STUDIES.find((c) => c.id === panel.study) ?? null : null;
 
   // Scroll is split into stages: the flip, the drag-out (if this layout has it),
   // then the view slides down the world to the contact area.
@@ -144,8 +156,8 @@ export function Screen01() {
   useLayoutEffect(() => {
     const q = new URLSearchParams(window.location.search);
     // Also when the page is opened at a case study's address: the spread waits behind it.
-    if ((q.get("return") !== "work" && !atCasePath()) || !layout.dragOut) return;
-    if (!atCasePath()) history.replaceState(null, "", window.location.pathname);
+    if ((q.get("return") !== "work" && !studyHere()) || !layout.dragOut) return;
+    if (!studyHere()) history.replaceState(null, "", window.location.pathname);
     const el = sectionRef.current;
     if (!el) return;
     const total = el.offsetHeight - window.innerHeight;
@@ -245,13 +257,23 @@ export function Screen01() {
         <ResumeLetter reducedMotion={reducedMotion} />
       </Overlay>
 
-      <Overlay open={panel === "breezy"} onClose={closePanel} label="Breezy case study" reducedMotion={reducedMotion} showClose={false}>
-        <CaseStudySheet
+      {CASE_STUDIES.map((study) => (
+        <Overlay
+          key={study.id}
+          open={openStudy?.id === study.id}
+          onClose={closePanel}
+          label={study.label}
           reducedMotion={reducedMotion}
-          onBack={closePanel}
-          onOpenProject={(url) => (url.startsWith("/") ? openCaseStudy(url) : window.open(url, "_blank", "noopener"))}
-        />
-      </Overlay>
+          showClose={false}
+        >
+          <CaseStudySheet
+            study={study}
+            reducedMotion={reducedMotion}
+            onBack={closePanel}
+            onOpenProject={(url) => (url.startsWith("/") ? openCaseStudy(url) : window.open(url, "_blank", "noopener"))}
+          />
+        </Overlay>
+      ))}
 
     </section>
   );
