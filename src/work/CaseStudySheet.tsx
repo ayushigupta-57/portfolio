@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { BREEZY } from "./breezy";
+import { PROJECTS } from "../screens/screen-01/projects";
 import styles from "./CaseStudySheet.module.css";
 
 const A = import.meta.env.BASE_URL + "work/breezy/";
@@ -12,16 +13,28 @@ const EASE = [0.22, 1, 0.36, 1] as const;
  * live text; the chapters below are Ayushi's Figma frames, each fading in
  * as it scrolls into view.
  */
-export function CaseStudySheet({ reducedMotion, onBack }: { reducedMotion: boolean; onBack: () => void }) {
+export function CaseStudySheet({
+  reducedMotion,
+  onBack,
+  onOpenProject,
+}: {
+  reducedMotion: boolean;
+  onBack: () => void;
+  /** Opens another project's case study (internal /work/... or outside link). */
+  onOpenProject: (url: string) => void;
+}) {
   const { intro, chapters } = BREEZY;
 
-  // One shared fade: rise a little and fade in. Reduced motion: fade only.
+  // One shared fade: each block waits until it is well on screen, then rises
+  // and fades in slowly enough to see. Reduced motion: a short fade only.
   const reveal = (delay = 0) => ({
-    initial: reducedMotion ? { opacity: 0 } : { opacity: 0, y: 28 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.12 },
-    transition: { duration: reducedMotion ? 0.2 : 0.7, ease: EASE, delay: reducedMotion ? 0 : delay },
+    initial: reducedMotion ? { opacity: 0 } : { opacity: 0, y: 72, scale: 0.97 },
+    whileInView: { opacity: 1, y: 0, scale: 1 },
+    viewport: { once: true, amount: 0.2, margin: "0px 0px -12% 0px" },
+    transition: { duration: reducedMotion ? 0.25 : 1.1, ease: EASE, delay: reducedMotion ? 0 : delay },
   });
+  // The other projects, for the row at the end.
+  const others = PROJECTS.filter((p) => p.caseStudyUrl !== "/work/breezy");
 
   return (
     <div className={styles.wrap} data-backdrop="true">
@@ -96,11 +109,36 @@ export function CaseStudySheet({ reducedMotion, onBack }: { reducedMotion: boole
           ))}
         </div>
 
-        <footer className={styles.footer}>
-          <button className={styles.backBottom} onClick={onBack}>
-            <span aria-hidden="true">←</span> Back to the table
-          </button>
-        </footer>
+        <motion.nav className={styles.more} aria-labelledby="cs-more" {...reveal()}>
+          <h3 id="cs-more" className={styles.moreTitle}>More work</h3>
+          <ul className={styles.moreList}>
+            {others.map((p) => {
+              const url = p.caseStudyUrl;
+              return (
+                <li key={p.id}>
+                  <button
+                    className={styles.moreCard}
+                    onClick={() => url && onOpenProject(url)}
+                    aria-disabled={!url}
+                    data-soon={!url}
+                  >
+                    <img
+                      src={`${CARDS}${p.image}@2x.webp`}
+                      srcSet={`${CARDS}${p.image}@1x.webp 1x, ${CARDS}${p.image}@2x.webp 2x`}
+                      alt=""
+                      loading="lazy"
+                      draggable={false}
+                    />
+                    <span className={styles.moreName}>
+                      {p.title} {url ? <span aria-hidden="true">→</span> : null}
+                    </span>
+                    {!url && <span className={styles.moreSoon}>Case study coming soon</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </motion.nav>
       </motion.article>
     </div>
   );

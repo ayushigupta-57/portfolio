@@ -26,9 +26,9 @@ export const BREEZY: { title: string; intro: Intro; chapters: Chapter[] } = {
   intro: {
     title: "Breezy",
     description:
-      "A set of breathing games for children, played by blowing into a recorder flute, so daily breathing practice feels like play. We were a team of five; I shaped the experience, the visual system and the box it comes in.",
+      "A set of breathing games for children, played by blowing into a recorder flute, so breathing practice feels like play — whether it's calming nerves before a medical test or daily practice for mild asthma. We were a team of five; I shaped the experience, the interaction design, the visual system and the brand identity.",
     facts: [
-      { label: "Role", value: "Experience & visual design" },
+      { label: "Role", value: "Experience, interaction, visual & brand" },
       { label: "Team", value: "5 designers" },
       { label: "Timeline", value: "3 weeks" },
       { label: "For", value: "Children aged 5–10" },

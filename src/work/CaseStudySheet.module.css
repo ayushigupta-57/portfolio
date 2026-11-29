@@ -39,13 +39,11 @@
   cursor: pointer;
 }
 
-.back:hover,
-.backBottom:hover {
+.back:hover {
   background: #f1ece2;
 }
 
 .back:focus-visible,
-.backBottom:focus-visible,
 .note a:focus-visible {
   outline: 3px solid #b8342b;
   outline-offset: 3px;
@@ -161,25 +159,89 @@
   height: auto;
 }
 
-.footer {
-  display: flex;
-  justify-content: center;
-  padding: 24px 0 56px;
+/* More work: the other projects' cards in a row at the end. */
+.more {
+  margin-top: clamp(48px, 6vw, 88px);
+  padding: 40px clamp(24px, 6vw, 88px) clamp(56px, 7vw, 96px);
+  border-top: 1px solid #e4ddcf;
+  text-align: center;
 }
 
-.backBottom {
-  display: inline-flex;
+.moreTitle {
+  margin: 0 0 32px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a847a;
+}
+
+.moreList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(32px, 6vw, 96px);
+}
+
+.moreCard {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 20px;
-  border: 1px solid #d9d2c4;
-  border-radius: 999px;
-  background: transparent;
-  color: #1f1d1a;
+  gap: 14px;
+  padding: 8px;
+  border: 0;
+  background: none;
   font: inherit;
-  font-size: 15px;
+  color: #1f1d1a;
   cursor: pointer;
+}
+
+.moreCard[data-soon="true"] {
+  cursor: default;
+}
+
+.moreCard img {
+  display: block;
+  width: clamp(120px, 13vw, 160px);
+  height: auto;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
+  transform: rotate(-2deg);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.moreList li:nth-child(2) .moreCard img {
+  transform: rotate(2deg);
+}
+
+.moreCard:hover img,
+.moreCard:focus-visible img {
+  transform: translateY(-6px) rotate(0deg);
+}
+
+.moreCard:focus-visible {
+  outline: 3px solid #b8342b;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.moreName {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.moreSoon {
+  margin-top: -8px;
+  font-size: 12px;
+  color: #8a847a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moreCard img {
+    transition: none;
+  }
 }
 
 @media (max-width: 720px) {

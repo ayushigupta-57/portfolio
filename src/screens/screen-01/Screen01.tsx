@@ -246,7 +246,11 @@ export function Screen01() {
       </Overlay>
 
       <Overlay open={panel === "breezy"} onClose={closePanel} label="Breezy case study" reducedMotion={reducedMotion} showClose={false}>
-        <CaseStudySheet reducedMotion={reducedMotion} onBack={closePanel} />
+        <CaseStudySheet
+          reducedMotion={reducedMotion}
+          onBack={closePanel}
+          onOpenProject={(url) => (url.startsWith("/") ? openCaseStudy(url) : window.open(url, "_blank", "noopener"))}
+        />
       </Overlay>
 
     </section>
