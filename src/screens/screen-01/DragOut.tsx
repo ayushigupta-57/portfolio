@@ -142,7 +142,7 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
               className={`${styles.hit} ${styles.cardHit}`}
               onClick={onOpenProjects}
               aria-label={`Open projects (${PROJECT_LABELS[i]})`}
-              style={{ ["--hint-delay" as string]: `${0.5 + i * 0.12}s`, ["--fan" as string]: `${(i - 1) * 5 + 2}deg` }}
+              style={{ ["--fan" as string]: `${(i - 1) * 5 + 2}deg` }}
             >
               <span className={styles.lift}>
                 <img
@@ -158,9 +158,9 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
           </div>
         </div>
       ))}
-      <div className={styles.shadowLayer} style={{ filter: shadowFilter(SHADOWS.paperLarge) }}>
+      <div className={`${styles.shadowLayer} ${styles.resumeLayer}`} style={{ filter: shadowFilter(SHADOWS.paperLarge) }}>
         <div ref={resumeRef} className={styles.piece} style={boxOf(spec.resume)}>
-          <button className={`${styles.hit} ${styles.resumeHit}`} onClick={onOpenResume} aria-label="Open resume" style={{ ["--hint-delay" as string]: "0s" }}>
+          <button className={`${styles.hit} ${styles.resumeHit}`} onClick={onOpenResume} aria-label="Open resume">
             <span className={styles.lift}>
               <img
                 src={`${A}resume@2x.webp`}
@@ -175,19 +175,22 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
         </div>
       </div>
 
-      <HandLabel {...LABELS.resume} onClick={onOpenResume} />
-      <HandLabel {...LABELS.projects} onClick={onOpenProjects} picked={projectsPickedUp} />
+      <HandLabel {...LABELS.resume} which="resume" onClick={onOpenResume} />
+      <HandLabel {...LABELS.projects} which="projects" onClick={onOpenProjects} picked={projectsPickedUp} />
     </div>
   );
 }
 
 /** A small paper tag with handwritten text and a doodled arrow. Clicking it opens the same panel. */
-function HandLabel({ text, cx, cy, rotate, arrow, onClick, picked = false }: { text: string; cx: number; cy: number; rotate: number; arrow: "right" | "down-right"; onClick: () => void; picked?: boolean }) {
+function HandLabel({ text, cx, cy, rotate, arrow, onClick, picked = false, which }: { which: "resume" | "projects"; text: string; cx: number; cy: number; rotate: number; arrow: "right" | "down-right"; onClick: () => void; picked?: boolean }) {
   return (
     <button
       className={styles.label}
       data-picked={picked}
+      data-for={which}
       onClick={onClick}
+      onPointerEnter={(e) => { const r = e.currentTarget.closest<HTMLElement>("[data-ready]"); if (r) r.dataset.hover = which; }}
+      onPointerLeave={(e) => { const r = e.currentTarget.closest<HTMLElement>("[data-ready]"); if (r) r.dataset.hover = ""; }}
       tabIndex={-1}
       aria-hidden="true"
       style={{ left: cx, top: cy, ["--r" as string]: `${rotate}deg` }}

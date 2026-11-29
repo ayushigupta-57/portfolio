@@ -122,8 +122,9 @@
 
 /* Resume slides out along its own direction, away from the postcard. */
 .resumeHit:hover .lift,
-.resumeHit:focus-visible .lift {
-  transform: translate(-18px, -14px) scale(1.02);
+.resumeHit:focus-visible .lift,
+.dragOut[data-hover="resume"] .resumeHit .lift {
+  transform: translate(-12px, -9px) scale(1.015);
   transition-duration: 0.4s;
 }
 
@@ -132,16 +133,19 @@
   transform-origin: 20% 90%;
 }
 .dragOut:has(.cardHit:hover) .cardHit .lift,
-.dragOut:has(.cardHit:focus-visible) .cardHit .lift {
+.dragOut:has(.cardHit:focus-visible) .cardHit .lift,
+.dragOut[data-hover="projects"] .cardHit .lift {
   transform: translate(-3px, -6px) rotate(var(--fan, 4deg)) scale(1.02);
   transition-duration: 0.4s;
   animation: none;
 }
 
 /* ...and its shadow grows to match. */
+.dragOut[data-hover="resume"] .resumeLayer,
 .shadowLayer:has(.hit:hover),
 .shadowLayer:has(.hit:focus-visible),
-.dragOut:has(.cardHit:hover) .projectLayer {
+.dragOut:has(.cardHit:hover) .projectLayer,
+.dragOut[data-hover="projects"] .projectLayer {
   filter: drop-shadow(2px 3px 3px rgba(28, 24, 8, 0.3)) drop-shadow(12px 18px 22px rgba(28, 24, 8, 0.26)) !important;
 }
 
@@ -153,27 +157,7 @@
   outline-offset: 4px;
 }
 
-/* "Click me" cue: once everything has landed, each piece pops up briefly every
-   few seconds, staggered, until the visitor opens something. */
-.dragOut[data-ready="true"][data-hinted="false"] .lift {
-  animation: pop 3.6s cubic-bezier(0.3, 0.7, 0.2, 1) infinite;
-  animation-delay: var(--hint-delay, 0s);
-}
 
-@keyframes pop {
-  0%, 72%, 100% { transform: none; }
-  80% { transform: translate(-3px, -7px) scale(1.04); }
-  88% { transform: translate(0, -1px) scale(1.005); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dragOut[data-ready="true"][data-hinted="false"] .lift {
-    animation: none;
-  }
-  .lift {
-    transition: none;
-  }
-}
 
 /* ---- Handwritten labels (PROVISIONAL lettering and wording) ---- */
 .label {
