@@ -152,15 +152,26 @@ export function Screen01() {
   const contactRaw = useTransform(scrollYProgress, (p) => Math.max(0, Math.min(1, (p * stages - (stages - HELLO_STAGES)) / (HELLO_STAGES * SLACK))));
   // Last stage: first the spread cards gather back into their bundle, then the view slides down.
   const GATHER = 0.2;
-  const spreadRaw = useTransform(scrollYProgress, (p) => {
-    const gather = Math.min(1, contactRaw.get() / GATHER);
-    return stageP(p, SPREAD_STAGE) * (1 - gather);
-  });
-  const spreadP = useSpring(spreadRaw, { stiffness: 160, damping: 30, mass: 0.6, restDelta: 0.0005 });
+  // Tickets: out across the screen in the spread stage; at the start of the slide down
+  // they're dropped on the grass below the picnic (not back under the postcard).
+  const spreadIn = useTransform(scrollYProgress, (p) => stageP(p, SPREAD_STAGE));
+  const gatherRaw = useTransform(contactRaw, (v) => Math.min(1, v / GATHER));
+  const spreadRaw = useTransform(scrollYProgress, () => spreadIn.get() * (1 - gatherRaw.get()));
+  const spreadP = useSpring(spreadIn, { stiffness: 160, damping: 30, mass: 0.6, restDelta: 0.0005 });
+  const groundP = useSpring(gatherRaw, { stiffness: 160, damping: 30, mass: 0.6, restDelta: 0.0005 });
   const contactP = useTransform(contactRaw, (v) => Math.max(0, (v - GATHER) / (1 - GATHER)));
   const contactSmooth = useSpring(contactP, { stiffness: 140, damping: 30, mass: 0.7, restDelta: 0.0005 });
   // Slide the world up until its bottom edge meets the bottom of the screen.
   const cameraY = useTransform(contactSmooth, (v) => -v * (layout.worldHeight - layout.height));
+  // While the view slides down, the world disappears under a line just below the
+  // stamp and Resume button (soft 30-unit fade), instead of passing behind them.
+  const HEADER = 175;
+  const clipMask = useTransform(cameraY, (y) => {
+    const c = -y;
+    if (c <= 0.5) return "none";
+    const edge = 3000 + Math.min(HEADER, c);
+    return `linear-gradient(to bottom, transparent ${edge - 30}px, #000 ${edge}px)`;
+  });
   // The photo stamp lifts off the postcard as it starts turning and settles top left.
   const stampT = useTransform(flipSmooth, (v) => {
     const t = Math.max(0, Math.min(1, v / 0.55));
@@ -226,6 +237,15 @@ export function Screen01() {
             transform: `translate(${left}px, ${top}px) scale(${scale})`,
           }}
         >
+          {/* Grass that stays put: shows in the band under the photo stamp and Resume
+              button, where the scrolling world slips out of sight. */}
+          <div
+            className={styles.worldGrass}
+            aria-hidden="true"
+            style={{ backgroundImage: `image-set(url("${GRASS}@1x.webp") 1x, url("${GRASS}@2x.webp") 2x)` }}
+          />
+          <motion.div className={home.scrollClip} style={{ maskImage: clipMask, WebkitMaskImage: clipMask }}>
+          <div className={home.scrollClipInner}>
           <motion.div className={styles.camera} style={{ y: cameraY }}>
           {/* Seamless grass that moves with the world, so the screens join without a seam. */}
           <div
@@ -238,7 +258,7 @@ export function Screen01() {
             <Img src={H + "ukulele-cue"} alt="" className={home.art} style={boxStyle(layout.ukuleleCue)} priority />
           </ShadowLayer>
           <ShadowLayer spec={SHADOWS.ipod}>
-            <Ukulele box={layout.ukulele} toWorld={toWorld} onStrum={music.start} reducedMotion={reducedMotion} />
+            <Ukulele box={layout.ukulele} toWorld={toWorld} onStrum={music.start} locked={music.playing} reducedMotion={reducedMotion} />
           </ShadowLayer>
 
           <DragOut
@@ -249,6 +269,7 @@ export function Screen01() {
             onOpenResume={() => openPanel("resume")}
             onOpenProject={openCaseStudy}
             spread={spreadP}
+            ground={groundP}
             hinted={hinted}
             onReadyChange={setLanded}
           />
@@ -280,22 +301,24 @@ export function Screen01() {
             <ShadowLayer spec={SHADOWS.ipod}>
               <Img src={H + "sandbox"} alt="" className={home.art} style={boxStyle(layout.hello.sandbox)} />
             </ShadowLayer>
-            <Sandpit rect={layout.hello.sand} button={{ cx: layout.hello.sandbox.cx + 300, cy: layout.hello.sandbox.cy + layout.hello.sandbox.h / 2 + 18 }} />
+            <Sandpit rect={layout.hello.sand} button={layout.hello.smooth} />
             <ShadowLayer spec={SHADOWS.placemat}>
               <Img src={H + "wooden-note"} alt="" className={home.art} style={boxStyle(layout.hello.board)} />
             </ShadowLayer>
             <ChalkNote oval={layout.hello.boardOval} send={layout.hello.send} />
-            {SOCIALS.map((s, i) => (
-              <a key={s.name} className={home.social} href={s.href} target={s.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener" aria-label={s.name} style={boxStyle(layout.hello.socials[i])}>
-                <img src={`${H}${s.image}@2x.webp`} srcSet={`${H}${s.image}@1x.webp 1x, ${H}${s.image}@2x.webp 2x`} alt="" draggable={false} />
-              </a>
-            ))}
-            <p className={home.footer} style={{ left: layout.hello.footer.cx - layout.hello.footer.w / 2, top: layout.hello.footer.cy - layout.hello.footer.h / 2, width: layout.hello.footer.w }}>
-              Co-powered by cups of chai
-              <br />
-              and immaculate music playlists.
-            </p>
           </section>
+          <footer className={home.footerBand} style={{ top: layout.hello.footerBand.y, height: layout.hello.footerBand.h }}>
+            <div className={home.socials}>
+              {SOCIALS.map((s) => (
+                <a key={s.name} className={home.social} href={s.href} target={s.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener" aria-label={s.name}>
+                  <img src={`${H}${s.image}@2x.webp`} srcSet={`${H}${s.image}@1x.webp 1x, ${H}${s.image}@2x.webp 2x`} alt="" draggable={false} />
+                </a>
+              ))}
+            </div>
+            <p className={home.footer}>Co-powered by cups of chai and immaculate music playlists.</p>
+          </footer>
+          </motion.div>
+          </div>
           </motion.div>
 
           {/* Always on screen: the photo stamp (back to the start) and the resume button. */}
@@ -336,7 +359,7 @@ export function Screen01() {
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
         <filter id="chalk" x="-5%" y="-20%" width="110%" height="140%">
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="noise" />
-          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.25" result="speckle" />
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.8 1.4" result="speckle" />
           <feComposite in="SourceGraphic" in2="speckle" operator="in" result="grainy" />
           <feDisplacementMap in="grainy" in2="noise" scale="1.4" xChannelSelector="R" yChannelSelector="G" />
         </filter>

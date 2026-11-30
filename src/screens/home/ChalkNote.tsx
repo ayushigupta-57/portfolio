@@ -104,7 +104,7 @@ export function ChalkNote({ oval, send }: { oval: Oval; send: { cx: number; cy: 
     const x = a * Math.cos(u), y = b * Math.sin(u);
     return `${(oval.rx + x * Math.cos(t) - y * Math.sin(t)).toFixed(1)} ${(oval.ry + x * Math.sin(t) + y * Math.cos(t)).toFixed(1)}`;
   };
-  const arc = `M ${pt(212)} A ${a} ${b} ${tilt} 0 1 ${pt(328)}`;
+  const arc = `M ${pt(205)} A ${a} ${b} ${tilt} 0 1 ${pt(335)}`;
 
   return (
     <>

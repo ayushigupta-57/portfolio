@@ -55,6 +55,8 @@ type Props = {
   toWorld: (clientX: number, clientY: number) => { x: number; y: number };
   /** A strum: the pointer swept across at least three strings. */
   onStrum: () => void;
+  /** While the music plays the strings are silent; "Stop music" frees them again. */
+  locked: boolean;
   reducedMotion: boolean;
 };
 
@@ -64,7 +66,7 @@ type Props = {
  * press-and-drag always works; a plain sweep works once the page has had a click
  * (browsers only allow sound after one). On touch, swipe across the strings.
  */
-export function Ukulele({ box, toWorld, onStrum, reducedMotion }: Props) {
+export function Ukulele({ box, toWorld, onStrum, locked, reducedMotion }: Props) {
   const imgRef = useRef<HTMLImageElement>(null);
   const last = useRef<{ x: number; t: number } | null>(null);
   const sweep = useRef<{ strings: Set<number>; t: number }>({ strings: new Set(), t: 0 });
@@ -86,6 +88,10 @@ export function Ukulele({ box, toWorld, onStrum, reducedMotion }: Props) {
   };
 
   const onMove = (e: React.PointerEvent) => {
+    if (locked) {
+      last.current = null;
+      return;
+    }
     const p = toLocal(e.clientX, e.clientY);
     const now = performance.now();
     const prev = last.current;
@@ -119,6 +125,7 @@ export function Ukulele({ box, toWorld, onStrum, reducedMotion }: Props) {
       <img ref={imgRef} src={`${A}ukulele@2x.webp`} srcSet={`${A}ukulele@1x.webp 1x, ${A}ukulele@2x.webp 2x`} alt="" draggable={false} />
       <div
         className={styles.strings}
+        data-locked={locked}
         style={{ left: BAND.x0, top: BAND.y0, width: BAND.x1 - BAND.x0, height: BAND.y1 - BAND.y0 }}
         onPointerMove={onMove}
         onPointerDown={(e) => {

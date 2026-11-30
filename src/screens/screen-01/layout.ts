@@ -29,6 +29,8 @@ export type DragOut = {
   tickets: (Pose & { id: "oracare" | "oce" | "breezy" })[];
   /** Where each ticket sits when spread across the screen (same order as tickets). */
   spread: { cx: number; cy: number; h: number; rotate: number }[];
+  /** Where they're dropped on the grass afterwards, below the picnic (same order). */
+  ground: { cx: number; cy: number; h: number; rotate: number }[];
 };
 
 export type StageLayout = {
@@ -55,8 +57,10 @@ export type StageLayout = {
     /** The chalkboard's black oval, world units; `rotate` lines up its axes. */
     boardOval: { cx: number; cy: number; rx: number; ry: number; rotate: number; textRotate: number };
     send: Box;
-    socials: Box[];
-    footer: Box;
+    /** "Smooth the sand", engraved on the sandbox's bottom beam (centre). */
+    smooth: { cx: number; cy: number };
+    /** Footer band at the bottom of the world: socials and the footer line. */
+    footerBand: { y: number; h: number };
   };
 };
 
@@ -71,7 +75,7 @@ const PC = { cx: 802.1, cy: 592 };
 export const DESKTOP: StageLayout = {
   width: 1440,
   height: 1024,
-  worldHeight: 2705,
+  worldHeight: 2880,
   // Same picnic cloth as before, moved (Figma "Placemat (one, shared by both screens)").
   placemat: { cx: 215.5, cy: 485.5, w: 1679, h: 1679, rotate: 0 },
   postcard: { ...PC, scale: 1, rotate: 0 },
@@ -107,6 +111,11 @@ export const DESKTOP: StageLayout = {
       { cx: 290, cy: 520, h: 520, rotate: -3 },
       { cx: 1150, cy: 520, h: 520, rotate: -1.5 },
     ],
+    ground: [
+      { cx: 560, cy: 1335, h: 330, rotate: -9 },
+      { cx: 840, cy: 1300, h: 330, rotate: 5 },
+      { cx: 1115, cy: 1350, h: 330, rotate: -4 },
+    ],
   },
   hello: {
     // Moved right of the photo stamp, which stays docked top left over this screen.
@@ -121,13 +130,9 @@ export const DESKTOP: StageLayout = {
     boardOval: { cx: 19 + 313.5, cy: 1797.9 + 348.9, rx: 183, ry: 238, rotate: -28, textRotate: -8 },
     // On the grass under the board.
     send: { cx: 340, cy: 2436, w: 150, h: 46, rotate: 0 },
-    // Instagram left out (Ayushi, 2026-11-30); the rest move down to make room for Send.
-    socials: [
-      { cx: 120.5, cy: 2527, w: 87, h: 82, rotate: 0 },
-      { cx: 221.5, cy: 2527, w: 87, h: 82, rotate: 0 },
-      { cx: 322.5, cy: 2527, w: 87, h: 82, rotate: 0 },
-    ],
-    footer: { cx: 256, cy: 2622, w: 420, h: 58, rotate: 0 },
+    smooth: { cx: 1162, cy: 2557 },
+    // Instagram left out (Ayushi, 2026-11-30). Socials get their own footer.
+    footerBand: { y: 2690, h: 190 },
   },
 };
 

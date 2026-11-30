@@ -21,6 +21,8 @@ type Props = {
   onOpenProject: (url: string) => void;
   /** 0 = tickets on the table, 1 = spread across the screen. */
   spread: MotionValue<number>;
+  /** 0 = spread (or on the table), 1 = dropped on the grass below the picnic. */
+  ground: MotionValue<number>;
   hinted: boolean;
   onReadyChange: (ready: boolean) => void;
 };
@@ -49,7 +51,7 @@ const WINDOWS = [
  * postcard in stop-motion frames. Later, scrolling spreads the tickets across
  * the screen, where each opens its case study.
  */
-export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onOpenProject, spread, hinted, onReadyChange }: Props) {
+export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onOpenProject, spread, ground, hinted, onReadyChange }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const resumeRef = useRef<HTMLDivElement>(null);
   const ticketRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -65,13 +67,15 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
   const apply = () => {
     const p = progress.get();
     const sp = spread.get();
+    const g = ground.get();
     const root = rootRef.current;
     if (!root) return;
     root.style.visibility = p <= 0 ? "hidden" : "visible";
     const ready = p >= 1;
     root.dataset.ready = ready ? "true" : "false";
-    root.dataset.spread = sp >= 0.999 ? "open" : sp > 0.001 ? "moving" : "closed";
-    root.style.setProperty("--spread", sp.toFixed(3));
+    root.dataset.spread =
+      g >= 0.999 ? "ground" : sp >= 0.999 && g <= 0.001 ? "open" : sp > 0.001 || g > 0.001 ? "moving" : "closed";
+    root.style.setProperty("--spread", (sp * (1 - g)).toFixed(3));
     if (ready !== readyRef.current) {
       readyRef.current = ready;
       onReadyChange(ready);
@@ -85,8 +89,17 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
 
     spec.tickets.forEach((pose, i) => {
       const el = ticketRefs.current[i];
+      const ease = (v: number) => v * v * (3 - 2 * v);
+      if (g > 0 && p >= 1) {
+        // From the spread down onto the grass.
+        const t = ease(g);
+        const a = spec.spread[i], b = spec.ground[i];
+        const k = a.h / pose.h + (b.h / pose.h - a.h / pose.h) * t;
+        place(el, pose, between(a, b, t), undefined, k);
+        return;
+      }
       if (sp > 0 && p >= 1) {
-        const t = sp * sp * (3 - 2 * sp);
+        const t = ease(sp);
         const target = spec.spread[i];
         place(el, pose, between(pose, target, t), undefined, 1 + (target.h / pose.h - 1) * t);
         return;
@@ -98,6 +111,7 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
 
   useMotionValueEvent(progress, "change", apply);
   useMotionValueEvent(spread, "change", apply);
+  useMotionValueEvent(ground, "change", apply);
   useLayoutEffect(() => apply());
 
   const boxOf = (pose: Pose) => ({ left: pose.cx - pose.w / 2, top: pose.cy - pose.h / 2, width: pose.w, height: pose.h });
@@ -122,8 +136,9 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
               <button
                 className={`${styles.hit} ${styles.cardHit}`}
                 onClick={() => {
-                  // Tickets open their case study once spread across the screen.
-                  if (rootRef.current?.dataset.spread !== "open") return;
+                  // Tickets open their case study once spread out, or lying on the grass.
+                  const state = rootRef.current?.dataset.spread;
+                  if (state !== "open" && state !== "ground") return;
                   onOpenProject(project.caseStudyUrl);
                 }}
                 aria-label={`Project: ${project.name} — open case study`}

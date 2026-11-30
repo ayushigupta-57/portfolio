@@ -169,23 +169,26 @@
   filter: blur(6px);
 }
 
+/* "Smooth the Sand": cut into the wood — dark letters with a light lower edge. */
 .smooth {
   position: absolute;
   transform: translate(-50%, -50%);
-  min-height: 40px;
-  padding: 0 18px;
+  padding: 2px 4px;
   border: 0;
-  border-radius: 999px;
-  background: rgba(251, 247, 236, 0.92);
-  color: #5a3d1e;
-  font: 600 16px/1 "Urbanist", system-ui, sans-serif;
-  box-shadow: 0 2px 4px rgba(28, 24, 8, 0.2);
+  background: none;
+  color: rgba(84, 50, 20, 0.82);
+  font: 800 18px/1 "Urbanist", system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(255, 226, 178, 0.65), 0 -1px 0 rgba(50, 28, 8, 0.35);
   cursor: pointer;
-  transition: opacity 0.3s ease;
+  transition: color 0.2s ease;
 }
-.smooth:disabled {
-  opacity: 0;
-  pointer-events: none;
+.smooth:hover {
+  color: rgba(60, 34, 10, 0.95);
+}
+.smooth[data-idle="true"] {
+  cursor: default;
 }
 
 /* ---- The chalkboard note ---- */
@@ -263,15 +266,15 @@
   }
 }
 .chalkPlaceholder {
-  opacity: 0.45;
+  opacity: 0.62;
 }
 
 /* Positions inside the writing frame (366 x 476), fitted to the tilted oval. */
 .fieldMessage {
-  left: 45px;
-  top: 110px;
-  width: 238px;
-  height: 182px;
+  left: 90px;
+  top: 128px;
+  width: 196px;
+  height: 168px;
   background-image: repeating-linear-gradient(to bottom, transparent 0 27px, rgba(241, 238, 226, 0.08) 27px 28px);
 }
 .signRow {
@@ -389,10 +392,27 @@
   cursor: default;
 }
 
-/* ---- Socials and footer ---- */
-.social {
+/* ---- Footer band: socials and the footer line ---- */
+.footerBand {
   position: absolute;
+  left: -3000px;
+  right: -3000px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: linear-gradient(to bottom, rgba(24, 38, 10, 0), rgba(24, 38, 10, 0.42) 45%);
+  border-top: 1px solid rgba(251, 247, 236, 0.18);
+}
+.socials {
+  display: flex;
+  gap: 16px;
+}
+.social {
   display: block;
+  width: 72px;
+  height: 68px;
   transition: transform 0.2s ease;
 }
 .social img {
@@ -404,13 +424,31 @@
 .social:hover {
   transform: translateY(-4px) rotate(-3deg);
 }
-
 .footer {
-  position: absolute;
   margin: 0;
   color: #fbf7ec;
-  font: 600 24px/1.2 "Instrument Sans", "Urbanist", system-ui, sans-serif;
+  font: 600 20px/1.2 "Instrument Sans", "Urbanist", system-ui, sans-serif;
   text-shadow: 0 1px 6px rgba(20, 30, 10, 0.25);
+}
+
+/* ---- Header band: the world slides under it while scrolling ---- */
+.scrollClip {
+  position: absolute;
+  left: -3000px;
+  top: -3000px;
+  width: 7440px;
+  height: 9000px;
+}
+.scrollClipInner {
+  position: absolute;
+  left: 3000px;
+  top: 3000px;
+  width: 1440px;
+  height: 1024px;
+}
+
+.strings[data-locked="true"] {
+  cursor: default;
 }
 
 @media (prefers-reduced-motion: reduce) {

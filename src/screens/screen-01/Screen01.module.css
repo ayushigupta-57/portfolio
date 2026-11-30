@@ -281,7 +281,8 @@
   -webkit-backdrop-filter: blur(calc(9px * var(--spread, 0)));
 }
 
-.dragOut[data-spread="closed"] .spreadDim {
+.dragOut[data-spread="closed"] .spreadDim,
+.dragOut[data-spread="ground"] .spreadDim {
   display: none;
 }
 
@@ -291,7 +292,8 @@
 }
 
 /* While spread, the resume and labels step back. */
-.dragOut:not([data-spread="closed"]) .resumeHit,
+.dragOut[data-spread="open"] .resumeHit,
+.dragOut[data-spread="moving"] .resumeHit,
 .dragOut:not([data-spread="closed"]) .label {
   pointer-events: none !important;
 }
@@ -300,6 +302,6 @@
 }
 
 /* Spread cards: a pointer only when they can be opened. */
-.dragOut:not([data-spread="open"]) .cardHit {
+.dragOut:not([data-spread="open"]):not([data-spread="ground"]) .cardHit {
   cursor: default;
 }
