@@ -24,6 +24,8 @@ type Props = {
   /** 0 = spread (or on the table), 1 = dropped on the grass below the picnic. */
   ground: MotionValue<number>;
   hinted: boolean;
+  /** False until the first screen is up: the artwork loads after it. */
+  loadImages: boolean;
   onReadyChange: (ready: boolean) => void;
 };
 
@@ -52,7 +54,7 @@ const WINDOWS = [
  * postcard in stop-motion frames. Later, scrolling spreads the tickets across
  * the screen, where each opens its case study.
  */
-export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onOpenProject, spread, ground, hinted, onReadyChange }: Props) {
+export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onOpenProject, spread, ground, hinted, loadImages, onReadyChange }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const resumeRef = useRef<HTMLDivElement>(null);
   const ticketRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -124,7 +126,7 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
         <div ref={resumeRef} className={styles.piece} style={boxOf(spec.resume)}>
           <button className={`${styles.hit} ${styles.resumeHit}`} onClick={onOpenResume} aria-label="Open resume">
             <span className={styles.lift}>
-              <img src={`${A}resume-table@2x.webp`} srcSet={`${A}resume-table@1x.webp 1x, ${A}resume-table@2x.webp 2x`} alt="" draggable={false} decoding="async" />
+              {loadImages && <img src={`${A}resume-table@2x.webp`} srcSet={`${A}resume-table@1x.webp 1x, ${A}resume-table@2x.webp 2x`} alt="" draggable={false} decoding="async" />}
             </span>
           </button>
         </div>
@@ -146,7 +148,7 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
                 style={{ ["--fan" as string]: `${(i - 1) * 5 + 2}deg` }}
               >
                 <span className={styles.lift}>
-                  <img src={`${A}${project.image}@2x.webp`} srcSet={`${A}${project.image}@1x.webp 1x, ${A}${project.image}@2x.webp 2x`} alt="" draggable={false} decoding="async" />
+                  {loadImages && <img src={`${A}${project.image}@2x.webp`} srcSet={`${A}${project.image}@1x.webp 1x, ${A}${project.image}@2x.webp 2x`} alt="" draggable={false} decoding="async" />}
                 </span>
                 {/* Name under the ticket, shown when spread out or lying on the grass. */}
                 <span className={styles.ticketName} aria-hidden="true">

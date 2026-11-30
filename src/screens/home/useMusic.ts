@@ -8,7 +8,8 @@ const VOLUME = 0.5;
  * Background music, started by strumming the ukulele (or "Strum again").
  * The file is loaded with the page so it can start the instant the strum lands.
  */
-export function useMusic() {
+/** `load`: fetch the file now (after the first screen is up). */
+export function useMusic(load = true) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeRef = useRef(0);
   const [playing, setPlaying] = useState(false);
@@ -16,16 +17,20 @@ export function useMusic() {
   const [started, setStarted] = useState(false);
 
   useEffect(() => {
+    if (!load || audioRef.current) return;
     const a = new Audio(SRC);
     a.loop = true;
     a.preload = "auto";
     a.load();
     audioRef.current = a;
-    return () => {
+  }, [load]);
+  useEffect(
+    () => () => {
       cancelAnimationFrame(fadeRef.current);
-      a.pause();
-    };
-  }, []);
+      audioRef.current?.pause();
+    },
+    [],
+  );
 
   const start = useCallback(() => {
     const a = audioRef.current;

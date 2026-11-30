@@ -136,7 +136,7 @@ export function Screen01() {
   // down the world to "Get your hands dirty".
   // Last three stages: the tickets drop onto the grass while the view follows them
   // down, the view rests there a while, then slides on to "Get your hands dirty".
-  const stages = 8;
+  const stages = 6;
   const HELLO_STAGES = 3;
   /** Stage in which the project cards spread out. */
   const SPREAD_STAGE = 2;
@@ -162,7 +162,8 @@ export function Screen01() {
   const GROUND_HOLD = 0.5;
   // Tickets: out across the screen in the spread stage; at the start of the slide down
   // they're dropped on the grass below the picnic (not back under the postcard).
-  const spreadIn = useTransform(scrollYProgress, (p) => stageP(p, SPREAD_STAGE));
+  // The spread finishes in the first half of its scroll; the second half is a short look.
+  const spreadIn = useTransform(scrollYProgress, (p) => Math.min(1, stageP(p, SPREAD_STAGE) / 0.5));
   const gatherRaw = useTransform(contactRaw, (v) => Math.min(1, v / GATHER));
   const spreadRaw = useTransform(scrollYProgress, () => spreadIn.get() * (1 - gatherRaw.get()));
   const spreadP = useSpring(spreadIn, { stiffness: 160, damping: 30, mass: 0.6, restDelta: 0.0005 });
@@ -211,7 +212,23 @@ export function Screen01() {
   );
   const [docked, setDocked] = useState(false);
   useMotionValueEvent(stampT, "change", (t) => setDocked(t > 0.98));
-  const music = useMusic();
+  // Artwork that isn't on the first screen (tickets, resume sheet, sandpit, chalkboard)
+  // and the music load once the first screen is up: on the first scroll or touch,
+  // or after a short idle moment, so the opening screen appears faster.
+  const [deferred, setDeferred] = useState(false);
+  useEffect(() => {
+    if (deferred) return;
+    const go = () => setDeferred(true);
+    const t = window.setTimeout(go, 1800);
+    window.addEventListener("scroll", go, { once: true, passive: true });
+    window.addEventListener("pointerdown", go, { once: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("scroll", go);
+      window.removeEventListener("pointerdown", go);
+    };
+  }, [deferred]);
+  const music = useMusic(deferred);
   // Pointer position → world units (the stage is scaled; the world slides under the camera).
   const toWorld = (clientX: number, clientY: number) => ({
     x: (clientX - left) / scale,
@@ -226,7 +243,7 @@ export function Screen01() {
     const el = sectionRef.current;
     if (!el) return;
     const total = el.offsetHeight - window.innerHeight;
-    window.scrollTo(0, total * ((SPREAD_STAGE + 1.5) / stages));
+    window.scrollTo(0, total * ((SPREAD_STAGE + 0.8) / stages));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -294,6 +311,7 @@ export function Screen01() {
             onOpenProject={openCaseStudy}
             spread={spreadP}
             ground={groundP}
+            loadImages={deferred}
             hinted={hinted}
             onReadyChange={setLanded}
           />
@@ -322,16 +340,20 @@ export function Screen01() {
             <h2 id="hello-title" className={home.headline} style={{ left: layout.hello.headline.cx - layout.hello.headline.w / 2, top: layout.hello.headline.cy - layout.hello.headline.h / 2, width: layout.hello.headline.w }}>
               Get Your Hands Dirty!
             </h2>
-            <ShadowLayer spec={SHADOWS.ipod}>
-              <Img src={H + "sandbox"} alt="" className={home.art} style={boxStyle(layout.hello.sandbox)} />
-            </ShadowLayer>
+            {deferred && (
+              <ShadowLayer spec={SHADOWS.ipod}>
+                <Img src={H + "sandbox"} alt="" className={home.art} style={boxStyle(layout.hello.sandbox)} />
+              </ShadowLayer>
+            )}
             <Sandpit rect={layout.hello.sand} button={layout.hello.smooth} items={layout.hello.sandItems} actions={layout.hello.sandActions} sandbox={layout.hello.sandbox} />
             <span className={home.drawHere} style={{ left: layout.hello.sand.x + 22, top: layout.hello.sand.y + 18 }} aria-hidden="true">
               Draw here
             </span>
-            <ShadowLayer spec={SHADOWS.placemat}>
-              <Img src={H + "wooden-note"} alt="" className={home.art} style={boxStyle(layout.hello.board)} />
-            </ShadowLayer>
+            {deferred && (
+              <ShadowLayer spec={SHADOWS.placemat}>
+                <Img src={H + "wooden-note"} alt="" className={home.art} style={boxStyle(layout.hello.board)} />
+              </ShadowLayer>
+            )}
             <ChalkNote oval={layout.hello.boardOval} send={layout.hello.send} />
           </section>
           {layout.rustlersBelow.map((r, i) => (
