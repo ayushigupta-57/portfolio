@@ -23,6 +23,15 @@
           "value": "public, max-age=604800"
         }
       ]
+    },
+    {
+      "source": "/resume.pdf",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "inline; filename=\"Ayushi Gupta Product Design Resume.pdf\""
+        }
+      ]
     }
   ]
 }
