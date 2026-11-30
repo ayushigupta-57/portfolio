@@ -29,6 +29,8 @@ export type DragOut = {
   tickets: (Pose & { id: "oracare" | "oce" | "breezy" })[];
   /** Where each ticket sits when spread across the screen (same order as tickets). */
   spread: { cx: number; cy: number; h: number; rotate: number }[];
+  /** How far the view drifts down while they spread (world units). */
+  spreadDrift: number;
   /** Where they're dropped on the grass afterwards, below the picnic (same order). */
   ground: { cx: number; cy: number; h: number; rotate: number }[];
 };
@@ -47,6 +49,8 @@ export type StageLayout = {
   ukulele: Box;
   ukuleleCue: Box;
   rustlers: Rustler[];
+  /** Flowers and leaves scattered further down: around the tickets' spot and the sandpit. */
+  rustlersBelow: Rustler[];
   dragOut: DragOut;
   hello: {
     headline: Box;
@@ -77,7 +81,7 @@ const BOARD_DOWN = 150;
 export const DESKTOP: StageLayout = {
   width: 1440,
   height: 1024,
-  worldHeight: 2920,
+  worldHeight: 2950,
   // Same picnic cloth as before, moved (Figma "Placemat (one, shared by both screens)").
   placemat: { cx: 215.5, cy: 485.5, w: 1679, h: 1679, rotate: 0 },
   postcard: { ...PC, scale: 1, rotate: 0 },
@@ -99,6 +103,20 @@ export const DESKTOP: StageLayout = {
     { kind: "flower-pink", cx: 811.5, cy: 138.2, w: 193, h: 192, rotate: 0 },
     { kind: "flower-pink", cx: 360.5, cy: 870.2, w: 193, h: 192, rotate: 0 },
   ],
+  // Carried on down the page: by the tickets' spot on the grass, round the sandpit,
+  // and a few in the sand.
+  rustlersBelow: [
+    { kind: "flower-white", cx: 330, cy: 1240, w: 106, h: 108, rotate: 25 },
+    { kind: "leaf", cx: 1320, cy: 1250, w: 240, h: 184, rotate: 35 },
+    { kind: "flower-pink", cx: 1335, cy: 1440, w: 150, h: 149, rotate: 0 },
+    { kind: "flower-white", cx: 410, cy: 1530, w: 120, h: 122, rotate: -15 },
+    { kind: "flower-pink", cx: 1385, cy: 1760, w: 140, h: 139, rotate: 40 },
+    { kind: "leaf", cx: 500, cy: 2715, w: 230, h: 176, rotate: 160 },
+    // In the sand, bottom right (clear of "Draw here" and "Smooth the Sand").
+    { kind: "leaf", cx: 1150, cy: 2440, w: 200, h: 153, rotate: 20 },
+    { kind: "flower-white", cx: 1215, cy: 2395, w: 96, h: 98, rotate: 10 },
+    { kind: "flower-pink", cx: 1240, cy: 2470, w: 110, h: 109, rotate: -20 },
+  ],
   dragOut: {
     // The resume shows its top part (the rest stays under the postcard).
     resume: { cx: 595, cy: 355.9, w: 600, h: 418.5, rotate: -19.1 },
@@ -108,10 +126,12 @@ export const DESKTOP: StageLayout = {
       { id: "breezy", cx: 1076.3, cy: 934.3, w: 250, h: 334.6, rotate: 19.5 },
     ],
     // Left to right across the screen: Oral Care Ecosystem, Oracare app, Breezy.
+    // World positions: the view has drifted 400 down by then, so on screen they sit at y 520.
+    spreadDrift: 400,
     spread: [
-      { cx: 720, cy: 520, h: 520, rotate: 2 },
-      { cx: 290, cy: 520, h: 520, rotate: -3 },
-      { cx: 1150, cy: 520, h: 520, rotate: -1.5 },
+      { cx: 720, cy: 920, h: 520, rotate: 2 },
+      { cx: 290, cy: 920, h: 520, rotate: -3 },
+      { cx: 1150, cy: 920, h: 520, rotate: -1.5 },
     ],
     // Same left-to-right order as the spread (OCE, Oracare, Breezy), so they don't cross.
     ground: [
@@ -136,7 +156,7 @@ export const DESKTOP: StageLayout = {
     send: { cx: 340, cy: 2436 + BOARD_DOWN - 14, w: 150, h: 46, rotate: 0 },
     smooth: { cx: 1162, cy: 2557 },
     // Instagram left out (Ayushi, 2026-11-30). Socials get their own footer.
-    footerBand: { y: 2730, h: 190 },
+    footerBand: { y: 2730, h: 220 },
   },
 };
 

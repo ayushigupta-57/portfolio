@@ -14,7 +14,7 @@ const MAX_DRIFT = 70;
 export function Rustler({ spec, reducedMotion }: { spec: Spec; reducedMotion: boolean }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const r = useMotionValue(spec.flip ? 180 : 0);
+  const r = useMotionValue((spec.flip ? 180 : 0) + spec.rotate);
   const lastGust = useRef(0);
 
   const gust = (clientX: number, clientY: number, el: HTMLElement) => {

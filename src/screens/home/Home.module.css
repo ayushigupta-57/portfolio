@@ -460,3 +460,21 @@
     animation: none;
   }
 }
+
+/* "Draw here", pressed into the sand: shadow on the upper-left edges, light on the lower-right. */
+.drawHere {
+  position: absolute;
+  pointer-events: none;
+  color: rgba(122, 86, 46, 0.62);
+  font: 700 30px/1 "Urbanist", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-shadow: -1px -1.5px 1px rgba(70, 44, 18, 0.5), 1px 1.5px 1px rgba(255, 238, 205, 0.6);
+  transform: rotate(-3deg);
+}
+
+.madeWith {
+  margin: -8px 0 0;
+  color: rgba(251, 247, 236, 0.72);
+  font: 400 16px/1.2 "Instrument Sans", "Urbanist", system-ui, sans-serif;
+  text-shadow: 0 1px 6px rgba(20, 30, 10, 0.25);
+}

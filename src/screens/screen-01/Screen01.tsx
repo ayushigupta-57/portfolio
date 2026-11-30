@@ -164,7 +164,13 @@ export function Screen01() {
   const contactP = contactRaw;
   const contactSmooth = useSpring(contactP, { stiffness: 140, damping: 30, mass: 0.7, restDelta: 0.0005 });
   // Slide the world up until its bottom edge meets the bottom of the screen.
-  const cameraY = useTransform(contactSmooth, (v) => -v * (layout.worldHeight - layout.height));
+  // While the tickets spread, the view also drifts part-way down (towards where
+  // they'll land on the grass); the rest of the way happens in the slide.
+  const SPREAD_DRIFT = layout.dragOut.spreadDrift;
+  const cameraY = useTransform([spreadP, contactSmooth], ([sp, v]: number[]) => {
+    const drift = SPREAD_DRIFT * Math.min(1, Math.max(0, sp));
+    return -(drift + v * (layout.worldHeight - layout.height - SPREAD_DRIFT));
+  });
   // While the view slides down, the world disappears under a line just below the
   // stamp and Resume button (soft 30-unit fade), instead of passing behind them.
   const HEADER = 175;
@@ -304,11 +310,17 @@ export function Screen01() {
               <Img src={H + "sandbox"} alt="" className={home.art} style={boxStyle(layout.hello.sandbox)} />
             </ShadowLayer>
             <Sandpit rect={layout.hello.sand} button={layout.hello.smooth} />
+            <span className={home.drawHere} style={{ left: layout.hello.sand.x + 22, top: layout.hello.sand.y + 18 }} aria-hidden="true">
+              Draw here
+            </span>
             <ShadowLayer spec={SHADOWS.placemat}>
               <Img src={H + "wooden-note"} alt="" className={home.art} style={boxStyle(layout.hello.board)} />
             </ShadowLayer>
             <ChalkNote oval={layout.hello.boardOval} send={layout.hello.send} />
           </section>
+          {layout.rustlersBelow.map((r, i) => (
+            <Rustler key={`b${i}`} spec={r} reducedMotion={reducedMotion} />
+          ))}
           <footer className={home.footerBand} style={{ top: layout.hello.footerBand.y, height: layout.hello.footerBand.h }}>
             <div className={home.socials}>
               {SOCIALS.map((s) => (
@@ -318,6 +330,7 @@ export function Screen01() {
               ))}
             </div>
             <p className={home.footer}>Co-powered by cups of chai and immaculate music playlists.</p>
+            <p className={home.madeWith}>Made with Figma, Claude Code and GitHub</p>
           </footer>
           </motion.div>
           </div>
