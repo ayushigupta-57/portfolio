@@ -59,8 +59,8 @@ export function CaseStudySheet({
           <span aria-hidden="true">←</span> Back
         </button>
         {next && next.caseStudyUrl !== study.path && (
-          <button className={styles.next} onClick={() => onOpenProject(next.caseStudyUrl)}>
-            Next: {next.name} <span aria-hidden="true">→</span>
+          <button className={styles.next} onClick={() => onOpenProject(next.caseStudyUrl)} aria-label={`Next case study: ${next.name}`}>
+            Next <span aria-hidden="true">→</span>
           </button>
         )}
 
