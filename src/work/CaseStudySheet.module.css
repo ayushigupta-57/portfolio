@@ -39,6 +39,59 @@
   cursor: pointer;
 }
 
+.next {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f1d1a;
+  font: inherit;
+  font-size: 14px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+}
+.next:hover {
+  background: #f1ece2;
+}
+.next:focus-visible,
+.toTop:focus-visible {
+  outline: 3px solid #b8342b;
+  outline-offset: 3px;
+}
+
+/* Under the last slide, before More work. */
+.toTopRow {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(32px, 4vw, 56px);
+}
+.toTop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid #d8d0c0;
+  border-radius: 999px;
+  background: transparent;
+  color: #1f1d1a;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.toTop:hover {
+  background: #f1ece2;
+}
+
 .back:hover {
   background: #f1ece2;
 }

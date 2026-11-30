@@ -213,3 +213,15 @@ Figma: "Homepage scene" (489:2042) and "Homepage back" (498:2344). One world 144
 - Phones (aspect ≤ 0.8) get an iOS-style alert on first load each visit: "Best on a bigger screen", with "Copy link for later" and "Continue on phone". Escape closes it; it's remembered for the session.
 - On phones the chalkboard is read-only; tapping it or "Send note" opens an iOS bottom sheet (Cancel / Leave a Note / Send) with the note, Name (required) and Email (optional). Typing mirrors live onto the chalkboard; Send posts from the sheet and the board shows the thank-you.
 - Phones only: a frosted grass-green strip (92 px) fades in behind the photo stamp and Resume as the stamp docks; the world scrolls under it. Desktop keeps no strip.
+
+## Round — phone cue, lighter case-study clips
+- Phone: the "Click and Drag to Strum it" note now tucks under the ukulele's neck, matching desktop; the pink flower moved up to make room.
+- Case-study clips: VP9 WebM alongside the MP4 fallback (8.9 MB → 2.8 MB). Clips load only when they near the screen and pause when they leave.
+
+## Round — one gesture per step, Explore My Work, compact contact section
+- Homepage moves in steps: one wheel flick / swipe / arrow key glides to the next stop and the animations play on the way. Stops: start → postcard turned with resume and tickets out → tickets spread → tickets on the grass → "Get your hands dirty" + footer (phones add a stop between the sandpit and the chalkboard). Momentum and gestures during a glide are ignored. Space/PageDown/arrows/Home/End work; reduced motion jumps.
+- "Explore My Work" sits under Resume (beside it in the phone strip) and glides to the tickets on the grass. The photo stamp glides back to the start.
+- Desktop contact section fits one screen: headline across the top (it peeks in under the tickets on the grass), chalkboard at 0.66, sandpit at 0.56, buttons under each, footer below.
+- Case studies: "Next: <project>" pill top right (opposite Back), "Back to top" under the last slide before More work.
+- Desktop contact section re-laid out from Ayushi's Figma arrangement (frame "Get Your Hands Dirty — desktop", 2026-12-01): centred headline; larger chalkboard (0.78) on the left with Send note at its lower left; larger sandpit (0.66) beside it; Send to me / Save as PNG stacked on the right of the sandbox; leaf by the board, pink flower on the right; footer unchanged.
+- The postcard front is drawn without the photo (postcard-front-blank); the photo is only the lifting stamp, so the front is bare once it flies to the corner. Resume downloads as "Ayushi Gupta Product Design Resume.pdf" (download attribute + Content-Disposition header on /resume.pdf).

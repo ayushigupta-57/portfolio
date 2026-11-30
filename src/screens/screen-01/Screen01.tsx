@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { Img } from "../../components/Img";
 import { useStage } from "../../hooks/useStage";
+import { useStepScroll } from "../../hooks/useStepScroll";
 import { DragOut } from "./DragOut";
 import { Overlay } from "./Overlay";
 import { CaseStudySheet } from "../../work/CaseStudySheet";
@@ -205,6 +206,10 @@ export function Screen01() {
     to: { ...layout.stamp.to, cx: view.left + layout.stamp.to.cx, cy: view.top + layout.stamp.to.cy },
   };
   const resumeBox = { ...layout.resumeButton, cx: view.right - (layout.width - layout.resumeButton.cx), cy: view.top + layout.resumeButton.cy };
+  // Under Resume on desktop; beside it (to its left) in the phone's top strip.
+  const exploreBox = isMobile
+    ? { cx: resumeBox.cx - resumeBox.w / 2 - 8 - 68, cy: resumeBox.cy, w: 136, h: resumeBox.h, rotate: 0 }
+    : { cx: resumeBox.cx + resumeBox.w / 2 - 172 / 2, cy: resumeBox.cy + resumeBox.h / 2 + 14 + 21, w: 172, h: 42, rotate: 0 };
   const stampX = useTransform(stampT, (t) => st.from.cx + (st.to.cx - st.from.cx) * t - st.from.w / 2);
   const stampY = useTransform(stampT, (t) => st.from.cy + (st.to.cy - st.from.cy) * t - 120 * Math.sin(Math.PI * t) - st.from.h / 2);
   const stampScale = useTransform(stampT, (t) => 1 + (st.to.w / st.from.w - 1) * t);
@@ -245,9 +250,20 @@ export function Screen01() {
     const el = sectionRef.current;
     if (!el) return;
     const total = el.offsetHeight - window.innerHeight;
-    window.scrollTo(0, total * ((SPREAD_STAGE + 0.8) / stages));
+    window.scrollTo(0, total * ((SPREAD_STAGE + 0.55 * SLACK) / stages));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // One gesture per step: postcard turned with the resume and tickets out → tickets
+  // spread → tickets on the grass → "Get your hands dirty" (phones: then the board and
+  // footer). Values are points in the scroll timeline above.
+  const atU = (u: number) => (stages - HELLO_STAGES + u * HELLO_STAGES * SLACK) / stages;
+  const STOP_OUT = (1 + 0.55 * SLACK) / stages;
+  const STOP_SPREAD = (SPREAD_STAGE + 0.55 * SLACK) / stages;
+  const STOP_GROUND = atU(0.42);
+  const stops = isMobile ? [0, STOP_OUT, STOP_SPREAD, STOP_GROUND, atU(0.83), 1] : [0, STOP_OUT, STOP_SPREAD, STOP_GROUND, 1];
+  const GROUND_INDEX = 3;
+  const { goTo } = useStepScroll({ sectionRef, stops, enabled: panel === null, reducedMotion });
 
   const [atContact, setAtContact] = useState(false);
   useMotionValueEvent(contactRaw, "change", (v) => setAtContact(v > 0.02));
@@ -349,7 +365,7 @@ export function Screen01() {
               </ShadowLayer>
             )}
             <Sandpit rect={layout.hello.sand} button={layout.hello.smooth} items={layout.hello.sandItems} actions={layout.hello.sandActions} sandbox={layout.hello.sandbox} />
-            <span className={home.drawHere} style={{ left: layout.hello.sand.x + layout.type.drawHere * 0.5, top: layout.hello.sand.y + layout.type.drawHere * 0.4, fontSize: layout.type.drawHere }} aria-hidden="true">
+            <span className={home.drawHere} style={{ left: layout.hello.drawHereAt?.x ?? layout.hello.sand.x + layout.type.drawHere * 0.5, top: layout.hello.drawHereAt?.y ?? layout.hello.sand.y + layout.type.drawHere * 0.4, fontSize: layout.type.drawHere }} aria-hidden="true">
               Draw here
             </span>
             {deferred && (
@@ -393,13 +409,16 @@ export function Screen01() {
               tabIndex={docked ? 0 : -1}
               aria-hidden={!docked}
               aria-label="Back to the start"
-              onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" })}
+              onClick={() => goTo(0)}
               style={{ left: 0, top: 0, width: st.from.w, height: st.from.h, x: stampX, y: stampY, scale: stampScale, rotate: stampRotate, filter: stampShadow, transformOrigin: "50% 50%" }}
             >
               <img src={`${H}stamp-photo@2x.webp`} srcSet={`${H}stamp-photo@1x.webp 1x, ${H}stamp-photo@2x.webp 2x`} alt="" draggable={false} />
             </motion.button>
             <button className={home.resumeButton} style={boxStyle(resumeBox)} onClick={() => openPanel("resume")}>
               Resume <span aria-hidden="true">→</span>
+            </button>
+            <button className={home.exploreButton} style={boxStyle(exploreBox)} onClick={() => goTo(GROUND_INDEX)}>
+              Explore My Work
             </button>
           </div>
         </div>

@@ -68,7 +68,9 @@ export type StageLayout = {
     /** Flowers lying in the sand that can be dragged around (sand-local units). */
     sandItems: { kind: "flower-white" | "flower-pink" | "leaf"; x: number; y: number; w: number; h: number; rotate: number }[];
     /** "Save as PNG" and "Send to me", centred under the sandbox. */
-    sandActions: { cx: number; cy: number };
+    sandActions: { cx: number; cy: number; column?: boolean };
+    /** Top-left of the engraved "Draw here" (defaults to just inside the sand). */
+    drawHereAt?: { x: number; y: number };
     board: Box;
     /** The chalkboard's black oval, world units; `rotate` lines up its axes. */
     boardOval: { cx: number; cy: number; rx: number; ry: number; rotate: number; textRotate: number };
@@ -87,16 +89,26 @@ export const CARD = {
 } as const;
 
 const PC = { cx: 802.1, cy: 592 };
-/** Chalkboard moved down under the headline (2026-11-30). */
-const BOARD_DOWN = 150;
+/** "Get your hands dirty" section, sized to fit one screen on desktop. */
+// Arranged by Ayushi in Figma ("Get Your Hands Dirty — desktop", 2026-12-01).
+// Figma frame = the last screen on a 1440×900 window; world y = frame y + FRAME_TOP.
+const D_WORLD = 2466;
+const D_FOOTER = 175;
+const FRAME_TOP = D_WORLD - 900;
+// Slightly smaller than in Figma (bottom kept) so the headline fits above it on short windows.
+const DK_SB = 0.645;
+const DK_BOARD = 494.2 / 631;
+const D_SB = { cx: 844.9, cy: FRAME_TOP + 452.3 + (883 * (562.2 / 846) - 883 * DK_SB) / 2 };
+const D_BOARD = { cx: 400.1, cy: FRAME_TOP + 494 };
+const D_SAND = { x: D_SB.cx - (846 * DK_SB) / 2 + 96 * DK_SB, y: D_SB.cy - (883 * DK_SB) / 2 + 126 * DK_SB };
 
 export const DESKTOP: StageLayout = {
   width: 1440,
   height: 1024,
-  worldHeight: 2950,
+  worldHeight: D_WORLD,
   minVisibleHeight: 800,
   focusY: 540,
-  type: { headline: 56, drawHere: 46, chalkScale: 1 },
+  type: { headline: 50, drawHere: 30, chalkScale: DK_BOARD },
   // Same picnic cloth as before, moved (Figma "Placemat (one, shared by both screens)").
   placemat: { cx: 215.5, cy: 485.5, w: 1679, h: 1679, rotate: 0 },
   postcard: { ...PC, scale: 1, rotate: 0 },
@@ -125,8 +137,8 @@ export const DESKTOP: StageLayout = {
     { kind: "leaf", cx: 1320, cy: 1250, w: 240, h: 184, rotate: 35 },
     { kind: "flower-pink", cx: 1335, cy: 1440, w: 150, h: 149, rotate: 0 },
     { kind: "flower-white", cx: 410, cy: 1530, w: 120, h: 122, rotate: -15 },
-    { kind: "flower-pink", cx: 1385, cy: 1760, w: 140, h: 139, rotate: 40 },
-    { kind: "leaf", cx: 500, cy: 2715, w: 230, h: 176, rotate: 160 },
+    { kind: "flower-pink", cx: 1340, cy: 1900, w: 130, h: 129, rotate: 40 },
+    { kind: "leaf", cx: 170.2, cy: 2008.6, w: 210, h: 161, rotate: 160 },
   ],
   dragOut: {
     // The resume shows its top part (the rest stays under the postcard).
@@ -154,28 +166,31 @@ export const DESKTOP: StageLayout = {
     ],
   },
   hello: {
-    // One row: the headline's top lines up with the top of the sandbox frame,
-    // the chalkboard sits under the headline, the sandbox beside both.
-    headline: { cx: 266, cy: 1810 + 67, w: 360, h: 134, rotate: 0 },
-    sandbox: { cx: 940.2, cy: 2206.1, w: 846, h: 883, rotate: 0 },
+    // Fits one screen (2026-11-30): headline across the top, peeking in under the
+    // tickets on the grass; chalkboard left, sandpit right, buttons under each,
+    // footer below. Board and sandpit are scaled down (DK_BOARD, DK_SB) to fit.
+    // Lowered so it stays on screen when only 800 units of height show (1920×1080 etc.).
+    headline: { cx: 720, cy: FRAME_TOP + 143, w: 900, h: 62, rotate: 0 },
+    sandbox: { cx: D_SB.cx, cy: D_SB.cy, w: 846 * DK_SB, h: 883 * DK_SB, rotate: 0 },
     // Inside the wooden frame of the sandbox export.
-    sand: { x: 940.2 - 423 + 96, y: 2206.1 - 441.5 + 126, w: 668, h: 632 },
-    board: { cx: 334.5, cy: 2141.4 + BOARD_DOWN, w: 631, h: 687, rotate: 0 },
-    // Fitted to the dark oval of WoodenNote.png: long axis at 62°, so lines of
-    // text run at -28° (perpendicular to it).
+    sand: { x: D_SAND.x, y: D_SAND.y, w: 668 * DK_SB, h: 632 * DK_SB },
+    drawHereAt: { x: 657.5, y: FRAME_TOP + 263 },
+    board: { cx: D_BOARD.cx, cy: D_BOARD.cy, w: 631 * DK_BOARD, h: 687 * DK_BOARD, rotate: 0 },
+    // Fitted to the dark oval of WoodenNote.png (drawn at full size, then scaled).
     // Writing runs at the same -8° as the "Leave a Note here" line in Figma.
-    boardOval: { cx: 19 + 313.5, cy: 1797.9 + BOARD_DOWN + 348.9, rx: 183, ry: 238, rotate: -28, textRotate: -8 },
+    boardOval: { cx: D_BOARD.cx + (313.5 - 315.5) * DK_BOARD, cy: D_BOARD.cy + (348.9 - 343.5) * DK_BOARD, rx: 183, ry: 238, rotate: -28, textRotate: -8 },
     // On the grass under the board.
-    send: { cx: 340, cy: 2436 + BOARD_DOWN - 14, w: 150, h: 46, rotate: 0 },
-    smooth: { cx: 1162, cy: 2557 },
+    send: { cx: 221, cy: FRAME_TOP + 638, w: 150, h: 46, rotate: 0 },
+    smooth: { cx: D_SB.cx + 221.8 * DK_SB, cy: D_SB.cy + 350.9 * DK_SB },
     sandItems: [
-      { kind: "leaf", x: 536.8, y: 549.4, w: 200, h: 153, rotate: 20 },
-      { kind: "flower-white", x: 601.8, y: 504.4, w: 96, h: 98, rotate: 10 },
-      { kind: "flower-pink", x: 610, y: 575, w: 110, h: 109, rotate: -20 },
+      { kind: "leaf", x: 986.9 - D_SAND.x, y: FRAME_TOP + 586.2 - D_SAND.y, w: 122.1, h: 93.7, rotate: 20 },
+      { kind: "flower-white", x: 1026.6 - D_SAND.x, y: FRAME_TOP + 558.6 - D_SAND.y, w: 58.6, h: 60.1, rotate: 10 },
+      { kind: "flower-pink", x: 1031.6 - D_SAND.x, y: FRAME_TOP + 601.8 - D_SAND.y, w: 67.2, h: 66.7, rotate: -20 },
     ],
-    sandActions: { cx: 940.2, cy: 2688 },
+    // Stacked beside the sandbox: Send to me on top, Save as PNG under it.
+    sandActions: { cx: 1212, cy: FRAME_TOP + 612, column: true },
     // Instagram left out (Ayushi, 2026-11-30). Socials get their own footer.
-    footerBand: { y: 2730, h: 220 },
+    footerBand: { y: D_WORLD - D_FOOTER, h: D_FOOTER },
   },
 };
 
@@ -210,14 +225,15 @@ export const MOBILE: StageLayout = {
   resumeButton: { cx: 390 - 64, cy: 46, w: 108, h: 38, rotate: 0 },
   // Peeks in from the bottom left, strings across the screen's lower corner.
   ukulele: { cx: -10, cy: 575, w: 500.3 * 0.5, h: 1519.7 * 0.5, rotate: -23.65 },
-  ukuleleCue: { cx: 285, cy: 640, w: 341 * 0.5, h: 330 * 0.5, rotate: 0 },
+  // Same spot as desktop: tucked under the ukulele's neck (desktop offset, at the ukulele's 0.5 scale).
+  ukuleleCue: { cx: -10 + 162.4 * 0.5 + 20, cy: 575 - 34.4 * 0.5, w: 341 * 0.5, h: 330 * 0.5, rotate: 0 },
   rustlers: [
     { kind: "flower-white", cx: 60, cy: 135, w: 72, h: 74, rotate: 0 },
     { kind: "leaf", cx: 110, cy: 150, w: 140, h: 107, rotate: 0 },
     { kind: "flower-pink", cx: 320, cy: 150, w: 92, h: 92, rotate: 0 },
     { kind: "flower-white", cx: 350, cy: 535, w: 62, h: 64, rotate: 0 },
     { kind: "leaf", cx: 340, cy: 745, w: 140, h: 107, rotate: 0, flip: true },
-    { kind: "flower-pink", cx: 175, cy: 545, w: 86, h: 86, rotate: 0 },
+    { kind: "flower-pink", cx: 225, cy: 520, w: 86, h: 86, rotate: 0 },
   ],
   rustlersBelow: [
     { kind: "flower-white", cx: 40, cy: 1240, w: 62, h: 64, rotate: 25 },

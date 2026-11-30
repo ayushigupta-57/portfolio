@@ -27,7 +27,9 @@ type Layer = { image: string; x: number; y: number; w: number; h: number };
 
 // Ayushi's finished faces (2026-11-30): the front carries the photo stamp, the
 // "Open for work 2027" stamp and her intro; the back carries the About Me route map.
-const FRONT: Layer[] = [{ image: img("postcard-front"), x: 0, y: 0, w: W, h: H }];
+// The front is drawn without the photo: the photo is the separate stamp that sits on it
+// and lifts off to the corner as the card turns, so it leaves the card when flipped.
+const FRONT: Layer[] = [{ image: img("postcard-front-blank"), x: 0, y: 0, w: W, h: H }];
 const BACK: Layer[] = [{ image: img("postcard-back"), x: 0, y: 0, w: W, h: H }];
 
 /** One face (or a slice of it) as stacked background layers, plus a shade layer on top. */

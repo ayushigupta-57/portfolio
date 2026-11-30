@@ -172,6 +172,7 @@
   color: #fff;
   font: 700 56px/1.2 "Urbanist", system-ui, sans-serif;
   text-shadow: 0 2px 10px rgba(20, 30, 10, 0.25);
+  text-align: center;
 }
 
 .sand {
@@ -812,4 +813,38 @@
   backdrop-filter: blur(14px) saturate(1.4);
   border-bottom: 0.5px solid rgba(255, 255, 255, 0.25);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* "Explore My Work": under Resume (desktop), beside it on phones. Jumps to the tickets on the grass. */
+.exploreButton {
+  position: absolute;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(251, 247, 236, 0.96);
+  color: #5a3d1e;
+  font: 600 15px/1 "Inter", system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(28, 24, 8, 0.22), 0 8px 18px rgba(28, 24, 8, 0.16);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.exploreButton:hover {
+  background: #fff;
+  transform: translateY(-2px);
+}
+.exploreButton:focus-visible {
+  outline: 3px solid #fffaf0;
+  outline-offset: 3px;
+}
+:global([data-layout="mobile"]) .exploreButton {
+  font-size: 13px;
+}
+/* Desktop: Send to me above Save as PNG, beside the sandbox (Ayushi's Figma arrangement). */
+.sandActions[data-column="true"] {
+  flex-direction: column-reverse;
+  align-items: stretch;
 }

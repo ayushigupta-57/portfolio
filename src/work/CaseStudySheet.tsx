@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import type { CaseStudy } from "./types";
 import { PROJECTS } from "../screens/screen-01/projects";
@@ -37,10 +38,15 @@ export function CaseStudySheet({
   });
   // The other projects, for the row at the end.
   const others = PROJECTS.filter((p) => p.caseStudyUrl !== study.path);
+  // Next project, in the order the tickets lie on the table (wrapping round).
+  const here = PROJECTS.findIndex((p) => p.caseStudyUrl === study.path);
+  const next = PROJECTS[(here + 1) % PROJECTS.length];
+  const topRef = useRef<HTMLElement>(null);
 
   return (
     <div className={styles.wrap} data-backdrop="true">
       <motion.article
+        ref={topRef}
         className={styles.sheet}
         style={{ background: study.paper }}
         initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 80 }}
@@ -52,6 +58,11 @@ export function CaseStudySheet({
         <button className={styles.back} onClick={onBack}>
           <span aria-hidden="true">←</span> Back
         </button>
+        {next && next.caseStudyUrl !== study.path && (
+          <button className={styles.next} onClick={() => onOpenProject(next.caseStudyUrl)} aria-label={`Next case study: ${next.name}`}>
+            Next <span aria-hidden="true">→</span>
+          </button>
+        )}
 
         <header className={styles.hero}>
           <div className={styles.heroText}>
@@ -109,17 +120,7 @@ export function CaseStudySheet({
               {c.sections.map((s) => (
                 <motion.figure key={s.img} className={styles.figure} {...reveal()}>
                   {s.video && !reducedMotion ? (
-                    <video
-                      src={`${A}${s.video}.mp4`}
-                      poster={`${A}${s.img}.webp`}
-                      width={s.w}
-                      height={s.h}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      aria-label={s.text}
-                    />
+                    <LazyVideo base={`${A}${s.video}`} poster={`${A}${s.img}.webp`} width={s.w} height={s.h} label={s.text} />
                   ) : (
                     <img
                       src={`${A}${s.img}.webp`}
@@ -135,6 +136,20 @@ export function CaseStudySheet({
               ))}
             </section>
           ))}
+        </div>
+
+        <div className={styles.toTopRow}>
+          <button
+            className={styles.toTop}
+            onClick={() => {
+              // Scroll whichever box holds the sheet (the overlay) back to its top.
+              let el = topRef.current?.parentElement ?? null;
+              while (el && !/(auto|scroll)/.test(getComputedStyle(el).overflowY)) el = el.parentElement;
+              (el ?? window).scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+            }}
+          >
+            <span aria-hidden="true">↑</span> Back to top
+          </button>
         </div>
 
         <motion.nav className={styles.more} aria-labelledby="cs-more" {...reveal()}>
@@ -182,5 +197,39 @@ function Postmark() {
         ))}
       </g>
     </svg>
+  );
+}
+
+/**
+ * A looping clip that downloads only when it nears the screen and pauses when it leaves.
+ * WebM (VP9, about a third of the size) first; MP4 for browsers that can't play it.
+ */
+function LazyVideo({ base, poster, width, height, label }: { base: string; poster: string; width: number; height: number; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          if (v.preload !== "auto") {
+            v.preload = "auto";
+            v.load();
+          }
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      },
+      { rootMargin: "300px 0px" },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <video ref={ref} poster={poster} width={width} height={height} loop muted playsInline preload="none" aria-label={label}>
+      <source src={`${base}.webm`} type="video/webm" />
+      <source src={`${base}.mp4`} type="video/mp4" />
+    </video>
   );
 }
