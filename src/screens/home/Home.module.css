@@ -121,6 +121,22 @@
   pointer-events: none;
   transform-origin: 30% 90%;
 }
+.stringLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.stringLines path {
+  fill: none;
+  stroke: #f4efe4;
+  stroke-width: 2.2px;
+  stroke-linecap: round;
+  opacity: 0;
+  filter: blur(0.6px);
+}
 .strings {
   position: absolute;
   pointer-events: auto;
@@ -477,4 +493,53 @@
   color: rgba(251, 247, 236, 0.72);
   font: 400 16px/1.2 "Instrument Sans", "Urbanist", system-ui, sans-serif;
   text-shadow: 0 1px 6px rgba(20, 30, 10, 0.25);
+}
+
+.note {
+  color: #9e3a33;
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Flowers in the sand: draggable. */
+.sandItem {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  filter: drop-shadow(1px 1.5px 1.5px rgba(28, 24, 8, 0.3)) drop-shadow(3px 6px 7px rgba(28, 24, 8, 0.18));
+}
+.sandItem:active {
+  cursor: grabbing;
+}
+
+.sandActions {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 14px;
+  white-space: nowrap;
+}
+.sandAction {
+  min-height: 42px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(251, 247, 236, 0.95);
+  color: #5a3d1e;
+  font: 600 16px/1 "Urbanist", system-ui, sans-serif;
+  box-shadow: 0 2px 4px rgba(28, 24, 8, 0.25), 0 8px 18px rgba(28, 24, 8, 0.18);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.sandAction[data-primary="true"] {
+  background: #9e3a33;
+  color: #fff8ee;
+}
+.sandAction:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+.sandAction:focus-visible {
+  outline: 3px solid #fffaf0;
+  outline-offset: 3px;
 }

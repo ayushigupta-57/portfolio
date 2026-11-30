@@ -36,3 +36,14 @@ alter table public.notes alter column email drop not null;
 alter table public.notes drop constraint if exists notes_email_check;
 alter table public.notes add constraint notes_email_check
   check (email is null or char_length(email) between 3 and 200);
+
+-- 2026-11-30: sandpit drawings sent from the homepage ("Send to me").
+-- Stored as a JPEG data URL; visitors can add but never read.
+create table if not exists public.drawings (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  image text not null check (image like 'data:image/%' and char_length(image) < 1500000)
+);
+alter table public.drawings enable row level security;
+create policy "Visitors can send a drawing" on public.drawings for insert to anon with check (true);
+grant insert on public.drawings to anon;

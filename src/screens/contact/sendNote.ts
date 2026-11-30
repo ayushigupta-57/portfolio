@@ -23,3 +23,18 @@ export async function sendNote(note: Note): Promise<void> {
   });
   if (!res.ok) throw new Error(`Note not sent (${res.status})`);
 }
+
+/** Sends a sandpit drawing (a JPEG data URL) to the private `drawings` table. */
+export async function sendDrawing(image: string): Promise<void> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/drawings`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify({ image }),
+  });
+  if (!res.ok) throw new Error(`Drawing not sent (${res.status})`);
+}

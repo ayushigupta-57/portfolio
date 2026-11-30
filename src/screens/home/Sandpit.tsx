@@ -1,7 +1,21 @@
 import { useEffect, useRef, useState } from "react";
+import { sendDrawing } from "../contact/sendNote";
 import styles from "./Home.module.css";
 
 type Rect = { x: number; y: number; w: number; h: number };
+type Item = { kind: "flower-white" | "flower-pink" | "leaf"; x: number; y: number; w: number; h: number; rotate: number };
+
+const A = import.meta.env.BASE_URL + "assets/home/";
+/** Where the sand starts inside the sandbox artwork (1x units). */
+const SAND_IN_BOX = { x: 96, y: 126 };
+
+const loadImage = (src: string) =>
+  new Promise<HTMLImageElement>((ok, fail) => {
+    const i = new Image();
+    i.onload = () => ok(i);
+    i.onerror = fail;
+    i.src = src;
+  });
 
 /** Canvas pixels per world unit. */
 const RES = 1.5;
@@ -16,7 +30,22 @@ const FINGER = 13;
  * and the pushed-aside sand forms a faint ridge along the edges.
  * "Smooth the sand" rakes it flat. Nothing is saved.
  */
-export function Sandpit({ rect, button }: { rect: Rect; button: { cx: number; cy: number } }) {
+export function Sandpit({
+  rect,
+  button,
+  items: startItems,
+  actions,
+  sandbox,
+}: {
+  rect: Rect;
+  button: { cx: number; cy: number };
+  items: Item[];
+  actions: { cx: number; cy: number };
+  sandbox: { cx: number; cy: number; w: number; h: number };
+}) {
+  const [items, setItems] = useState(startItems);
+  const dragItem = useRef<{ i: number; dx: number; dy: number } | null>(null);
+  const [sendState, setSendState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const maskRef = useRef<HTMLCanvasElement | null>(null);
   const tmpRef = useRef<HTMLCanvasElement | null>(null);
@@ -121,6 +150,63 @@ export function Sandpit({ rect, button }: { rect: Rect; button: { cx: number; cy
     }, 650);
   };
 
+  /** The drawing as a picture: the sand, the grooves and the flowers, at 2x. */
+  const composite = async () => {
+    const K = 2;
+    const out = document.createElement("canvas");
+    out.width = rect.w * K;
+    out.height = rect.h * K;
+    const ctx = out.getContext("2d")!;
+    const box = await loadImage(`${A}sandbox@2x.webp`);
+    const sx = (box.naturalWidth / sandbox.w) * SAND_IN_BOX.x;
+    const sy = (box.naturalHeight / sandbox.h) * SAND_IN_BOX.y;
+    const sw = (box.naturalWidth / sandbox.w) * rect.w;
+    const sh = (box.naturalHeight / sandbox.h) * rect.h;
+    ctx.drawImage(box, sx, sy, sw, sh, 0, 0, out.width, out.height);
+    ctx.drawImage(canvasRef.current!, 0, 0, out.width, out.height);
+    for (const it of items) {
+      const img = await loadImage(`${A}${it.kind}@2x.webp`);
+      ctx.save();
+      ctx.translate(it.x * K, it.y * K);
+      ctx.rotate((it.rotate * Math.PI) / 180);
+      ctx.shadowColor = "rgba(28,24,8,0.3)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetX = 3;
+      ctx.shadowOffsetY = 5;
+      ctx.drawImage(img, (-it.w / 2) * K, (-it.h / 2) * K, it.w * K, it.h * K);
+      ctx.restore();
+    }
+    return out;
+  };
+
+  const savePng = async () => {
+    const c = await composite();
+    const a = document.createElement("a");
+    a.download = "my-sand-drawing.png";
+    a.href = c.toDataURL("image/png");
+    a.click();
+  };
+
+  const sendToMe = async () => {
+    if (sendState === "sending") return;
+    setSendState("sending");
+    try {
+      const c = await composite();
+      // A smaller JPEG keeps it light for the inbox.
+      const small = document.createElement("canvas");
+      small.width = rect.w;
+      small.height = rect.h;
+      small.getContext("2d")!.drawImage(c, 0, 0, rect.w, rect.h);
+      await sendDrawing(small.toDataURL("image/jpeg", 0.85));
+      setSendState("sent");
+      setTimeout(() => setSendState("idle"), 3500);
+    } catch {
+      setSendState("error");
+    }
+  };
+
+  const toSand = (e: React.PointerEvent) => local(e);
+
   return (
     <>
       <canvas
@@ -150,6 +236,41 @@ export function Sandpit({ rect, button }: { rect: Rect; button: { cx: number; cy
       <button className={styles.smooth} style={{ left: button.cx, top: button.cy }} onClick={smooth} data-idle={!dirty}>
         Smooth the Sand
       </button>
+      {/* Flowers and a leaf in the sand: drag them around to decorate the drawing. */}
+      {items.map((it, i) => (
+        <img
+          key={i}
+          className={styles.sandItem}
+          src={`${A}${it.kind}@2x.webp`}
+          alt=""
+          draggable={false}
+          style={{ left: rect.x + it.x - it.w / 2, top: rect.y + it.y - it.h / 2, width: it.w, height: it.h, transform: `rotate(${it.rotate}deg)` }}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            const p = toSand(e);
+            dragItem.current = { i, dx: p.x - it.x, dy: p.y - it.y };
+            setDirty(true);
+          }}
+          onPointerMove={(e) => {
+            const d = dragItem.current;
+            if (!d || d.i !== i) return;
+            const p = toSand(e);
+            const x = Math.max(0, Math.min(rect.w, p.x - d.dx));
+            const y = Math.max(0, Math.min(rect.h, p.y - d.dy));
+            setItems((all) => all.map((o, k) => (k === i ? { ...o, x, y } : o)));
+          }}
+          onPointerUp={() => (dragItem.current = null)}
+          onPointerCancel={() => (dragItem.current = null)}
+        />
+      ))}
+      <div className={styles.sandActions} style={{ left: actions.cx, top: actions.cy }}>
+        <button type="button" className={styles.sandAction} onClick={savePng}>
+          Save as PNG
+        </button>
+        <button type="button" className={styles.sandAction} data-primary="true" onClick={sendToMe} disabled={sendState === "sending"}>
+          {sendState === "sending" ? "Sending…" : sendState === "sent" ? "Sent to Ayushi ✓" : sendState === "error" ? "Didn't send, try again" : "Send to me"}
+        </button>
+      </div>
     </>
   );
 }

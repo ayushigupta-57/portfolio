@@ -325,7 +325,7 @@ export function Screen01() {
             <ShadowLayer spec={SHADOWS.ipod}>
               <Img src={H + "sandbox"} alt="" className={home.art} style={boxStyle(layout.hello.sandbox)} />
             </ShadowLayer>
-            <Sandpit rect={layout.hello.sand} button={layout.hello.smooth} />
+            <Sandpit rect={layout.hello.sand} button={layout.hello.smooth} items={layout.hello.sandItems} actions={layout.hello.sandActions} sandbox={layout.hello.sandbox} />
             <span className={home.drawHere} style={{ left: layout.hello.sand.x + 22, top: layout.hello.sand.y + 18 }} aria-hidden="true">
               Draw here
             </span>
@@ -375,14 +375,18 @@ export function Screen01() {
         <EndHint visible={landed && panel === null && !atContact && !spreading} centerX={left + (layout.width * scale) / 2} />
       </div>
 
-      {music.playing && (
-        <button className={home.musicButton} onClick={music.stop}>
-          <span className={home.bars} aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          Stop music
+      {music.started && (
+        <button className={home.musicButton} onClick={music.playing ? music.stop : music.start} data-playing={music.playing}>
+          {music.playing ? (
+            <span className={home.bars} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          ) : (
+            <span className={home.note} aria-hidden="true">♪</span>
+          )}
+          {music.playing ? "Stop music" : "Strum again"}
         </button>
       )}
 

@@ -59,6 +59,10 @@ export type StageLayout = {
     sandbox: Box;
     /** Sand surface inside the wooden frame, world units. */
     sand: { x: number; y: number; w: number; h: number };
+    /** Flowers lying in the sand that can be dragged around (sand-local units). */
+    sandItems: { kind: "flower-white" | "flower-pink" | "leaf"; x: number; y: number; w: number; h: number; rotate: number }[];
+    /** "Save as PNG" and "Send to me", centred under the sandbox. */
+    sandActions: { cx: number; cy: number };
     board: Box;
     /** The chalkboard's black oval, world units; `rotate` lines up its axes. */
     boardOval: { cx: number; cy: number; rx: number; ry: number; rotate: number; textRotate: number };
@@ -114,10 +118,6 @@ export const DESKTOP: StageLayout = {
     { kind: "flower-white", cx: 410, cy: 1530, w: 120, h: 122, rotate: -15 },
     { kind: "flower-pink", cx: 1385, cy: 1760, w: 140, h: 139, rotate: 40 },
     { kind: "leaf", cx: 500, cy: 2715, w: 230, h: 176, rotate: 160 },
-    // In the sand, bottom right (clear of "Draw here" and "Smooth the Sand").
-    { kind: "leaf", cx: 1150, cy: 2440, w: 200, h: 153, rotate: 20 },
-    { kind: "flower-white", cx: 1215, cy: 2395, w: 96, h: 98, rotate: 10 },
-    { kind: "flower-pink", cx: 1240, cy: 2470, w: 110, h: 109, rotate: -20 },
   ],
   dragOut: {
     // The resume shows its top part (the rest stays under the postcard).
@@ -159,6 +159,12 @@ export const DESKTOP: StageLayout = {
     // On the grass under the board.
     send: { cx: 340, cy: 2436 + BOARD_DOWN - 14, w: 150, h: 46, rotate: 0 },
     smooth: { cx: 1162, cy: 2557 },
+    sandItems: [
+      { kind: "leaf", x: 536.8, y: 549.4, w: 200, h: 153, rotate: 20 },
+      { kind: "flower-white", x: 601.8, y: 504.4, w: 96, h: 98, rotate: 10 },
+      { kind: "flower-pink", x: 610, y: 575, w: 110, h: 109, rotate: -20 },
+    ],
+    sandActions: { cx: 940.2, cy: 2688 },
     // Instagram left out (Ayushi, 2026-11-30). Socials get their own footer.
     footerBand: { y: 2730, h: 220 },
   },
