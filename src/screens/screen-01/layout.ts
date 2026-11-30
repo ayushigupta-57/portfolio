@@ -71,11 +71,13 @@ export const CARD = {
 } as const;
 
 const PC = { cx: 802.1, cy: 592 };
+/** Chalkboard moved down under the headline (2026-11-30). */
+const BOARD_DOWN = 150;
 
 export const DESKTOP: StageLayout = {
   width: 1440,
   height: 1024,
-  worldHeight: 2880,
+  worldHeight: 2920,
   // Same picnic cloth as before, moved (Figma "Placemat (one, shared by both screens)").
   placemat: { cx: 215.5, cy: 485.5, w: 1679, h: 1679, rotate: 0 },
   postcard: { ...PC, scale: 1, rotate: 0 },
@@ -111,28 +113,30 @@ export const DESKTOP: StageLayout = {
       { cx: 290, cy: 520, h: 520, rotate: -3 },
       { cx: 1150, cy: 520, h: 520, rotate: -1.5 },
     ],
+    // Same left-to-right order as the spread (OCE, Oracare, Breezy), so they don't cross.
     ground: [
-      { cx: 560, cy: 1335, h: 330, rotate: -9 },
       { cx: 840, cy: 1300, h: 330, rotate: 5 },
+      { cx: 560, cy: 1335, h: 330, rotate: -9 },
       { cx: 1115, cy: 1350, h: 330, rotate: -4 },
     ],
   },
   hello: {
-    // Moved right of the photo stamp, which stays docked top left over this screen.
-    headline: { cx: 385, cy: 1772, w: 360, h: 134, rotate: 0 },
+    // One row: the headline's top lines up with the top of the sandbox frame,
+    // the chalkboard sits under the headline, the sandbox beside both.
+    headline: { cx: 266, cy: 1810 + 67, w: 360, h: 134, rotate: 0 },
     sandbox: { cx: 940.2, cy: 2206.1, w: 846, h: 883, rotate: 0 },
     // Inside the wooden frame of the sandbox export.
     sand: { x: 940.2 - 423 + 96, y: 2206.1 - 441.5 + 126, w: 668, h: 632 },
-    board: { cx: 334.5, cy: 2141.4, w: 631, h: 687, rotate: 0 },
+    board: { cx: 334.5, cy: 2141.4 + BOARD_DOWN, w: 631, h: 687, rotate: 0 },
     // Fitted to the dark oval of WoodenNote.png: long axis at 62°, so lines of
     // text run at -28° (perpendicular to it).
     // Writing runs at the same -8° as the "Leave a Note here" line in Figma.
-    boardOval: { cx: 19 + 313.5, cy: 1797.9 + 348.9, rx: 183, ry: 238, rotate: -28, textRotate: -8 },
+    boardOval: { cx: 19 + 313.5, cy: 1797.9 + BOARD_DOWN + 348.9, rx: 183, ry: 238, rotate: -28, textRotate: -8 },
     // On the grass under the board.
-    send: { cx: 340, cy: 2436, w: 150, h: 46, rotate: 0 },
+    send: { cx: 340, cy: 2436 + BOARD_DOWN - 14, w: 150, h: 46, rotate: 0 },
     smooth: { cx: 1162, cy: 2557 },
     // Instagram left out (Ayushi, 2026-11-30). Socials get their own footer.
-    footerBand: { y: 2690, h: 190 },
+    footerBand: { y: 2730, h: 190 },
   },
 };
 

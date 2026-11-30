@@ -38,11 +38,14 @@ export function useMusic() {
     }
     const a = audioRef.current;
     if (!a.paused) return;
-    a.volume = 0;
+    // Starts right on the strum and already audible, so the track's opening chord
+    // follows the strummed one; then settles to the background level.
+    a.currentTime = 0;
+    a.volume = 0.18;
     a.play()
       .then(() => {
         setPlaying(true);
-        fade(VOLUME, 3000);
+        fade(VOLUME, 1500);
       })
       .catch(() => {
         // The browser blocked sound (no click on the page yet): stay silent.

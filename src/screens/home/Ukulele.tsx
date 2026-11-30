@@ -12,7 +12,12 @@ const A = import.meta.env.BASE_URL + "assets/home/";
 const Y1 = 400, Y2 = 1200;
 const AT_Y1 = [226.5, 251, 275, 299.5];
 const AT_Y2 = [207, 240, 272, 304];
-const NOTES = [392, 261.63, 329.63, 440];
+/**
+ * Each string plays its note of an F major chord shape (A C F A), the chord
+ * "Stack 1" opens on (measured: F, A, C strongest in its first seconds; ~105 BPM),
+ * so the strum flows straight into the track.
+ */
+const NOTES = [440, 261.63, 349.23, 440];
 /** Where the strings can be strummed (local units). */
 const BAND = { x0: 165, x1: 345, y0: 200, y1: 1270 };
 
@@ -55,16 +60,18 @@ type Props = {
   toWorld: (clientX: number, clientY: number) => { x: number; y: number };
   /** A strum: the pointer swept across at least three strings. */
   onStrum: () => void;
-  /** While the music plays the strings are silent; "Stop music" frees them again. */
+  /**
+   * Strings silent: while the music plays ("Stop music" frees them), and whenever
+   * the ukulele isn't plainly on screen (tickets spread over it, view moved down, a panel open).
+   */
   locked: boolean;
   reducedMotion: boolean;
 };
 
 /**
- * The ukulele. Sweeping the pointer across its strings plucks each one; a full
- * strum (three or more strings in one sweep) starts the music. With a mouse a
- * press-and-drag always works; a plain sweep works once the page has had a click
- * (browsers only allow sound after one). On touch, swipe across the strings.
+ * The ukulele. Click and drag across the strings (or swipe on touch) to pluck
+ * them; a full strum (three or more strings in one sweep) starts the music.
+ * Hovering does nothing.
  */
 export function Ukulele({ box, toWorld, onStrum, locked, reducedMotion }: Props) {
   const imgRef = useRef<HTMLImageElement>(null);
@@ -88,7 +95,8 @@ export function Ukulele({ box, toWorld, onStrum, locked, reducedMotion }: Props)
   };
 
   const onMove = (e: React.PointerEvent) => {
-    if (locked) {
+    // Strumming needs a press: a mouse button held down, or a finger/pen on the screen.
+    if (locked || (e.pointerType === "mouse" && e.buttons === 0)) {
       last.current = null;
       return;
     }
@@ -105,8 +113,7 @@ export function Ukulele({ box, toWorld, onStrum, locked, reducedMotion }: Props)
       if (sx > lo && sx <= hi) hit.push(k);
     }
     if (!hit.length) return;
-    const canSound = e.pointerType !== "mouse" || e.buttons > 0 || navigator.userActivation?.hasBeenActive !== false;
-    if (canSound) hit.forEach((k, i) => setTimeout(() => pluck(NOTES[k]), i * 18));
+    hit.forEach((k, i) => setTimeout(() => pluck(NOTES[k]), i * 18));
     shake();
     const s = sweep.current;
     // A strum is three or more strings crossed in one sweep (no long pause between them).
@@ -115,7 +122,7 @@ export function Ukulele({ box, toWorld, onStrum, locked, reducedMotion }: Props)
     hit.forEach((k) => s.strings.add(k));
     if (s.strings.size >= 3) {
       s.strings.clear();
-      if (canSound) onStrum();
+      onStrum();
     }
   };
 

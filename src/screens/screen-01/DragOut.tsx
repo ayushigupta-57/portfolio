@@ -36,6 +36,7 @@ function place(el: HTMLElement | null, pose: Pose, live: Live, j = { x: 0, y: 0,
   const dx = live.cx - pose.cx + j.x;
   const dy = live.cy - pose.cy + j.y;
   el.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${(live.rotate + j.r).toFixed(3)}deg) scale(${k.toFixed(4)})`;
+  el.style.setProperty("--k", k.toFixed(4));
 }
 
 /** Each piece's slot in the drag-out timeline: resume first, then the tickets one after another. */
@@ -146,6 +147,10 @@ export function DragOut({ spec, card, progress, reducedMotion, onOpenResume, onO
               >
                 <span className={styles.lift}>
                   <img src={`${A}${project.image}@2x.webp`} srcSet={`${A}${project.image}@1x.webp 1x, ${A}${project.image}@2x.webp 2x`} alt="" draggable={false} decoding="async" />
+                </span>
+                {/* Name under the ticket, shown when spread out or lying on the grass. */}
+                <span className={styles.ticketName} aria-hidden="true">
+                  {project.name}
                 </span>
               </button>
             </div>

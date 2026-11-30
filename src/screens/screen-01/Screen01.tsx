@@ -151,7 +151,9 @@ export function Screen01() {
   const dragP = useTransform(scrollYProgress, (p) => stageP(p, 1));
   const contactRaw = useTransform(scrollYProgress, (p) => Math.max(0, Math.min(1, (p * stages - (stages - HELLO_STAGES)) / (HELLO_STAGES * SLACK))));
   // Last stage: first the spread cards gather back into their bundle, then the view slides down.
-  const GATHER = 0.2;
+  // The tickets settle onto the grass while the view is already sliding down, so
+  // they're followed all the way.
+  const GATHER = 0.4;
   // Tickets: out across the screen in the spread stage; at the start of the slide down
   // they're dropped on the grass below the picnic (not back under the postcard).
   const spreadIn = useTransform(scrollYProgress, (p) => stageP(p, SPREAD_STAGE));
@@ -159,7 +161,7 @@ export function Screen01() {
   const spreadRaw = useTransform(scrollYProgress, () => spreadIn.get() * (1 - gatherRaw.get()));
   const spreadP = useSpring(spreadIn, { stiffness: 160, damping: 30, mass: 0.6, restDelta: 0.0005 });
   const groundP = useSpring(gatherRaw, { stiffness: 160, damping: 30, mass: 0.6, restDelta: 0.0005 });
-  const contactP = useTransform(contactRaw, (v) => Math.max(0, (v - GATHER) / (1 - GATHER)));
+  const contactP = contactRaw;
   const contactSmooth = useSpring(contactP, { stiffness: 140, damping: 30, mass: 0.7, restDelta: 0.0005 });
   // Slide the world up until its bottom edge meets the bottom of the screen.
   const cameraY = useTransform(contactSmooth, (v) => -v * (layout.worldHeight - layout.height));
@@ -258,7 +260,7 @@ export function Screen01() {
             <Img src={H + "ukulele-cue"} alt="" className={home.art} style={boxStyle(layout.ukuleleCue)} priority />
           </ShadowLayer>
           <ShadowLayer spec={SHADOWS.ipod}>
-            <Ukulele box={layout.ukulele} toWorld={toWorld} onStrum={music.start} locked={music.playing} reducedMotion={reducedMotion} />
+            <Ukulele box={layout.ukulele} toWorld={toWorld} onStrum={music.start} locked={music.playing || spreading || atContact || panel !== null} reducedMotion={reducedMotion} />
           </ShadowLayer>
 
           <DragOut
