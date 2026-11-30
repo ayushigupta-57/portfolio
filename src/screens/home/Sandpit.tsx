@@ -7,7 +7,8 @@ type Item = { kind: "flower-white" | "flower-pink" | "leaf"; x: number; y: numbe
 
 const A = import.meta.env.BASE_URL + "assets/home/";
 /** Where the sand starts inside the sandbox artwork (1x units). */
-const SAND_IN_BOX = { x: 96, y: 126 };
+/** Where the sand starts inside the sandbox artwork, as a share of its size. */
+const SAND_IN_BOX = { x: 96 / 846, y: 126 / 883 };
 
 const loadImage = (src: string) =>
   new Promise<HTMLImageElement>((ok, fail) => {
@@ -19,8 +20,8 @@ const loadImage = (src: string) =>
 
 /** Canvas pixels per world unit. */
 const RES = 1.5;
-/** Fingertip width, world units. */
-const FINGER = 13;
+/** Fingertip width, world units (desktop). */
+const FINGER_DESKTOP = 13;
 
 /**
  * Draw in the sand with a finger (or the mouse, pressed).
@@ -43,6 +44,8 @@ export function Sandpit({
   actions: { cx: number; cy: number };
   sandbox: { cx: number; cy: number; w: number; h: number };
 }) {
+  // Thinner finger on the smaller mobile sandpit.
+  const FINGER = FINGER_DESKTOP * Math.max(0.6, sandbox.w / 846);
   const [items, setItems] = useState(startItems);
   const dragItem = useRef<{ i: number; dx: number; dy: number } | null>(null);
   const [sendState, setSendState] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -158,8 +161,8 @@ export function Sandpit({
     out.height = rect.h * K;
     const ctx = out.getContext("2d")!;
     const box = await loadImage(`${A}sandbox@2x.webp`);
-    const sx = (box.naturalWidth / sandbox.w) * SAND_IN_BOX.x;
-    const sy = (box.naturalHeight / sandbox.h) * SAND_IN_BOX.y;
+    const sx = box.naturalWidth * SAND_IN_BOX.x;
+    const sy = box.naturalHeight * SAND_IN_BOX.y;
     const sw = (box.naturalWidth / sandbox.w) * rect.w;
     const sh = (box.naturalHeight / sandbox.h) * rect.h;
     ctx.drawImage(box, sx, sy, sw, sh, 0, 0, out.width, out.height);

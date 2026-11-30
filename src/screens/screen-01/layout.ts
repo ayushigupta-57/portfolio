@@ -43,6 +43,12 @@ export type StageLayout = {
   height: number;
   /** Whole world height; the camera slides down to show the bottom of it. */
   worldHeight: number;
+  /** At least this much of the artboard's height is always shown (wider windows crop the rest). */
+  minVisibleHeight: number;
+  /** Artboard y kept in the middle of the window when it's cropped. */
+  focusY: number;
+  /** Type sizes that don't come from the artwork. */
+  type: { headline: number; drawHere: number; chalkScale: number };
   placemat: Box;
   postcard: { cx: number; cy: number; scale: number; rotate: number };
   /** The photo stamp: where it sits on the postcard front, and where it settles (top left). */
@@ -88,6 +94,9 @@ export const DESKTOP: StageLayout = {
   width: 1440,
   height: 1024,
   worldHeight: 2950,
+  minVisibleHeight: 800,
+  focusY: 540,
+  type: { headline: 56, drawHere: 46, chalkScale: 1 },
   // Same picnic cloth as before, moved (Figma "Placemat (one, shared by both screens)").
   placemat: { cx: 215.5, cy: 485.5, w: 1679, h: 1679, rotate: 0 },
   postcard: { ...PC, scale: 1, rotate: 0 },
@@ -170,10 +179,93 @@ export const DESKTOP: StageLayout = {
   },
 };
 
-/** Mobile layout comes next; until then phones get the desktop scene, scaled. */
-export const MOBILE = DESKTOP;
+// ---------------------------------------------------------------------------
+// Phone (portrait). Same world, rearranged into a 390-wide column. Pieces keep
+// their artwork; sizes come from the desktop ones times a factor.
+// ---------------------------------------------------------------------------
+const MK = 0.4265; // postcard 360 wide
+const M_PC = { cx: 195, cy: 372 };
+const M_CARD_LEFT = M_PC.cx - (CARD.width * MK) / 2;
+const M_CARD_TOP = M_PC.cy - (CARD.height * MK) / 2;
+const M_SB = { cx: 195, cy: 1745, w: 846 * MK, h: 883 * MK };
+const M_BOARD = 0.6;
+const M_BOARD_C = { cx: 195, cy: 2245 };
+const T = 250 * 0.52; // ticket width on the table
+const TH = 334.6 * 0.52;
+
+export const MOBILE: StageLayout = {
+  width: 390,
+  height: 844,
+  worldHeight: 2730,
+  minVisibleHeight: 640,
+  focusY: 400,
+  type: { headline: 40, drawHere: 26, chalkScale: M_BOARD },
+  placemat: { cx: 40, cy: 230, w: 900, h: 900, rotate: 0 },
+  postcard: { ...M_PC, scale: MK, rotate: 0 },
+  stamp: {
+    // The photo on the postcard front, scaled with the card.
+    from: { cx: M_CARD_LEFT + (992.1 - 380.0) * MK, cy: M_CARD_TOP + (517 - 285.0) * MK, w: 348 * MK, h: 348 * MK, rotate: 0 },
+    to: { cx: 42, cy: 46, w: 58, h: 58, rotate: 0 },
+  },
+  resumeButton: { cx: 390 - 64, cy: 46, w: 108, h: 38, rotate: 0 },
+  // Peeks in from the bottom left, strings across the screen's lower corner.
+  ukulele: { cx: -10, cy: 575, w: 500.3 * 0.5, h: 1519.7 * 0.5, rotate: -23.65 },
+  ukuleleCue: { cx: 285, cy: 640, w: 341 * 0.5, h: 330 * 0.5, rotate: 0 },
+  rustlers: [
+    { kind: "flower-white", cx: 60, cy: 135, w: 72, h: 74, rotate: 0 },
+    { kind: "leaf", cx: 110, cy: 150, w: 140, h: 107, rotate: 0 },
+    { kind: "flower-pink", cx: 320, cy: 150, w: 92, h: 92, rotate: 0 },
+    { kind: "flower-white", cx: 350, cy: 535, w: 62, h: 64, rotate: 0 },
+    { kind: "leaf", cx: 340, cy: 745, w: 140, h: 107, rotate: 0, flip: true },
+    { kind: "flower-pink", cx: 175, cy: 545, w: 86, h: 86, rotate: 0 },
+  ],
+  rustlersBelow: [
+    { kind: "flower-white", cx: 40, cy: 1240, w: 62, h: 64, rotate: 25 },
+    { kind: "flower-pink", cx: 355, cy: 1330, w: 80, h: 80, rotate: 0 },
+    { kind: "leaf", cx: 60, cy: 1480, w: 130, h: 100, rotate: 35 },
+    { kind: "leaf", cx: 340, cy: 2540, w: 120, h: 92, rotate: 160 },
+  ],
+  dragOut: {
+    resume: { cx: 150, cy: 195, w: 600 * 0.48, h: 418.5 * 0.48, rotate: -19.1 },
+    tickets: [
+      { id: "oracare", cx: 150, cy: 555, w: T, h: TH, rotate: -12.82 },
+      { id: "oce", cx: 300, cy: 545, w: T, h: TH, rotate: 46.4 },
+      { id: "breezy", cx: 245, cy: 548, w: T, h: TH, rotate: 19.5 },
+    ],
+    spreadDrift: 300,
+    // Two on top, one below (each with its name).
+    spread: [
+      { cx: 105, cy: 300 + 270, h: 215, rotate: 2 },
+      { cx: 285, cy: 300 + 270, h: 215, rotate: -3 },
+      { cx: 195, cy: 300 + 540, h: 215, rotate: -1.5 },
+    ],
+    groundView: 800,
+    ground: [
+      { cx: 195, cy: 1190, h: 170, rotate: 5 },
+      { cx: 72, cy: 1215, h: 170, rotate: -9 },
+      { cx: 318, cy: 1225, h: 170, rotate: -4 },
+    ],
+  },
+  hello: {
+    headline: { cx: 195, cy: 1450, w: 320, h: 100, rotate: 0 },
+    sandbox: { cx: M_SB.cx, cy: M_SB.cy, w: M_SB.w, h: M_SB.h, rotate: 0 },
+    sand: { x: M_SB.cx - M_SB.w / 2 + 96 * MK, y: M_SB.cy - M_SB.h / 2 + 126 * MK, w: 668 * MK, h: 632 * MK },
+    sandItems: [
+      { kind: "leaf", x: 230, y: 232, w: 90, h: 69, rotate: 20 },
+      { kind: "flower-white", x: 255, y: 212, w: 44, h: 45, rotate: 10 },
+      { kind: "flower-pink", x: 262, y: 246, w: 50, h: 50, rotate: -20 },
+    ],
+    sandActions: { cx: 195, cy: M_SB.cy + M_SB.h / 2 + 30 },
+    smooth: { cx: M_SB.cx + 221.8 * MK, cy: M_SB.cy + 350.9 * MK },
+    board: { cx: M_BOARD_C.cx, cy: M_BOARD_C.cy, w: 631 * M_BOARD, h: 687 * M_BOARD, rotate: 0 },
+    // Same oval, scaled with the board (the chalk note is drawn at desktop size, then scaled).
+    boardOval: { cx: M_BOARD_C.cx + (313.5 - 315.5) * M_BOARD, cy: M_BOARD_C.cy + (348.9 - 343.5) * M_BOARD, rx: 183, ry: 238, rotate: -28, textRotate: -8 },
+    send: { cx: 195, cy: M_BOARD_C.cy + 230, w: 150, h: 44, rotate: 0 },
+    footerBand: { y: 2530, h: 200 },
+  },
+};
 
 export const ANCHOR_LEFT = { desktop: false, mobile: false } as const;
 
-/** Portrait viewports would use the mobile artboard (disabled until it exists). */
-export const MOBILE_MAX_ASPECT = 0;
+/** Portrait viewports (width/height below this) use the phone layout. */
+export const MOBILE_MAX_ASPECT = 0.8;

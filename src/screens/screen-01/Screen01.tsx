@@ -16,10 +16,12 @@ import { Rustler } from "../home/Rustler";
 import { Sandpit } from "../home/Sandpit";
 import { Ukulele } from "../home/Ukulele";
 import { useMusic } from "../home/useMusic";
+import { DesktopHint } from "../home/DesktopHint";
 import home from "../home/Home.module.css";
 import styles from "./Screen01.module.css";
 
 const A = import.meta.env.BASE_URL + "assets/screen-01/";
+const STRIP_H = 92;
 const H = import.meta.env.BASE_URL + "assets/home/";
 const GRASS = import.meta.env.BASE_URL + "assets/world/grass-tile";
 
@@ -272,6 +274,7 @@ export function Screen01() {
         <div
           className={styles.stage}
           data-layout={isMobile ? "mobile" : "desktop"}
+          key={isMobile ? "mobile" : "desktop"}
           style={{
             width: layout.width,
             height: layout.height,
@@ -286,7 +289,7 @@ export function Screen01() {
             style={{ backgroundImage: `image-set(url("${GRASS}@1x.webp") 1x, url("${GRASS}@2x.webp") 2x)` }}
           />
           <motion.div className={home.scrollClip}>
-          <div className={home.scrollClipInner}>
+          <div className={home.scrollClipInner} style={{ width: layout.width, height: layout.height }}>
           <motion.div className={styles.camera} style={{ y: cameraY }}>
           {/* Seamless grass that moves with the world, so the screens join without a seam. */}
           <div
@@ -337,7 +340,7 @@ export function Screen01() {
 
           {/* Get your hands dirty */}
           <section aria-labelledby="hello-title">
-            <h2 id="hello-title" className={home.headline} style={{ left: layout.hello.headline.cx - layout.hello.headline.w / 2, top: layout.hello.headline.cy - layout.hello.headline.h / 2, width: layout.hello.headline.w }}>
+            <h2 id="hello-title" className={home.headline} style={{ left: layout.hello.headline.cx - layout.hello.headline.w / 2, top: layout.hello.headline.cy - layout.hello.headline.h / 2, width: layout.hello.headline.w, fontSize: layout.type.headline }}>
               Get Your Hands Dirty!
             </h2>
             {deferred && (
@@ -346,7 +349,7 @@ export function Screen01() {
               </ShadowLayer>
             )}
             <Sandpit rect={layout.hello.sand} button={layout.hello.smooth} items={layout.hello.sandItems} actions={layout.hello.sandActions} sandbox={layout.hello.sandbox} />
-            <span className={home.drawHere} style={{ left: layout.hello.sand.x + 22, top: layout.hello.sand.y + 18 }} aria-hidden="true">
+            <span className={home.drawHere} style={{ left: layout.hello.sand.x + layout.type.drawHere * 0.5, top: layout.hello.sand.y + layout.type.drawHere * 0.4, fontSize: layout.type.drawHere }} aria-hidden="true">
               Draw here
             </span>
             {deferred && (
@@ -354,7 +357,7 @@ export function Screen01() {
                 <Img src={H + "wooden-note"} alt="" className={home.art} style={boxStyle(layout.hello.board)} />
               </ShadowLayer>
             )}
-            <ChalkNote oval={layout.hello.boardOval} send={layout.hello.send} />
+            <ChalkNote oval={layout.hello.boardOval} send={layout.hello.send} scale={layout.type.chalkScale} compose={isMobile} />
           </section>
           {layout.rustlersBelow.map((r, i) => (
             <Rustler key={`b${i}`} spec={r} reducedMotion={reducedMotion} />
@@ -376,6 +379,14 @@ export function Screen01() {
 
           {/* Always on screen: the photo stamp (back to the start) and the resume button. */}
           <div className={home.fixedLayer}>
+            {/* Phones: a frosted strip holds the stamp and Resume, so the world scrolls under it. */}
+            {isMobile && (
+              <motion.div
+                className={home.topStrip}
+                aria-hidden="true"
+                style={{ left: view.left, width: view.right - view.left, top: view.top - 200, height: 200 + STRIP_H, opacity: stampT }}
+              />
+            )}
             <motion.button
               className={home.stampButton}
               data-docked={docked}
@@ -397,6 +408,7 @@ export function Screen01() {
         <EndHint visible={landed && panel === null && !atContact && !spreading} centerX={left + (layout.width * scale) / 2} />
       </div>
 
+      {isMobile && <DesktopHint />}
       {music.started && (
         <button className={home.musicButton} onClick={music.playing ? music.stop : music.start} data-playing={music.playing}>
           {music.playing ? (
