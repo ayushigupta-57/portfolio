@@ -166,7 +166,7 @@ export function ChalkNote({ oval, send }: { oval: Oval; send: { cx: number; cy: 
               type="email"
               value={email}
               onChange={setEmail}
-              placeholder="email, if you'd like a reply"
+              placeholder="your email"
               aria-label="Your email (optional)"
               maxLength={200}
               autoComplete="email"

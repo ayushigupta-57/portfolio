@@ -31,6 +31,8 @@ export type DragOut = {
   spread: { cx: number; cy: number; h: number; rotate: number }[];
   /** How far the view drifts down while they spread (world units). */
   spreadDrift: number;
+  /** Where the view rests while the tickets lie on the grass (world units scrolled). */
+  groundView: number;
   /** Where they're dropped on the grass afterwards, below the picnic (same order). */
   ground: { cx: number; cy: number; h: number; rotate: number }[];
 };
@@ -128,6 +130,8 @@ export const DESKTOP: StageLayout = {
     // Left to right across the screen: Oral Care Ecosystem, Oracare app, Breezy.
     // World positions: the view has drifted 400 down by then, so on screen they sit at y 520.
     spreadDrift: 400,
+    // Tickets on the grass (y ~1135-1550 with names) sit mid-screen, below the header band.
+    groundView: 800,
     spread: [
       { cx: 720, cy: 920, h: 520, rotate: 2 },
       { cx: 290, cy: 920, h: 520, rotate: -3 },

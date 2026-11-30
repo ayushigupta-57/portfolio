@@ -134,8 +134,10 @@ export function Screen01() {
   // Mobile (no drag-out yet): flip → slide down to contact.
   // ...then the last two stages: the tickets gather back and the view slides
   // down the world to "Get your hands dirty".
-  const stages = 8;
-  const HELLO_STAGES = 2;
+  // Last three stages: the tickets drop onto the grass while the view follows them
+  // down, the view rests there a while, then slides on to "Get your hands dirty".
+  const stages = 9;
+  const HELLO_STAGES = 3;
   /** Stage in which the project cards spread out. */
   const SPREAD_STAGE = 3;
   // Each stage completes slightly before its end (3% slack): browsers with display
@@ -153,7 +155,9 @@ export function Screen01() {
   // Last stage: first the spread cards gather back into their bundle, then the view slides down.
   // The tickets settle onto the grass while the view is already sliding down, so
   // they're followed all the way.
-  const GATHER = 0.4;
+  /** Share of the last three stages: tickets dropping, then resting on the grass. */
+  const GATHER = 1 / 3;
+  const GROUND_HOLD = 0.5;
   // Tickets: out across the screen in the spread stage; at the start of the slide down
   // they're dropped on the grass below the picnic (not back under the postcard).
   const spreadIn = useTransform(scrollYProgress, (p) => stageP(p, SPREAD_STAGE));
@@ -161,16 +165,24 @@ export function Screen01() {
   const spreadRaw = useTransform(scrollYProgress, () => spreadIn.get() * (1 - gatherRaw.get()));
   const spreadP = useSpring(spreadIn, { stiffness: 160, damping: 30, mass: 0.6, restDelta: 0.0005 });
   const groundP = useSpring(gatherRaw, { stiffness: 160, damping: 30, mass: 0.6, restDelta: 0.0005 });
-  const contactP = contactRaw;
-  const contactSmooth = useSpring(contactP, { stiffness: 140, damping: 30, mass: 0.7, restDelta: 0.0005 });
-  // Slide the world up until its bottom edge meets the bottom of the screen.
-  // While the tickets spread, the view also drifts part-way down (towards where
-  // they'll land on the grass); the rest of the way happens in the slide.
+  // Camera: drifts down during the spread, follows the tickets to the grass (so they
+  // land mid-screen), rests there, then slides to the bottom of the world.
   const SPREAD_DRIFT = layout.dragOut.spreadDrift;
-  const cameraY = useTransform([spreadP, contactSmooth], ([sp, v]: number[]) => {
-    const drift = SPREAD_DRIFT * Math.min(1, Math.max(0, sp));
-    return -(drift + v * (layout.worldHeight - layout.height - SPREAD_DRIFT));
+  const GROUND_VIEW = layout.dragOut.groundView;
+  const END = layout.worldHeight - layout.height;
+  const cameraTarget = useTransform(scrollYProgress, () => {
+    const u = contactRaw.get();
+    const drift = SPREAD_DRIFT * spreadIn.get();
+    if (u <= 0) return drift;
+    if (u < GATHER) {
+      const t = u / GATHER;
+      return drift + (GROUND_VIEW - drift) * t * t * (3 - 2 * t);
+    }
+    if (u < GROUND_HOLD) return GROUND_VIEW;
+    return GROUND_VIEW + (END - GROUND_VIEW) * ((u - GROUND_HOLD) / (1 - GROUND_HOLD));
   });
+  const cameraSmooth = useSpring(cameraTarget, { stiffness: 140, damping: 30, mass: 0.7, restDelta: 0.05 });
+  const cameraY = useTransform(cameraSmooth, (c) => -c);
   // While the view slides down, the world disappears under a line just below the
   // stamp and Resume button (soft 30-unit fade), instead of passing behind them.
   const HEADER = 175;

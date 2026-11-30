@@ -465,10 +465,10 @@
 .drawHere {
   position: absolute;
   pointer-events: none;
-  color: rgba(122, 86, 46, 0.62);
-  font: 700 30px/1 "Urbanist", system-ui, sans-serif;
-  letter-spacing: 0.02em;
-  text-shadow: -1px -1.5px 1px rgba(70, 44, 18, 0.5), 1px 1.5px 1px rgba(255, 238, 205, 0.6);
+  color: rgba(112, 76, 38, 0.72);
+  font: 800 46px/1 "Urbanist", system-ui, sans-serif;
+  letter-spacing: 0.03em;
+  text-shadow: -1.5px -2px 1.5px rgba(62, 38, 14, 0.6), 1.5px 2px 1.5px rgba(255, 238, 205, 0.7);
   transform: rotate(-3deg);
 }
 
