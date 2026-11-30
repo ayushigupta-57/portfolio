@@ -223,3 +223,4 @@ Figma: "Homepage scene" (489:2042) and "Homepage back" (498:2344). One world 144
 - "Explore My Work" sits under Resume (beside it in the phone strip) and glides to the tickets on the grass. The photo stamp glides back to the start.
 - Desktop contact section fits one screen: headline across the top (it peeks in under the tickets on the grass), chalkboard at 0.66, sandpit at 0.56, buttons under each, footer below.
 - Case studies: "Next: <project>" pill top right (opposite Back), "Back to top" under the last slide before More work.
+- Desktop contact section re-laid out from Ayushi's Figma arrangement (frame "Get Your Hands Dirty — desktop", 2026-12-01): centred headline; larger chalkboard (0.78) on the left with Send note at its lower left; larger sandpit (0.66) beside it; Send to me / Save as PNG stacked on the right of the sandbox; leaf by the board, pink flower on the right; footer unchanged.

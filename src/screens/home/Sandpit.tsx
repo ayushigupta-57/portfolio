@@ -41,7 +41,7 @@ export function Sandpit({
   rect: Rect;
   button: { cx: number; cy: number };
   items: Item[];
-  actions: { cx: number; cy: number };
+  actions: { cx: number; cy: number; column?: boolean };
   sandbox: { cx: number; cy: number; w: number; h: number };
 }) {
   // Thinner finger on the smaller mobile sandpit.
@@ -267,7 +267,7 @@ export function Sandpit({
           onPointerCancel={() => (dragItem.current = null)}
         />
       ))}
-      <div className={styles.sandActions} style={{ left: actions.cx, top: actions.cy }}>
+      <div className={styles.sandActions} data-column={actions.column ? "true" : undefined} style={{ left: actions.cx, top: actions.cy }}>
         <button type="button" className={styles.sandAction} onClick={savePng}>
           Save as PNG
         </button>

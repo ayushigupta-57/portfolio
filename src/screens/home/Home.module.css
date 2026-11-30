@@ -843,3 +843,8 @@
 :global([data-layout="mobile"]) .exploreButton {
   font-size: 13px;
 }
+/* Desktop: Send to me above Save as PNG, beside the sandbox (Ayushi's Figma arrangement). */
+.sandActions[data-column="true"] {
+  flex-direction: column-reverse;
+  align-items: stretch;
+}

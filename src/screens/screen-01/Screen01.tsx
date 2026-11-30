@@ -365,7 +365,7 @@ export function Screen01() {
               </ShadowLayer>
             )}
             <Sandpit rect={layout.hello.sand} button={layout.hello.smooth} items={layout.hello.sandItems} actions={layout.hello.sandActions} sandbox={layout.hello.sandbox} />
-            <span className={home.drawHere} style={{ left: layout.hello.sand.x + layout.type.drawHere * 0.5, top: layout.hello.sand.y + layout.type.drawHere * 0.4, fontSize: layout.type.drawHere }} aria-hidden="true">
+            <span className={home.drawHere} style={{ left: layout.hello.drawHereAt?.x ?? layout.hello.sand.x + layout.type.drawHere * 0.5, top: layout.hello.drawHereAt?.y ?? layout.hello.sand.y + layout.type.drawHere * 0.4, fontSize: layout.type.drawHere }} aria-hidden="true">
               Draw here
             </span>
             {deferred && (
