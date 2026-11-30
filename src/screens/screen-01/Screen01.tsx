@@ -21,6 +21,7 @@ import home from "../home/Home.module.css";
 import styles from "./Screen01.module.css";
 
 const A = import.meta.env.BASE_URL + "assets/screen-01/";
+const STRIP_H = 92;
 const H = import.meta.env.BASE_URL + "assets/home/";
 const GRASS = import.meta.env.BASE_URL + "assets/world/grass-tile";
 
@@ -378,6 +379,14 @@ export function Screen01() {
 
           {/* Always on screen: the photo stamp (back to the start) and the resume button. */}
           <div className={home.fixedLayer}>
+            {/* Phones: a frosted strip holds the stamp and Resume, so the world scrolls under it. */}
+            {isMobile && (
+              <motion.div
+                className={home.topStrip}
+                aria-hidden="true"
+                style={{ left: view.left, width: view.right - view.left, top: view.top - 200, height: 200 + STRIP_H, opacity: stampT }}
+              />
+            )}
             <motion.button
               className={home.stampButton}
               data-docked={docked}

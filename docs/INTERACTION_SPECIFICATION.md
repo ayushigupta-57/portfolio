@@ -212,3 +212,4 @@ Figma: "Homepage scene" (489:2042) and "Homepage back" (498:2344). One world 144
 ## Round — phone hint and iOS note sheet
 - Phones (aspect ≤ 0.8) get an iOS-style alert on first load each visit: "Best on a bigger screen", with "Copy link for later" and "Continue on phone". Escape closes it; it's remembered for the session.
 - On phones the chalkboard is read-only; tapping it or "Send note" opens an iOS bottom sheet (Cancel / Leave a Note / Send) with the note, Name (required) and Email (optional). Typing mirrors live onto the chalkboard; Send posts from the sheet and the board shows the thank-you.
+- Phones only: a frosted grass-green strip (92 px) fades in behind the photo stamp and Resume as the stamp docks; the world scrolls under it. Desktop keeps no strip.
