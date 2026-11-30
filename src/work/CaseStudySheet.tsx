@@ -3,7 +3,7 @@ import type { CaseStudy } from "./types";
 import { PROJECTS } from "../screens/screen-01/projects";
 import styles from "./CaseStudySheet.module.css";
 
-const CARDS = import.meta.env.BASE_URL + "assets/screen-01/";
+const CARDS = import.meta.env.BASE_URL + "assets/home/";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
@@ -158,7 +158,7 @@ export function CaseStudySheet({
                       draggable={false}
                     />
                     <span className={styles.moreName}>
-                      {p.name ?? p.title}
+                      {p.name}
                     </span>
                     {!url && <span className={styles.moreSoon}>Case study coming soon</span>}
                   </button>

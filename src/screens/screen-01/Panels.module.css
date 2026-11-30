@@ -10,47 +10,30 @@
 
 /* Width keeps the blurred table visible on both sides on desktop. */
 .letter {
-  width: min(620px, 92vw);
   position: relative;
   box-shadow:
     0 2px 3px rgba(28, 24, 8, 0.25),
     0 18px 40px rgba(28, 24, 8, 0.3);
 }
 
-.letterTop,
-.letterMiddle,
-.letterBottom {
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
+.letter {
+  width: min(760px, 92vw);
 }
 
-/* Slices keep the source proportions (native width 596.5). */
-.letterTop {
-  aspect-ratio: 596.5 / 200;
+.sheet {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-.letterMiddle {
-  background-repeat: repeat-y;
-  background-size: 100% auto;
-  aspect-ratio: 596.5 / calc(275 * var(--strips));
-  display: grid;
-  place-items: center;
-}
-
-.letterBottom {
-  aspect-ratio: 596.5 / 422.5;
+/* Sits in the clear band under Education, inside the wavy frame. */
+.downloadRow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 88.5%;
   display: flex;
-  align-items: flex-end;
   justify-content: center;
-  padding-bottom: 18%;
-}
-
-.placeholder {
-  margin: 0;
-  color: #9a8e7c;
-  font: 600 13px/1.4 ui-monospace, monospace;
-  letter-spacing: 0.08em;
-  text-align: center;
 }
 
 /* PROVISIONAL styling — no reference for the download link yet. */

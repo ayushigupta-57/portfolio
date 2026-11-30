@@ -1,0 +1,480 @@
+/* ---------- Homepage v2 (2026-11-30) ---------- */
+
+.art {
+  position: absolute;
+  display: block;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ---- Fixed controls: they stay put while the world scrolls ---- */
+.fixedLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.resumeButton {
+  position: absolute;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: #9e3a33;
+  color: #fff;
+  font: 600 16px/1 "Inter", system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(28, 24, 8, 0.25), 0 8px 18px rgba(28, 24, 8, 0.2);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.resumeButton:hover {
+  background: #86302a;
+  transform: translateY(-2px);
+}
+.resumeButton:focus-visible,
+.stampButton:focus-visible,
+.sendNote:focus-visible,
+.smooth:focus-visible,
+.social:focus-visible,
+.musicButton:focus-visible {
+  outline: 3px solid #fffaf0;
+  outline-offset: 3px;
+}
+
+.stampButton {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.stampButton img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.stampButton[data-docked="true"] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.stampButton[data-docked="true"]:hover img {
+  transform: scale(1.06) rotate(-3deg);
+  transition: transform 0.2s ease;
+}
+
+/* Stop music: bottom right of the window, only while music plays. */
+.musicButton {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(251, 247, 236, 0.95);
+  color: #3a3329;
+  font: 600 15px/1 "Urbanist", system-ui, sans-serif;
+  box-shadow: 0 2px 4px rgba(28, 24, 8, 0.25), 0 8px 18px rgba(28, 24, 8, 0.2);
+  cursor: pointer;
+}
+.musicButton:hover {
+  background: #fff;
+}
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.bars i {
+  width: 3px;
+  background: #9e3a33;
+  border-radius: 1px;
+  animation: bar 0.9s ease-in-out infinite;
+}
+.bars i:nth-child(2) { animation-delay: -0.3s; }
+.bars i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes bar {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+
+/* ---- Ukulele ---- */
+.ukulele {
+  position: absolute;
+  transform-origin: 50% 50%;
+}
+.ukulele img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform-origin: 30% 90%;
+}
+.strings {
+  position: absolute;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.strings:active {
+  cursor: grabbing;
+}
+
+/* ---- Flowers and leaves ---- */
+.rustler {
+  position: absolute;
+  pointer-events: none;
+}
+.rustler img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 1.5px 1.5px rgba(28, 24, 8, 0.28)) drop-shadow(4px 7px 9px rgba(28, 24, 8, 0.16));
+}
+.rustleHit {
+  position: absolute;
+  inset: 22%;
+  pointer-events: auto;
+  border-radius: 50%;
+}
+
+/* ---- Get your hands dirty ---- */
+.headline {
+  position: absolute;
+  margin: 0;
+  color: #fff;
+  font: 700 56px/1.2 "Urbanist", system-ui, sans-serif;
+  text-shadow: 0 2px 10px rgba(20, 30, 10, 0.25);
+}
+
+.sand {
+  position: absolute;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='9' cy='9' r='7' fill='%23fff' fill-opacity='.35' stroke='%235a3d1e' stroke-width='1.5'/%3E%3C/svg%3E") 9 9, crosshair;
+  touch-action: none;
+  transition: opacity 0.6s ease, filter 0.6s ease;
+}
+.sand[data-smoothing="true"] {
+  opacity: 0;
+  filter: blur(6px);
+}
+
+/* "Smooth the Sand": cut into the wood — dark letters with a light lower edge. */
+.smooth {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: rgba(84, 50, 20, 0.82);
+  font: 800 18px/1 "Urbanist", system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(255, 226, 178, 0.65), 0 -1px 0 rgba(50, 28, 8, 0.35);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.smooth:hover {
+  color: rgba(60, 34, 10, 0.95);
+}
+.smooth[data-idle="true"] {
+  cursor: default;
+}
+
+/* ---- The chalkboard note ---- */
+.board {
+  position: absolute;
+  margin: 0;
+  transform-origin: 50% 50%;
+  color: #f1eee2;
+  font-family: "Urbanist", system-ui, sans-serif;
+}
+
+.boardTitle {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.boardTitle text {
+  fill: #fbf7ec;
+  font: 600 24px "Instrument Sans", "Urbanist", system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  filter: url(#chalk);
+}
+
+.chalkField {
+  position: absolute;
+  font: 400 19px/28px "Urbanist", system-ui, sans-serif;
+}
+.chalkMirror,
+.chalkInput {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0 2px;
+  font: inherit;
+  letter-spacing: 0.01em;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow: hidden;
+}
+.chalkField[data-multiline="false"] .chalkMirror,
+.chalkField[data-multiline="false"] .chalkInput {
+  white-space: pre;
+}
+.chalkMirror {
+  color: #f1eee2;
+  pointer-events: none;
+  filter: url(#chalk);
+}
+.chalkInput {
+  border: 0;
+  outline: none;
+  background: none;
+  color: transparent;
+  caret-color: #f1eee2;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.chalkInput::selection {
+  background: rgba(241, 238, 226, 0.25);
+  color: transparent;
+}
+.chalkChar {
+  animation: chalkIn 0.28s ease-out both;
+}
+@keyframes chalkIn {
+  from {
+    opacity: 0;
+    filter: blur(1.5px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+.chalkPlaceholder {
+  opacity: 0.62;
+}
+
+/* Positions inside the writing frame (366 x 476), fitted to the tilted oval. */
+.fieldMessage {
+  left: 90px;
+  top: 128px;
+  width: 196px;
+  height: 168px;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 27px, rgba(241, 238, 226, 0.08) 27px 28px);
+}
+.signRow {
+  position: absolute;
+  left: 50px;
+  top: 310px;
+  width: 280px;
+  height: 30px;
+}
+.signLabel {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  font: 400 17px/28px "Urbanist", system-ui, sans-serif;
+  opacity: 0.8;
+}
+.fieldName {
+  left: 80px;
+  top: 0;
+  width: 190px;
+  height: 30px;
+  border-bottom: 1.5px solid rgba(241, 238, 226, 0.6);
+  font-weight: 600;
+}
+.fieldEmail {
+  left: 80px;
+  top: 354px;
+  width: 238px;
+  height: 30px;
+  border-bottom: 1.5px dashed rgba(241, 238, 226, 0.4);
+  font-size: 16px;
+}
+.chalkError {
+  position: absolute;
+  left: 108px;
+  top: 398px;
+  width: 200px;
+  margin: 0;
+  text-align: center;
+  font: 600 15px/1.3 "Urbanist", system-ui, sans-serif;
+  color: #f4c7b8;
+}
+
+.thanks {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  top: 165px;
+  text-align: center;
+  font: 400 19px/1.4 "Urbanist", system-ui, sans-serif;
+  filter: url(#chalk);
+  animation: chalkIn 0.6s 0.55s ease-out both;
+}
+.thanks p {
+  margin: 0;
+}
+.thanksTitle {
+  margin-bottom: 6px !important;
+  font: 700 28px/1.2 "Urbanist", system-ui, sans-serif;
+}
+.again {
+  margin-top: 26px;
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 1.5px solid rgba(241, 238, 226, 0.5);
+  background: none;
+  color: inherit;
+  font: 500 16px/1.2 "Urbanist", system-ui, sans-serif;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.again:hover {
+  opacity: 1;
+}
+
+/* Board wipe: a band of chalk dust sweeps across when the note is sent. */
+.wipe {
+  position: absolute;
+  inset: 8% 6%;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 50%;
+  background: linear-gradient(100deg, transparent 0%, rgba(241, 238, 226, 0.22) 45%, rgba(241, 238, 226, 0.08) 60%, transparent 75%);
+  background-size: 260% 100%;
+  filter: blur(8px);
+}
+.board[data-state="sent"] .wipe {
+  animation: wipe 1.1s ease-in-out;
+}
+@keyframes wipe {
+  0% { opacity: 1; background-position: 120% 0; }
+  70% { opacity: 1; }
+  100% { opacity: 0; background-position: -60% 0; }
+}
+
+.sendNote {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: #9e3a33;
+  color: #fff8ee;
+  font: 600 18px/1 "Urbanist", system-ui, sans-serif;
+  box-shadow: 0 2px 4px rgba(28, 24, 8, 0.25), 0 8px 18px rgba(28, 24, 8, 0.2);
+  cursor: pointer;
+  transition: opacity 0.25s ease, transform 0.2s ease;
+}
+.sendNote:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+.sendNote:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---- Footer band: socials and the footer line ---- */
+.footerBand {
+  position: absolute;
+  left: -3000px;
+  right: -3000px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: linear-gradient(to bottom, rgba(24, 38, 10, 0), rgba(24, 38, 10, 0.42) 45%);
+  border-top: 1px solid rgba(251, 247, 236, 0.18);
+}
+.socials {
+  display: flex;
+  gap: 16px;
+}
+.social {
+  display: block;
+  width: 72px;
+  height: 68px;
+  transition: transform 0.2s ease;
+}
+.social img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 2px 2px rgba(28, 24, 8, 0.3));
+}
+.social:hover {
+  transform: translateY(-4px) rotate(-3deg);
+}
+.footer {
+  margin: 0;
+  color: #fbf7ec;
+  font: 600 20px/1.2 "Instrument Sans", "Urbanist", system-ui, sans-serif;
+  text-shadow: 0 1px 6px rgba(20, 30, 10, 0.25);
+}
+
+/* ---- Header band: the world slides under it while scrolling ---- */
+.scrollClip {
+  position: absolute;
+  left: -3000px;
+  top: -3000px;
+  width: 7440px;
+  height: 9000px;
+}
+.scrollClipInner {
+  position: absolute;
+  left: 3000px;
+  top: 3000px;
+  width: 1440px;
+  height: 1024px;
+}
+
+.strings[data-locked="true"] {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chalkChar,
+  .thanks {
+    animation: none;
+  }
+  .board[data-state="sent"] .wipe {
+    animation: none;
+  }
+}
+
+/* "Draw here", pressed into the sand: shadow on the upper-left edges, light on the lower-right. */
+.drawHere {
+  position: absolute;
+  pointer-events: none;
+  color: rgba(112, 76, 38, 0.72);
+  font: 800 46px/1 "Urbanist", system-ui, sans-serif;
+  letter-spacing: 0.03em;
+  text-shadow: -1.5px -2px 1.5px rgba(62, 38, 14, 0.6), 1.5px 2px 1.5px rgba(255, 238, 205, 0.7);
+  transform: rotate(-3deg);
+}
+
+.madeWith {
+  margin: -8px 0 0;
+  color: rgba(251, 247, 236, 0.72);
+  font: 400 16px/1.2 "Instrument Sans", "Urbanist", system-ui, sans-serif;
+  text-shadow: 0 1px 6px rgba(20, 30, 10, 0.25);
+}

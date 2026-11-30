@@ -25,7 +25,7 @@ export const ORACARE: CaseStudy = {
       { label: "For", value: "Adults aged 50–65" },
       { label: "Status", value: "Concept" },
     ],
-    card: "project-2",
+    card: "ticket-oce",
   },
   chapters: [
     { id: "cover", title: "Opening", sections: [s("01-cover", 1080, "UX case study · Service design · Systems thinking. An Accessible Oral Care Ecosystem: designing a community-rooted oral care ecosystem for India's ageing population. Duration 4 weeks, team of 4 members.")] },

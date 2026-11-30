@@ -5,7 +5,7 @@ import { STRIPS_PER_HALF, poseAt, shadeFor } from "./paperFlip";
 import { FLIP_FRAMES, FLIP_STYLE, jitter, stepped } from "./stopMotion";
 import styles from "./Postcard.module.css";
 
-const A = import.meta.env.BASE_URL + "assets/screen-01/";
+const A = import.meta.env.BASE_URL + "assets/home/";
 
 type Props = {
   /** 0 = front showing, 1 = back showing. Driven by scroll. */
@@ -23,30 +23,12 @@ const OVERLAP = 0.6; // hides hairline seams between strips
 const img = (name: string) =>
   `image-set(url("${A}${name}@1x.webp") 1x, url("${A}${name}@2x.webp") 2x)`;
 
-const linesSvg =
-  "url(\"data:image/svg+xml," +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">` +
-      CARD.lines
-        .map((l) => `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="#000" stroke-width="${CARD.lineWidth}"/>`)
-        .join("") +
-      "</svg>",
-  ) +
-  "\")";
-
 type Layer = { image: string; x: number; y: number; w: number; h: number };
-const box = (b: { cx: number; cy: number; w: number; h: number }) => ({ x: b.cx - b.w / 2, y: b.cy - b.h / 2, w: b.w, h: b.h });
 
-const FRONT: Layer[] = [
-  { image: img("stamp-ayushi"), ...box(CARD.stamp) },
-  { image: linesSvg, x: 0, y: 0, w: W, h: H },
-  { image: img("postcard-paper"), ...box(CARD.paper) },
-  { image: img("postcard-pattern"), x: 0, y: 0, w: W, h: H },
-];
-const BACK: Layer[] = [
-  { image: img("postcard-paper"), ...box(CARD.paper) },
-  { image: img("postcard-pattern"), x: 0, y: 0, w: W, h: H },
-];
+// Ayushi's finished faces (2026-11-30): the front carries the photo stamp, the
+// "Open for work 2027" stamp and her intro; the back carries the About Me route map.
+const FRONT: Layer[] = [{ image: img("postcard-front"), x: 0, y: 0, w: W, h: H }];
+const BACK: Layer[] = [{ image: img("postcard-back"), x: 0, y: 0, w: W, h: H }];
 
 /** One face (or a slice of it) as stacked background layers, plus a shade layer on top. */
 function faceStyle(layers: Layer[], offsetX: number): CSSProperties {
@@ -197,7 +179,7 @@ export function Postcard({ progress, reducedMotion, cardRotate }: Props) {
         <motion.div className={styles.flat} style={{ ...faceStyle(BACK, 0), opacity: backOpacity }}>
           <div className={styles.backText} data-slot="postcard-back-text" />
         </motion.div>
-        <span className={styles.srOnly}>Postcard with a stamp showing a photo of Ayushi Gupta.</span>
+        <PostcardText />
       </div>
     );
   }
@@ -222,7 +204,26 @@ export function Postcard({ progress, reducedMotion, cardRotate }: Props) {
         </div>
       </div>
 
-      <span className={styles.srOnly}>Postcard with a stamp showing a photo of Ayushi Gupta.</span>
+      <PostcardText />
+    </div>
+  );
+}
+
+/** The words printed on both faces, for screen readers and search. */
+function PostcardText() {
+  return (
+    <div className={styles.srOnly}>
+      <h2>Product Designer</h2>
+      <p>I design experiences around people, connecting pixel-level details with meaningful systems.</p>
+      <p>Ayushi Gupta · 4+ years of design experience · Open for work 2027</p>
+      <h2>About me: same story, new medium</h2>
+      <ol>
+        <li>2017–22: Bachelor's in Architecture. Space, structure and how people relate to their surroundings.</li>
+        <li>2022–23: Designing within spaces. How people use the spaces they live in: form, detail, function.</li>
+        <li>2023–25: Experiences around spaces. The interactions and systems that surround a space.</li>
+        <li>2025–27: Master's in UX Design. Spatial thinking, brought to interfaces and connected experiences.</li>
+      </ol>
+      <p>The medium has changed, but my approach remains rooted in understanding how people experience the world.</p>
     </div>
   );
 }

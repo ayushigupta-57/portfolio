@@ -1,13 +1,13 @@
 /**
- * Screen 01 layout — values come straight from Figma
- * (file "Resume and Portfolio": frame "Screen 1" for desktop,
- * "Frame 8 / Mobile A — same angles" for mobile).
+ * Homepage layout — values come straight from Figma ("Resume and Portfolio",
+ * page "Portfolio-Homepage": frames "Homepage scene" and "Homepage back",
+ * 2026-11-30). One world, 1440 wide and 2705 tall: the first 1024 units are the
+ * picnic screen, the rest is "Get your hands dirty".
  *
- * Units are Figma pixels inside each artboard. The stage is scaled to fit
- * the viewport, so these never need converting by hand.
- *
+ * Units are Figma pixels. The stage is scaled to fit the viewport.
  * Rotation: Figma measures counter-clockwise, CSS clockwise. Values here are
- * already CSS degrees.
+ * already CSS degrees. Boxes are the layer's bounding box (centre + size); most
+ * exports already carry their rotation, so their `rotate` is 0.
  */
 
 export type Box = {
@@ -16,160 +16,158 @@ export type Box = {
   w: number;
   h: number;
   rotate: number;
-  /**
-   * Where the image sits inside the box, when the export was cropped by the
-   * Figma frame edge and so covers only part of the layer. Box-local units.
-   */
-  image?: { x: number; y: number; w: number; h: number };
-  /** Size of the object relative to desktop; scales its shadow. Default 1. */
-  shadowScale?: number;
-};
-
-export type StageLayout = {
-  width: number;
-  height: number;
-  envelope: Box;
-  ipod: Box;
-  /** Optional: not yet placed in the mobile frame. */
-  placemat?: Box;
-  /** Wax seal; disappears as soon as the flip starts. */
-  yearStamp?: Box;
-  /** Second stage: pieces dragged out from under the postcard after the flip. */
-  dragOut?: DragOut;
-  /** Card centre, scale relative to the desktop card, and tilt. */
-  postcard: { cx: number; cy: number; scale: number; rotate: number };
-  /**
-   * Contact area: the part of the world directly below this screen (artboard
-   * units, y beyond `height`). The last scroll stage slides the view down here.
-   */
-  contact: ContactSpec;
-};
-
-export type ContactSpec = {
-  title: { cx: number; cy: number; size: number; rotate: number };
-  stamps: { x: number; y: number; direction: "column" | "row"; rotate: number[] };
-  card: { cx: number; top: number; w: number; rotate: number };
 };
 
 /** A piece's resting pose: centre, size, CSS rotation. */
-export type Pose = { cx: number; cy: number; w: number; h: number; rotate: number };
+export type Pose = Box;
+
+export type Rustler = Box & { kind: "flower-white" | "flower-pink" | "leaf"; flip?: boolean };
 
 export type DragOut = {
   resume: Pose;
   /** Bottom to top, as stacked in Figma. */
-  projects: Pose[];
-  /** Order in which the project cards fan out, as indices into `projects`. */
-  fanOrder: number[];
-  /** The stack's pose once it is out, before fanning: the middle card's pose. */
-  stackIndex: number;
-  /** Scroll stage 3: where each card sits when spread across the table (same order as projects). */
+  tickets: (Pose & { id: "oracare" | "oce" | "breezy" })[];
+  /** Where each ticket sits when spread across the screen (same order as tickets). */
   spread: { cx: number; cy: number; h: number; rotate: number }[];
+  /** How far the view drifts down while they spread (world units). */
+  spreadDrift: number;
+  /** Where the view rests while the tickets lie on the grass (world units scrolled). */
+  groundView: number;
+  /** Where they're dropped on the grass afterwards, below the picnic (same order). */
+  ground: { cx: number; cy: number; h: number; rotate: number }[];
 };
 
-/** Postcard in its own upright coordinates (desktop size, Figma units). */
+export type StageLayout = {
+  /** Visible screen. */
+  width: number;
+  height: number;
+  /** Whole world height; the camera slides down to show the bottom of it. */
+  worldHeight: number;
+  placemat: Box;
+  postcard: { cx: number; cy: number; scale: number; rotate: number };
+  /** The photo stamp: where it sits on the postcard front, and where it settles (top left). */
+  stamp: { from: Box; to: Box };
+  resumeButton: Box;
+  ukulele: Box;
+  ukuleleCue: Box;
+  rustlers: Rustler[];
+  /** Flowers and leaves scattered further down: around the tickets' spot and the sandpit. */
+  rustlersBelow: Rustler[];
+  dragOut: DragOut;
+  hello: {
+    headline: Box;
+    sandbox: Box;
+    /** Sand surface inside the wooden frame, world units. */
+    sand: { x: number; y: number; w: number; h: number };
+    board: Box;
+    /** The chalkboard's black oval, world units; `rotate` lines up its axes. */
+    boardOval: { cx: number; cy: number; rx: number; ry: number; rotate: number; textRotate: number };
+    send: Box;
+    /** "Smooth the sand", engraved on the sandbox's bottom beam (centre). */
+    smooth: { cx: number; cy: number };
+    /** Footer band at the bottom of the world: socials and the footer line. */
+    footerBand: { y: number; h: number };
+  };
+};
+
+/** Postcard in its own upright coordinates (Figma units). */
 export const CARD = {
   width: 844.1259155273438,
   height: 613.9857788085938,
-  paper: { cx: 422.5627, cy: 306.9928, w: 785.0472, h: 549.6832 },
-  stamp: { cx: 684.4129, cy: 161.2751, w: 223.1784, h: 223.1784 },
-  lineWidth: 2,
-  lines: [
-    { x1: 401.5359, y1: 194.9818, x2: 401.5359, y2: 506.1232 }, // divider
-    { x1: 454.6063, y1: 359.8868, x2: 755.007, y2: 359.8868 }, // address 1
-    { x1: 454.606, y1: 422.1152, x2: 755.0067, y2: 422.1152 }, // address 2
-    { x1: 454.6049, y1: 484.343, x2: 755.0055, y2: 484.343 }, // address 3
-    { x1: 66.0875, y1: 549.6828, x2: 266.3547, y2: 549.6828 }, // signature
-  ],
 } as const;
 
-const CARD_TILT = -13.327794081491886;
-
-// Exports are cropped to the desktop frame ("Screen 1"), so each PNG matches the
-// layer's visible render bounds there, not its full layer box:
-//  - Envelope: exported when its top was at y = -17 (now -20), so the image's
-//    first row is 17 units below the envelope's true top. Image 961.5 x 866.5.
-//  - iPod: layer box (-46, 339, 623.5 x 735.3); the export is only the visible
-//    part, 577.5 x 685, starting 46 units in from the layer's left edge.
-const ENV_IMG = { w: 961.5, h: 866.5, cropTop: 17 };
-const ENV_LAYER = { w: 961.011, h: 883.298 };
-const IPOD_LAYER = { w: 623.475, h: 735.29 };
-const IPOD_IMG = { x: 46, y: 0, w: 577.5, h: 685 };
+const PC = { cx: 802.1, cy: 592 };
+/** Chalkboard moved down under the headline (2026-11-30). */
+const BOARD_DOWN = 150;
 
 export const DESKTOP: StageLayout = {
   width: 1440,
   height: 1024,
-  envelope: { cx: 51 + ENV_IMG.w / 2, cy: -20 + ENV_IMG.cropTop + ENV_IMG.h / 2, w: ENV_IMG.w, h: ENV_IMG.h, rotate: 0 },
-  ipod: { cx: IPOD_IMG.w / 2, cy: 339 + IPOD_IMG.h / 2, w: IPOD_IMG.w, h: IPOD_IMG.h, rotate: 0 },
-  postcard: { cx: 881.4642, cy: 589.7442, scale: 1, rotate: CARD_TILT },
-  // Full, uncropped cloth (Figma layer "image 22"); extends past the frame's
-  // left and top edges, so it fills the margin on wide screens.
-  placemat: { cx: -574 + 1679 / 2, cy: -354 + 1679 / 2, w: 1679, h: 1679, rotate: 0 },
-  yearStamp: { cx: 1153 + 287 / 2, cy: 650 + 306 / 2, w: 287, h: 306, rotate: 0 },
-  // World area below Screens 1–2 (world y 1536–2560): placemat's lower edge, then grass.
-  contact: {
-    title: { cx: 600, cy: 1120, size: 92, rotate: -4 },
-    stamps: { x: 150, y: 1330, direction: "column", rotate: [-6, 4, -3] },
-    card: { cx: 1000, top: 1290, w: 720, rotate: -2 },
+  worldHeight: 2950,
+  // Same picnic cloth as before, moved (Figma "Placemat (one, shared by both screens)").
+  placemat: { cx: 215.5, cy: 485.5, w: 1679, h: 1679, rotate: 0 },
+  postcard: { ...PC, scale: 1, rotate: 0 },
+  stamp: {
+    // On the front: 348 square, centre 992/517 in the frame.
+    from: { cx: 992.1, cy: 517, w: 348, h: 348, rotate: 0 },
+    to: { cx: 131, cy: 105, w: 100, h: 100, rotate: 0 },
   },
-  // Figma "Screen 2" (end state after the flip). Rotations converted to CSS.
+  resumeButton: { cx: 1232, cy: 113.5, w: 132, h: 43, rotate: 0 },
+  ukulele: { cx: 0, cy: 626.4, w: 500.3, h: 1519.7, rotate: -23.65 },
+  ukuleleCue: { cx: 162.4, cy: 592, w: 341, h: 330, rotate: 0 },
+  rustlers: [
+    { kind: "flower-white", cx: 308.5, cy: 244, w: 143, h: 146, rotate: 0 },
+    { kind: "flower-white", cx: 90.5, cy: 427, w: 143, h: 146, rotate: 0 },
+    { kind: "flower-white", cx: 256, cy: 849, w: 106, h: 108, rotate: 0 },
+    { kind: "leaf", cx: 259.5, cy: 285, w: 285, h: 218, rotate: 0 },
+    // Same leaf, turned round.
+    { kind: "leaf", cx: 1273.6, cy: 500.1, w: 285, h: 218, rotate: 0, flip: true },
+    { kind: "flower-pink", cx: 811.5, cy: 138.2, w: 193, h: 192, rotate: 0 },
+    { kind: "flower-pink", cx: 360.5, cy: 870.2, w: 193, h: 192, rotate: 0 },
+  ],
+  // Carried on down the page: by the tickets' spot on the grass, round the sandpit,
+  // and a few in the sand.
+  rustlersBelow: [
+    { kind: "flower-white", cx: 330, cy: 1240, w: 106, h: 108, rotate: 25 },
+    { kind: "leaf", cx: 1320, cy: 1250, w: 240, h: 184, rotate: 35 },
+    { kind: "flower-pink", cx: 1335, cy: 1440, w: 150, h: 149, rotate: 0 },
+    { kind: "flower-white", cx: 410, cy: 1530, w: 120, h: 122, rotate: -15 },
+    { kind: "flower-pink", cx: 1385, cy: 1760, w: 140, h: 139, rotate: 40 },
+    { kind: "leaf", cx: 500, cy: 2715, w: 230, h: 176, rotate: 160 },
+    // In the sand, bottom right (clear of "Draw here" and "Smooth the Sand").
+    { kind: "leaf", cx: 1150, cy: 2440, w: 200, h: 153, rotate: 20 },
+    { kind: "flower-white", cx: 1215, cy: 2395, w: 96, h: 98, rotate: 10 },
+    { kind: "flower-pink", cx: 1240, cy: 2470, w: 110, h: 109, rotate: -20 },
+  ],
   dragOut: {
-    resume: { cx: 667.2, cy: 440.33, w: 596.12, h: 516.76, rotate: -30.693 }, // pulled further out (Figma, 2026-11-29)
-    projects: [
-      { cx: 1272.2, cy: 275.4, w: 224, h: 312, rotate: 34.92 }, // Project3 (Vadodara) — bottom
-      { cx: 1216.3, cy: 258.5, w: 237, h: 330, rotate: 16.82 }, // Project2 (Mumbai)
-      { cx: 1258.9, cy: 317.8, w: 227, h: 311, rotate: 16.82 }, // Project1 (Ahmedabad) — top
+    // The resume shows its top part (the rest stays under the postcard).
+    resume: { cx: 595, cy: 355.9, w: 600, h: 418.5, rotate: -19.1 },
+    tickets: [
+      { id: "oracare", cx: 877, cy: 950.9, w: 250, h: 334.6, rotate: -12.82 },
+      { id: "oce", cx: 1192.2, cy: 933.7, w: 250, h: 334.6, rotate: 46.4 },
+      { id: "breezy", cx: 1076.3, cy: 934.3, w: 250, h: 334.6, rotate: 19.5 },
     ],
-    stackIndex: 1,
-    fanOrder: [0, 2],
-    // Left to right: Mumbai, Ahmedabad, Vadodara — all fully visible, slight tilts.
+    // Left to right across the screen: Oral Care Ecosystem, Oracare app, Breezy.
+    // World positions: the view has drifted 400 down by then, so on screen they sit at y 520.
+    spreadDrift: 400,
+    // Tickets on the grass (y ~1135-1550 with names) sit mid-screen, below the header band.
+    groundView: 800,
     spread: [
-      { cx: 1150, cy: 520, h: 470, rotate: -1.5 }, // Project3 (Vadodara)
-      { cx: 290, cy: 520, h: 470, rotate: -3 }, // Project2 (Mumbai)
-      { cx: 720, cy: 520, h: 470, rotate: 2 }, // Project1 (Ahmedabad)
+      { cx: 720, cy: 920, h: 520, rotate: 2 },
+      { cx: 290, cy: 920, h: 520, rotate: -3 },
+      { cx: 1150, cy: 920, h: 520, rotate: -1.5 },
+    ],
+    // Same left-to-right order as the spread (OCE, Oracare, Breezy), so they don't cross.
+    ground: [
+      { cx: 840, cy: 1300, h: 330, rotate: 5 },
+      { cx: 560, cy: 1335, h: 330, rotate: -9 },
+      { cx: 1115, cy: 1350, h: 330, rotate: -4 },
     ],
   },
-};
-
-// Mobile A reuses the desktop exports, scaled and (for the iPod) re-rotated.
-// The box is the full layer; the image sits inside it where it was cropped.
-const ENV_S = 422.41 / 960.02;
-const IPOD_S = 234.58 / 475.2;
-export const MOBILE: StageLayout = {
-  width: 390,
-  height: 844,
-  envelope: {
-    cx: -89 + (ENV_LAYER.w * ENV_S) / 2,
-    cy: 32 + (ENV_LAYER.h * ENV_S) / 2,
-    w: ENV_LAYER.w * ENV_S,
-    h: ENV_LAYER.h * ENV_S,
-    rotate: 0,
-    image: { x: 0, y: ENV_IMG.cropTop * ENV_S, w: ENV_IMG.w * ENV_S, h: ENV_IMG.h * ENV_S },
-    shadowScale: ENV_S,
-  },
-  ipod: {
-    cx: -56 + 389.136 / 2,
-    cy: 481 + 384.157 / 2,
-    w: IPOD_LAYER.w * IPOD_S,
-    h: IPOD_LAYER.h * IPOD_S,
-    // Figma: 47.581deg in mobile vs -15.056deg baked into the export.
-    rotate: -(47.581 - -15.056),
-    image: { x: IPOD_IMG.x * IPOD_S, y: 0, w: IPOD_IMG.w * IPOD_S, h: IPOD_IMG.h * IPOD_S },
-    shadowScale: IPOD_S,
-  },
-  postcard: { cx: 199.6589, cy: 432.2088, scale: 379.8566589355469 / CARD.width, rotate: CARD_TILT },
-  contact: {
-    title: { cx: 195, cy: 844 + 70, size: 52, rotate: -4 },
-    stamps: { x: 20, y: 844 + 120, direction: "row", rotate: [-4, 3, -2] },
-    card: { cx: 195, top: 844 + 250, w: 360, rotate: 0 },
+  hello: {
+    // One row: the headline's top lines up with the top of the sandbox frame,
+    // the chalkboard sits under the headline, the sandbox beside both.
+    headline: { cx: 266, cy: 1810 + 67, w: 360, h: 134, rotate: 0 },
+    sandbox: { cx: 940.2, cy: 2206.1, w: 846, h: 883, rotate: 0 },
+    // Inside the wooden frame of the sandbox export.
+    sand: { x: 940.2 - 423 + 96, y: 2206.1 - 441.5 + 126, w: 668, h: 632 },
+    board: { cx: 334.5, cy: 2141.4 + BOARD_DOWN, w: 631, h: 687, rotate: 0 },
+    // Fitted to the dark oval of WoodenNote.png: long axis at 62°, so lines of
+    // text run at -28° (perpendicular to it).
+    // Writing runs at the same -8° as the "Leave a Note here" line in Figma.
+    boardOval: { cx: 19 + 313.5, cy: 1797.9 + BOARD_DOWN + 348.9, rx: 183, ry: 238, rotate: -28, textRotate: -8 },
+    // On the grass under the board.
+    send: { cx: 340, cy: 2436 + BOARD_DOWN - 14, w: 150, h: 46, rotate: 0 },
+    smooth: { cx: 1162, cy: 2557 },
+    // Instagram left out (Ayushi, 2026-11-30). Socials get their own footer.
+    footerBand: { y: 2730, h: 220 },
   },
 };
 
-/**
- * Horizontal anchoring of the artboard when the window is wider than it.
- * Both centred: the placemat export is now uncropped and continues past the
- * left edge, and the iPod's cropped edge has no visible content.
- */
+/** Mobile layout comes next; until then phones get the desktop scene, scaled. */
+export const MOBILE = DESKTOP;
+
 export const ANCHOR_LEFT = { desktop: false, mobile: false } as const;
 
-/** Portrait viewports use the mobile artboard. */
-export const MOBILE_MAX_ASPECT = 0.8;
+/** Portrait viewports would use the mobile artboard (disabled until it exists). */
+export const MOBILE_MAX_ASPECT = 0;
