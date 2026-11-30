@@ -95,9 +95,10 @@ const PC = { cx: 802.1, cy: 592 };
 const D_WORLD = 2466;
 const D_FOOTER = 175;
 const FRAME_TOP = D_WORLD - 900;
-const DK_SB = 562.2 / 846;
+// Slightly smaller than in Figma (bottom kept) so the headline fits above it on short windows.
+const DK_SB = 0.645;
 const DK_BOARD = 494.2 / 631;
-const D_SB = { cx: 844.9, cy: FRAME_TOP + 452.3 };
+const D_SB = { cx: 844.9, cy: FRAME_TOP + 452.3 + (883 * (562.2 / 846) - 883 * DK_SB) / 2 };
 const D_BOARD = { cx: 400.1, cy: FRAME_TOP + 494 };
 const D_SAND = { x: D_SB.cx - (846 * DK_SB) / 2 + 96 * DK_SB, y: D_SB.cy - (883 * DK_SB) / 2 + 126 * DK_SB };
 
@@ -107,7 +108,7 @@ export const DESKTOP: StageLayout = {
   worldHeight: D_WORLD,
   minVisibleHeight: 800,
   focusY: 540,
-  type: { headline: 56, drawHere: 30, chalkScale: DK_BOARD },
+  type: { headline: 50, drawHere: 30, chalkScale: DK_BOARD },
   // Same picnic cloth as before, moved (Figma "Placemat (one, shared by both screens)").
   placemat: { cx: 215.5, cy: 485.5, w: 1679, h: 1679, rotate: 0 },
   postcard: { ...PC, scale: 1, rotate: 0 },
@@ -168,7 +169,8 @@ export const DESKTOP: StageLayout = {
     // Fits one screen (2026-11-30): headline across the top, peeking in under the
     // tickets on the grass; chalkboard left, sandpit right, buttons under each,
     // footer below. Board and sandpit are scaled down (DK_BOARD, DK_SB) to fit.
-    headline: { cx: 720, cy: FRAME_TOP + 115.5, w: 900, h: 70, rotate: 0 },
+    // Lowered so it stays on screen when only 800 units of height show (1920×1080 etc.).
+    headline: { cx: 720, cy: FRAME_TOP + 143, w: 900, h: 62, rotate: 0 },
     sandbox: { cx: D_SB.cx, cy: D_SB.cy, w: 846 * DK_SB, h: 883 * DK_SB, rotate: 0 },
     // Inside the wooden frame of the sandbox export.
     sand: { x: D_SAND.x, y: D_SAND.y, w: 668 * DK_SB, h: 632 * DK_SB },
