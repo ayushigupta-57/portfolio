@@ -16,6 +16,7 @@ import { Rustler } from "../home/Rustler";
 import { Sandpit } from "../home/Sandpit";
 import { Ukulele } from "../home/Ukulele";
 import { useMusic } from "../home/useMusic";
+import { DesktopHint } from "../home/DesktopHint";
 import home from "../home/Home.module.css";
 import styles from "./Screen01.module.css";
 
@@ -355,7 +356,7 @@ export function Screen01() {
                 <Img src={H + "wooden-note"} alt="" className={home.art} style={boxStyle(layout.hello.board)} />
               </ShadowLayer>
             )}
-            <ChalkNote oval={layout.hello.boardOval} send={layout.hello.send} scale={layout.type.chalkScale} />
+            <ChalkNote oval={layout.hello.boardOval} send={layout.hello.send} scale={layout.type.chalkScale} compose={isMobile} />
           </section>
           {layout.rustlersBelow.map((r, i) => (
             <Rustler key={`b${i}`} spec={r} reducedMotion={reducedMotion} />
@@ -398,6 +399,7 @@ export function Screen01() {
         <EndHint visible={landed && panel === null && !atContact && !spreading} centerX={left + (layout.width * scale) / 2} />
       </div>
 
+      {isMobile && <DesktopHint />}
       {music.started && (
         <button className={home.musicButton} onClick={music.playing ? music.stop : music.start} data-playing={music.playing}>
           {music.playing ? (
