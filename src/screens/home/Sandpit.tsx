@@ -197,7 +197,8 @@ export function Sandpit({
       small.width = rect.w;
       small.height = rect.h;
       small.getContext("2d")!.drawImage(c, 0, 0, rect.w, rect.h);
-      await sendDrawing(small.toDataURL("image/jpeg", 0.85));
+      const blob = await new Promise<Blob>((ok, fail) => small.toBlob((b) => (b ? ok(b) : fail(new Error("no image"))), "image/jpeg", 0.88));
+      await sendDrawing(blob);
       setSendState("sent");
       setTimeout(() => setSendState("idle"), 3500);
     } catch {

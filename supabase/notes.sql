@@ -47,3 +47,7 @@ create table if not exists public.drawings (
 alter table public.drawings enable row level security;
 create policy "Visitors can send a drawing" on public.drawings for insert to anon with check (true);
 grant insert on public.drawings to anon;
+
+-- 2026-11-30: drawings now go to Storage as real image files (bucket "drawings").
+insert into storage.buckets (id, name, public) values ('drawings', 'drawings', false) on conflict (id) do nothing;
+create policy "Visitors can upload drawings" on storage.objects for insert to anon with check (bucket_id = 'drawings');
