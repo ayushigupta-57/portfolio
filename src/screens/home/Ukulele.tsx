@@ -20,6 +20,8 @@ const AT_Y2 = [207, 240, 272, 304];
 const NOTES = [440, 261.63, 349.23, 440];
 /** Where the strings can be strummed (local units). */
 const BAND = { x0: 165, x1: 345, y0: 200, y1: 1270 };
+/** Size of the ukulele image in those units. */
+const IMG_W = 500.3, IMG_H = 1519.7;
 
 const stringX = (k: number, y: number) => AT_Y1[k] + ((AT_Y2[k] - AT_Y1[k]) * (y - Y1)) / (Y2 - Y1);
 
@@ -94,7 +96,9 @@ export function Ukulele({ box, toWorld, onStrum, locked, reducedMotion }: Props)
     const w = toWorld(clientX, clientY);
     const a = (-box.rotate * Math.PI) / 180;
     const dx = w.x - box.cx, dy = w.y - box.cy;
-    return { x: dx * Math.cos(a) - dy * Math.sin(a) + box.w / 2, y: dx * Math.sin(a) + dy * Math.cos(a) + box.h / 2 };
+    // In the ukulele image's own units (500 x 1520), whatever size it's drawn at.
+    const k = IMG_W / box.w;
+    return { x: (dx * Math.cos(a) - dy * Math.sin(a) + box.w / 2) * k, y: (dx * Math.sin(a) + dy * Math.cos(a) + box.h / 2) * k };
   };
 
   const shake = () => {
@@ -147,7 +151,7 @@ export function Ukulele({ box, toWorld, onStrum, locked, reducedMotion }: Props)
   return (
     <div className={styles.ukulele} style={style}>
       <img ref={imgRef} src={`${A}ukulele@2x.webp`} srcSet={`${A}ukulele@1x.webp 1x, ${A}ukulele@2x.webp 2x`} alt="" draggable={false} />
-      <svg className={styles.stringLines} viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
+      <svg className={styles.stringLines} viewBox={`0 0 ${IMG_W} ${IMG_H}`} aria-hidden="true">
         {[0, 1, 2, 3].map((k) => (
           <path
             key={k}
@@ -161,7 +165,7 @@ export function Ukulele({ box, toWorld, onStrum, locked, reducedMotion }: Props)
       <div
         className={styles.strings}
         data-locked={locked}
-        style={{ left: BAND.x0, top: BAND.y0, width: BAND.x1 - BAND.x0, height: BAND.y1 - BAND.y0 }}
+        style={{ left: (BAND.x0 * box.w) / IMG_W, top: (BAND.y0 * box.w) / IMG_W, width: ((BAND.x1 - BAND.x0) * box.w) / IMG_W, height: ((BAND.y1 - BAND.y0) * box.w) / IMG_W }}
         onPointerMove={onMove}
         onPointerDown={(e) => {
           (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);

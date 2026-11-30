@@ -333,3 +333,6 @@
 .cardHit:focus-visible .ticketName {
   text-decoration-color: currentColor;
 }
+[data-layout="mobile"] .ticketName {
+  font-size: 15px;
+}

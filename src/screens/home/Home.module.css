@@ -543,3 +543,47 @@
   outline: 3px solid #fffaf0;
   outline-offset: 3px;
 }
+
+/* ---- Phone layout ---- */
+:global([data-layout="mobile"]) .headline {
+  text-align: center;
+}
+:global([data-layout="mobile"]) .resumeButton {
+  font-size: 15px;
+}
+:global([data-layout="mobile"]) .social {
+  width: 54px;
+  height: 51px;
+}
+:global([data-layout="mobile"]) .footer {
+  max-width: 320px;
+  font-size: 15px;
+  text-align: center;
+}
+:global([data-layout="mobile"]) .madeWith {
+  margin-top: -10px;
+  font-size: 12px;
+}
+:global([data-layout="mobile"]) .footerBand {
+  gap: 14px;
+}
+:global([data-layout="mobile"]) .sandAction {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+:global([data-layout="mobile"]) .smooth {
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}
+:global([data-layout="mobile"]) .sendNote {
+  font-size: 16px;
+}
+@media (max-width: 600px) {
+  .musicButton {
+    right: 14px;
+    bottom: 14px;
+    min-height: 40px;
+    font-size: 14px;
+  }
+}

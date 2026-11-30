@@ -11,16 +11,6 @@ type Stage = {
   view: { left: number; right: number; top: number; bottom: number };
 };
 
-/**
- * At most this many artboard units of height need to show. Wide windows (16:9 and
- * wider) fill their width and crop a little off the top and bottom instead of
- * leaving wide grass margins, which shrank everything and pulled the ukulele fully
- * into view on full-screen desktops.
- */
-const MIN_VISIBLE_HEIGHT = 800;
-/** Artboard y kept at the middle of the window (the postcard sits slightly below 512). */
-const FOCUS_Y = 540;
-
 function measure(): Stage {
   const vw = window.innerWidth;
   // Visual viewport height avoids mobile browser-bar jumps.
@@ -28,11 +18,11 @@ function measure(): Stage {
   const isMobile = vw / vh < MOBILE_MAX_ASPECT;
   const layout = isMobile ? MOBILE : DESKTOP;
   // Fill the width, unless that would show fewer than MIN_VISIBLE_HEIGHT units of height.
-  const scale = Math.min(vw / layout.width, vh / Math.min(layout.height, MIN_VISIBLE_HEIGHT));
+  const scale = Math.min(vw / layout.width, vh / Math.min(layout.height, layout.minVisibleHeight));
   const spareX = vw - layout.width * scale;
   const left = ANCHOR_LEFT[isMobile ? "mobile" : "desktop"] ? 0 : spareX / 2;
   const fitsHeight = layout.height * scale <= vh;
-  const top = fitsHeight ? (vh - layout.height * scale) / 2 : vh / 2 - FOCUS_Y * scale;
+  const top = fitsHeight ? (vh - layout.height * scale) / 2 : vh / 2 - layout.focusY * scale;
   const view = { left: -left / scale, right: (vw - left) / scale, top: -top / scale, bottom: (vh - top) / scale };
   return { layout, scale, isMobile, left, top, view };
 }

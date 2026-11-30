@@ -65,7 +65,7 @@ type State = "idle" | "sending" | "sent" | "error";
  * with a name (needed) and an email (optional). Send sits on the grass below.
  * Everything on the board is turned to line up with the oval.
  */
-export function ChalkNote({ oval, send }: { oval: Oval; send: { cx: number; cy: number; w: number; h: number } }) {
+export function ChalkNote({ oval, send, scale = 1 }: { oval: Oval; send: { cx: number; cy: number; w: number; h: number }; scale?: number }) {
   const [message, setMessage] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -113,7 +113,7 @@ export function ChalkNote({ oval, send }: { oval: Oval; send: { cx: number; cy: 
         className={styles.board}
         onSubmit={submit}
         data-state={state}
-        style={{ left: oval.cx - oval.rx, top: oval.cy - oval.ry, width: W, height: H, transform: `rotate(${oval.textRotate}deg)` }}
+        style={{ left: oval.cx - oval.rx, top: oval.cy - oval.ry, width: W, height: H, transform: `rotate(${oval.textRotate}deg) scale(${scale})` }}
         aria-label="Leave a note for Ayushi"
       >
         <svg className={styles.boardTitle} viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
