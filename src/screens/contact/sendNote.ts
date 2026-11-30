@@ -24,17 +24,23 @@ export async function sendNote(note: Note): Promise<void> {
   if (!res.ok) throw new Error(`Note not sent (${res.status})`);
 }
 
-/** Sends a sandpit drawing (a JPEG data URL) to the private `drawings` table. */
-export async function sendDrawing(image: string): Promise<void> {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/drawings`, {
+/**
+ * Uploads a sandpit drawing as a JPEG file to the private Storage bucket
+ * `drawings`, so it can be previewed in the Supabase dashboard (Storage → drawings).
+ * Visitors can upload but never list, read or overwrite.
+ */
+export async function sendDrawing(image: Blob): Promise<void> {
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const name = `${stamp}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/drawings/${name}`, {
     method: "POST",
     headers: {
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      "Content-Type": "application/json",
-      Prefer: "return=minimal",
+      "Content-Type": "image/jpeg",
+      "x-upsert": "false",
     },
-    body: JSON.stringify({ image }),
+    body: image,
   });
   if (!res.ok) throw new Error(`Drawing not sent (${res.status})`);
 }
