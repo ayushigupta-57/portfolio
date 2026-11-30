@@ -217,3 +217,9 @@ Figma: "Homepage scene" (489:2042) and "Homepage back" (498:2344). One world 144
 ## Round — phone cue, lighter case-study clips
 - Phone: the "Click and Drag to Strum it" note now tucks under the ukulele's neck, matching desktop; the pink flower moved up to make room.
 - Case-study clips: VP9 WebM alongside the MP4 fallback (8.9 MB → 2.8 MB). Clips load only when they near the screen and pause when they leave.
+
+## Round — one gesture per step, Explore My Work, compact contact section
+- Homepage moves in steps: one wheel flick / swipe / arrow key glides to the next stop and the animations play on the way. Stops: start → postcard turned with resume and tickets out → tickets spread → tickets on the grass → "Get your hands dirty" + footer (phones add a stop between the sandpit and the chalkboard). Momentum and gestures during a glide are ignored. Space/PageDown/arrows/Home/End work; reduced motion jumps.
+- "Explore My Work" sits under Resume (beside it in the phone strip) and glides to the tickets on the grass. The photo stamp glides back to the start.
+- Desktop contact section fits one screen: headline across the top (it peeks in under the tickets on the grass), chalkboard at 0.66, sandpit at 0.56, buttons under each, footer below.
+- Case studies: "Next: <project>" pill top right (opposite Back), "Back to top" under the last slide before More work.

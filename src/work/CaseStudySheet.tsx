@@ -38,10 +38,15 @@ export function CaseStudySheet({
   });
   // The other projects, for the row at the end.
   const others = PROJECTS.filter((p) => p.caseStudyUrl !== study.path);
+  // Next project, in the order the tickets lie on the table (wrapping round).
+  const here = PROJECTS.findIndex((p) => p.caseStudyUrl === study.path);
+  const next = PROJECTS[(here + 1) % PROJECTS.length];
+  const topRef = useRef<HTMLElement>(null);
 
   return (
     <div className={styles.wrap} data-backdrop="true">
       <motion.article
+        ref={topRef}
         className={styles.sheet}
         style={{ background: study.paper }}
         initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 80 }}
@@ -53,6 +58,11 @@ export function CaseStudySheet({
         <button className={styles.back} onClick={onBack}>
           <span aria-hidden="true">←</span> Back
         </button>
+        {next && next.caseStudyUrl !== study.path && (
+          <button className={styles.next} onClick={() => onOpenProject(next.caseStudyUrl)}>
+            Next: {next.name} <span aria-hidden="true">→</span>
+          </button>
+        )}
 
         <header className={styles.hero}>
           <div className={styles.heroText}>
@@ -126,6 +136,20 @@ export function CaseStudySheet({
               ))}
             </section>
           ))}
+        </div>
+
+        <div className={styles.toTopRow}>
+          <button
+            className={styles.toTop}
+            onClick={() => {
+              // Scroll whichever box holds the sheet (the overlay) back to its top.
+              let el = topRef.current?.parentElement ?? null;
+              while (el && !/(auto|scroll)/.test(getComputedStyle(el).overflowY)) el = el.parentElement;
+              (el ?? window).scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+            }}
+          >
+            <span aria-hidden="true">↑</span> Back to top
+          </button>
         </div>
 
         <motion.nav className={styles.more} aria-labelledby="cs-more" {...reveal()}>

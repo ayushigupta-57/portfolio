@@ -87,16 +87,22 @@ export const CARD = {
 } as const;
 
 const PC = { cx: 802.1, cy: 592 };
-/** Chalkboard moved down under the headline (2026-11-30). */
-const BOARD_DOWN = 150;
+/** "Get your hands dirty" section, sized to fit one screen on desktop. */
+const HELLO_TOP = 1655;
+const DK_SB = 0.56;
+const DK_BOARD = 0.66;
+const D_FOOTER = 175;
+const D_SB = { cx: 905, cy: HELLO_TOP + 80 + (883 * DK_SB) / 2 };
+const D_BOARD = { cx: 395, cy: HELLO_TOP + 85 + (687 * DK_BOARD) / 2 };
+const D_WORLD = Math.round(D_SB.cy + (883 * DK_SB) / 2 + 62 + D_FOOTER);
 
 export const DESKTOP: StageLayout = {
   width: 1440,
   height: 1024,
-  worldHeight: 2950,
+  worldHeight: D_WORLD,
   minVisibleHeight: 800,
   focusY: 540,
-  type: { headline: 56, drawHere: 46, chalkScale: 1 },
+  type: { headline: 56, drawHere: 30, chalkScale: DK_BOARD },
   // Same picnic cloth as before, moved (Figma "Placemat (one, shared by both screens)").
   placemat: { cx: 215.5, cy: 485.5, w: 1679, h: 1679, rotate: 0 },
   postcard: { ...PC, scale: 1, rotate: 0 },
@@ -125,8 +131,8 @@ export const DESKTOP: StageLayout = {
     { kind: "leaf", cx: 1320, cy: 1250, w: 240, h: 184, rotate: 35 },
     { kind: "flower-pink", cx: 1335, cy: 1440, w: 150, h: 149, rotate: 0 },
     { kind: "flower-white", cx: 410, cy: 1530, w: 120, h: 122, rotate: -15 },
-    { kind: "flower-pink", cx: 1385, cy: 1760, w: 140, h: 139, rotate: 40 },
-    { kind: "leaf", cx: 500, cy: 2715, w: 230, h: 176, rotate: 160 },
+    { kind: "flower-pink", cx: 1340, cy: 1900, w: 130, h: 129, rotate: 40 },
+    { kind: "leaf", cx: 150, cy: 2120, w: 210, h: 161, rotate: 160 },
   ],
   dragOut: {
     // The resume shows its top part (the rest stays under the postcard).
@@ -154,28 +160,28 @@ export const DESKTOP: StageLayout = {
     ],
   },
   hello: {
-    // One row: the headline's top lines up with the top of the sandbox frame,
-    // the chalkboard sits under the headline, the sandbox beside both.
-    headline: { cx: 266, cy: 1810 + 67, w: 360, h: 134, rotate: 0 },
-    sandbox: { cx: 940.2, cy: 2206.1, w: 846, h: 883, rotate: 0 },
+    // Fits one screen (2026-11-30): headline across the top, peeking in under the
+    // tickets on the grass; chalkboard left, sandpit right, buttons under each,
+    // footer below. Board and sandpit are scaled down (DK_BOARD, DK_SB) to fit.
+    headline: { cx: 650, cy: HELLO_TOP + 35, w: 900, h: 70, rotate: 0 },
+    sandbox: { cx: D_SB.cx, cy: D_SB.cy, w: 846 * DK_SB, h: 883 * DK_SB, rotate: 0 },
     // Inside the wooden frame of the sandbox export.
-    sand: { x: 940.2 - 423 + 96, y: 2206.1 - 441.5 + 126, w: 668, h: 632 },
-    board: { cx: 334.5, cy: 2141.4 + BOARD_DOWN, w: 631, h: 687, rotate: 0 },
-    // Fitted to the dark oval of WoodenNote.png: long axis at 62°, so lines of
-    // text run at -28° (perpendicular to it).
+    sand: { x: D_SB.cx - (846 * DK_SB) / 2 + 96 * DK_SB, y: D_SB.cy - (883 * DK_SB) / 2 + 126 * DK_SB, w: 668 * DK_SB, h: 632 * DK_SB },
+    board: { cx: D_BOARD.cx, cy: D_BOARD.cy, w: 631 * DK_BOARD, h: 687 * DK_BOARD, rotate: 0 },
+    // Fitted to the dark oval of WoodenNote.png (drawn at full size, then scaled).
     // Writing runs at the same -8° as the "Leave a Note here" line in Figma.
-    boardOval: { cx: 19 + 313.5, cy: 1797.9 + BOARD_DOWN + 348.9, rx: 183, ry: 238, rotate: -28, textRotate: -8 },
+    boardOval: { cx: D_BOARD.cx + (313.5 - 315.5) * DK_BOARD, cy: D_BOARD.cy + (348.9 - 343.5) * DK_BOARD, rx: 183, ry: 238, rotate: -28, textRotate: -8 },
     // On the grass under the board.
-    send: { cx: 340, cy: 2436 + BOARD_DOWN - 14, w: 150, h: 46, rotate: 0 },
-    smooth: { cx: 1162, cy: 2557 },
+    send: { cx: D_BOARD.cx, cy: D_BOARD.cy + (687 * DK_BOARD) / 2 + 34, w: 150, h: 46, rotate: 0 },
+    smooth: { cx: D_SB.cx + 221.8 * DK_SB, cy: D_SB.cy + 350.9 * DK_SB },
     sandItems: [
-      { kind: "leaf", x: 536.8, y: 549.4, w: 200, h: 153, rotate: 20 },
-      { kind: "flower-white", x: 601.8, y: 504.4, w: 96, h: 98, rotate: 10 },
-      { kind: "flower-pink", x: 610, y: 575, w: 110, h: 109, rotate: -20 },
+      { kind: "leaf", x: 536.8 * DK_SB, y: 549.4 * DK_SB, w: 200 * DK_SB, h: 153 * DK_SB, rotate: 20 },
+      { kind: "flower-white", x: 601.8 * DK_SB, y: 504.4 * DK_SB, w: 96 * DK_SB, h: 98 * DK_SB, rotate: 10 },
+      { kind: "flower-pink", x: 610 * DK_SB, y: 575 * DK_SB, w: 110 * DK_SB, h: 109 * DK_SB, rotate: -20 },
     ],
-    sandActions: { cx: 940.2, cy: 2688 },
+    sandActions: { cx: D_SB.cx, cy: D_SB.cy + (883 * DK_SB) / 2 + 32 },
     // Instagram left out (Ayushi, 2026-11-30). Socials get their own footer.
-    footerBand: { y: 2730, h: 220 },
+    footerBand: { y: D_WORLD - D_FOOTER, h: D_FOOTER },
   },
 };
 
