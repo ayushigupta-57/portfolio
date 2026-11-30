@@ -210,14 +210,15 @@ export const MOBILE: StageLayout = {
   resumeButton: { cx: 390 - 64, cy: 46, w: 108, h: 38, rotate: 0 },
   // Peeks in from the bottom left, strings across the screen's lower corner.
   ukulele: { cx: -10, cy: 575, w: 500.3 * 0.5, h: 1519.7 * 0.5, rotate: -23.65 },
-  ukuleleCue: { cx: 285, cy: 640, w: 341 * 0.5, h: 330 * 0.5, rotate: 0 },
+  // Same spot as desktop: tucked under the ukulele's neck (desktop offset, at the ukulele's 0.5 scale).
+  ukuleleCue: { cx: -10 + 162.4 * 0.5 + 20, cy: 575 - 34.4 * 0.5, w: 341 * 0.5, h: 330 * 0.5, rotate: 0 },
   rustlers: [
     { kind: "flower-white", cx: 60, cy: 135, w: 72, h: 74, rotate: 0 },
     { kind: "leaf", cx: 110, cy: 150, w: 140, h: 107, rotate: 0 },
     { kind: "flower-pink", cx: 320, cy: 150, w: 92, h: 92, rotate: 0 },
     { kind: "flower-white", cx: 350, cy: 535, w: 62, h: 64, rotate: 0 },
     { kind: "leaf", cx: 340, cy: 745, w: 140, h: 107, rotate: 0, flip: true },
-    { kind: "flower-pink", cx: 175, cy: 545, w: 86, h: 86, rotate: 0 },
+    { kind: "flower-pink", cx: 225, cy: 520, w: 86, h: 86, rotate: 0 },
   ],
   rustlersBelow: [
     { kind: "flower-white", cx: 40, cy: 1240, w: 62, h: 64, rotate: 25 },

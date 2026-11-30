@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import type { CaseStudy } from "./types";
 import { PROJECTS } from "../screens/screen-01/projects";
@@ -109,17 +110,7 @@ export function CaseStudySheet({
               {c.sections.map((s) => (
                 <motion.figure key={s.img} className={styles.figure} {...reveal()}>
                   {s.video && !reducedMotion ? (
-                    <video
-                      src={`${A}${s.video}.mp4`}
-                      poster={`${A}${s.img}.webp`}
-                      width={s.w}
-                      height={s.h}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      aria-label={s.text}
-                    />
+                    <LazyVideo base={`${A}${s.video}`} poster={`${A}${s.img}.webp`} width={s.w} height={s.h} label={s.text} />
                   ) : (
                     <img
                       src={`${A}${s.img}.webp`}
@@ -182,5 +173,39 @@ function Postmark() {
         ))}
       </g>
     </svg>
+  );
+}
+
+/**
+ * A looping clip that downloads only when it nears the screen and pauses when it leaves.
+ * WebM (VP9, about a third of the size) first; MP4 for browsers that can't play it.
+ */
+function LazyVideo({ base, poster, width, height, label }: { base: string; poster: string; width: number; height: number; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          if (v.preload !== "auto") {
+            v.preload = "auto";
+            v.load();
+          }
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      },
+      { rootMargin: "300px 0px" },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <video ref={ref} poster={poster} width={width} height={height} loop muted playsInline preload="none" aria-label={label}>
+      <source src={`${base}.webm`} type="video/webm" />
+      <source src={`${base}.mp4`} type="video/mp4" />
+    </video>
   );
 }

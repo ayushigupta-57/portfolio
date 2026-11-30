@@ -213,3 +213,7 @@ Figma: "Homepage scene" (489:2042) and "Homepage back" (498:2344). One world 144
 - Phones (aspect ≤ 0.8) get an iOS-style alert on first load each visit: "Best on a bigger screen", with "Copy link for later" and "Continue on phone". Escape closes it; it's remembered for the session.
 - On phones the chalkboard is read-only; tapping it or "Send note" opens an iOS bottom sheet (Cancel / Leave a Note / Send) with the note, Name (required) and Email (optional). Typing mirrors live onto the chalkboard; Send posts from the sheet and the board shows the thank-you.
 - Phones only: a frosted grass-green strip (92 px) fades in behind the photo stamp and Resume as the stamp docks; the world scrolls under it. Desktop keeps no strip.
+
+## Round — phone cue, lighter case-study clips
+- Phone: the "Click and Drag to Strum it" note now tucks under the ukulele's neck, matching desktop; the pink flower moved up to make room.
+- Case-study clips: VP9 WebM alongside the MP4 fallback (8.9 MB → 2.8 MB). Clips load only when they near the screen and pause when they leave.
