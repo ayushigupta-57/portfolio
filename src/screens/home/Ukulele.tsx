@@ -75,6 +75,18 @@ type Props = {
  */
 export function Ukulele({ box, toWorld, onStrum, locked, reducedMotion }: Props) {
   const imgRef = useRef<HTMLImageElement>(null);
+  const lineRefs = useRef<(SVGPathElement | null)[]>([]);
+
+  /** A plucked string shimmers: a blurred, widening copy swings side to side and dies away. */
+  const vibrate = (k: number) => {
+    const el = lineRefs.current[k];
+    if (!el || reducedMotion) return;
+    const amp = [2.2, -1.8, 1.4, -1.1, 0.8, -0.5, 0.3, 0];
+    el.animate(
+      amp.map((a, i) => ({ transform: `translateX(${a}px)`, opacity: i === amp.length - 1 ? 0 : 0.9 - i * 0.08, strokeWidth: `${3.4 - i * 0.25}px` })),
+      { duration: 700, easing: "linear" },
+    );
+  };
   const last = useRef<{ x: number; t: number } | null>(null);
   const sweep = useRef<{ strings: Set<number>; t: number }>({ strings: new Set(), t: 0 });
 
@@ -113,7 +125,12 @@ export function Ukulele({ box, toWorld, onStrum, locked, reducedMotion }: Props)
       if (sx > lo && sx <= hi) hit.push(k);
     }
     if (!hit.length) return;
-    hit.forEach((k, i) => setTimeout(() => pluck(NOTES[k]), i * 18));
+    hit.forEach((k, i) =>
+      setTimeout(() => {
+        pluck(NOTES[k]);
+        vibrate(k);
+      }, i * 18),
+    );
     shake();
     const s = sweep.current;
     // A strum is three or more strings crossed in one sweep (no long pause between them).
@@ -130,6 +147,17 @@ export function Ukulele({ box, toWorld, onStrum, locked, reducedMotion }: Props)
   return (
     <div className={styles.ukulele} style={style}>
       <img ref={imgRef} src={`${A}ukulele@2x.webp`} srcSet={`${A}ukulele@1x.webp 1x, ${A}ukulele@2x.webp 2x`} alt="" draggable={false} />
+      <svg className={styles.stringLines} viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
+        {[0, 1, 2, 3].map((k) => (
+          <path
+            key={k}
+            ref={(el) => {
+              lineRefs.current[k] = el;
+            }}
+            d={`M ${stringX(k, BAND.y0)} ${BAND.y0} L ${stringX(k, BAND.y1)} ${BAND.y1}`}
+          />
+        ))}
+      </svg>
       <div
         className={styles.strings}
         data-locked={locked}

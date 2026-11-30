@@ -71,7 +71,7 @@ const restAmount = (p: number) => (p < 0.1 ? 1 - p / 0.1 : p > 0.9 ? (p - 0.9) /
 export function Screen01() {
   const sectionRef = useRef<HTMLElement>(null);
   const cardShadowRef = useRef<HTMLDivElement>(null);
-  const { layout, scale, isMobile, left, top } = useStage();
+  const { layout, scale, isMobile, left, top, view } = useStage();
   const reducedMotion = useReducedMotion() ?? false;
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -136,10 +136,10 @@ export function Screen01() {
   // down the world to "Get your hands dirty".
   // Last three stages: the tickets drop onto the grass while the view follows them
   // down, the view rests there a while, then slides on to "Get your hands dirty".
-  const stages = 9;
+  const stages = 8;
   const HELLO_STAGES = 3;
   /** Stage in which the project cards spread out. */
-  const SPREAD_STAGE = 3;
+  const SPREAD_STAGE = 2;
   // Each stage completes slightly before its end (3% slack): browsers with display
   // scaling (e.g. Windows at 125%) can stop a fraction of a pixel short of the
   // bottom, which would otherwise leave the last stage unfinished.
@@ -150,7 +150,9 @@ export function Screen01() {
   // notches instead of jumping, and eases to rest when scrolling stops.
   // The drag-out stays tied directly to scroll (its stop-motion is intentional).
   const flipSmooth = useSpring(flipP, { stiffness: 170, damping: 30, mass: 0.6, restDelta: 0.0002 });
-  const dragP = useTransform(scrollYProgress, (p) => stageP(p, 1));
+  // Pieces are out by just over half of their scroll; the rest is a short pause
+  // where the resume can be clicked, then the tickets spread.
+  const dragP = useTransform(scrollYProgress, (p) => Math.min(1, stageP(p, 1) / 0.55));
   const contactRaw = useTransform(scrollYProgress, (p) => Math.max(0, Math.min(1, (p * stages - (stages - HELLO_STAGES)) / (HELLO_STAGES * SLACK))));
   // Last stage: first the spread cards gather back into their bundle, then the view slides down.
   // The tickets settle onto the grass while the view is already sliding down, so
@@ -169,7 +171,7 @@ export function Screen01() {
   // land mid-screen), rests there, then slides to the bottom of the world.
   const SPREAD_DRIFT = layout.dragOut.spreadDrift;
   const GROUND_VIEW = layout.dragOut.groundView;
-  const END = layout.worldHeight - layout.height;
+  const END = layout.worldHeight - view.bottom;
   const cameraTarget = useTransform(scrollYProgress, () => {
     const u = contactRaw.get();
     const drift = SPREAD_DRIFT * spreadIn.get();
@@ -179,25 +181,27 @@ export function Screen01() {
       return drift + (GROUND_VIEW - drift) * t * t * (3 - 2 * t);
     }
     if (u < GROUND_HOLD) return GROUND_VIEW;
-    return GROUND_VIEW + (END - GROUND_VIEW) * ((u - GROUND_HOLD) / (1 - GROUND_HOLD));
+    // On wide windows less height shows, so "Get your hands dirty" gets its own
+    // stop (headline just under the header) before the footer.
+    const hello = Math.min(END, layout.hello.headline.cy - layout.hello.headline.h / 2 - (view.top + 110));
+    const ease = (t: number) => t * t * (3 - 2 * t);
+    if (u < 0.78) return GROUND_VIEW + (hello - GROUND_VIEW) * ease((u - GROUND_HOLD) / (0.78 - GROUND_HOLD));
+    if (u < 0.88) return hello;
+    return hello + (END - hello) * ease((u - 0.88) / 0.12);
   });
   const cameraSmooth = useSpring(cameraTarget, { stiffness: 140, damping: 30, mass: 0.7, restDelta: 0.05 });
   const cameraY = useTransform(cameraSmooth, (c) => -c);
-  // While the view slides down, the world disappears under a line just below the
-  // stamp and Resume button (soft 30-unit fade), instead of passing behind them.
-  const HEADER = 175;
-  const clipMask = useTransform(cameraY, (y) => {
-    const c = -y;
-    if (c <= 0.5) return "none";
-    const edge = 3000 + Math.min(HEADER, c);
-    return `linear-gradient(to bottom, transparent ${edge - 30}px, #000 ${edge}px)`;
-  });
   // The photo stamp lifts off the postcard as it starts turning and settles top left.
   const stampT = useTransform(flipSmooth, (v) => {
     const t = Math.max(0, Math.min(1, v / 0.55));
     return t * t * (3 - 2 * t);
   });
-  const st = layout.stamp;
+  // Stamp and Resume button keep their Figma distances from the window's corners.
+  const st = {
+    from: layout.stamp.from,
+    to: { ...layout.stamp.to, cx: view.left + layout.stamp.to.cx, cy: view.top + layout.stamp.to.cy },
+  };
+  const resumeBox = { ...layout.resumeButton, cx: view.right - (layout.width - layout.resumeButton.cx), cy: view.top + layout.resumeButton.cy };
   const stampX = useTransform(stampT, (t) => st.from.cx + (st.to.cx - st.from.cx) * t - st.from.w / 2);
   const stampY = useTransform(stampT, (t) => st.from.cy + (st.to.cy - st.from.cy) * t - 120 * Math.sin(Math.PI * t) - st.from.h / 2);
   const stampScale = useTransform(stampT, (t) => 1 + (st.to.w / st.from.w - 1) * t);
@@ -264,7 +268,7 @@ export function Screen01() {
             aria-hidden="true"
             style={{ backgroundImage: `image-set(url("${GRASS}@1x.webp") 1x, url("${GRASS}@2x.webp") 2x)` }}
           />
-          <motion.div className={home.scrollClip} style={{ maskImage: clipMask, WebkitMaskImage: clipMask }}>
+          <motion.div className={home.scrollClip}>
           <div className={home.scrollClipInner}>
           <motion.div className={styles.camera} style={{ y: cameraY }}>
           {/* Seamless grass that moves with the world, so the screens join without a seam. */}
@@ -321,7 +325,7 @@ export function Screen01() {
             <ShadowLayer spec={SHADOWS.ipod}>
               <Img src={H + "sandbox"} alt="" className={home.art} style={boxStyle(layout.hello.sandbox)} />
             </ShadowLayer>
-            <Sandpit rect={layout.hello.sand} button={layout.hello.smooth} />
+            <Sandpit rect={layout.hello.sand} button={layout.hello.smooth} items={layout.hello.sandItems} actions={layout.hello.sandActions} sandbox={layout.hello.sandbox} />
             <span className={home.drawHere} style={{ left: layout.hello.sand.x + 22, top: layout.hello.sand.y + 18 }} aria-hidden="true">
               Draw here
             </span>
@@ -361,7 +365,7 @@ export function Screen01() {
             >
               <img src={`${H}stamp-photo@2x.webp`} srcSet={`${H}stamp-photo@1x.webp 1x, ${H}stamp-photo@2x.webp 2x`} alt="" draggable={false} />
             </motion.button>
-            <button className={home.resumeButton} style={boxStyle(layout.resumeButton)} onClick={() => openPanel("resume")}>
+            <button className={home.resumeButton} style={boxStyle(resumeBox)} onClick={() => openPanel("resume")}>
               Resume <span aria-hidden="true">→</span>
             </button>
           </div>
@@ -371,14 +375,18 @@ export function Screen01() {
         <EndHint visible={landed && panel === null && !atContact && !spreading} centerX={left + (layout.width * scale) / 2} />
       </div>
 
-      {music.playing && (
-        <button className={home.musicButton} onClick={music.stop}>
-          <span className={home.bars} aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          Stop music
+      {music.started && (
+        <button className={home.musicButton} onClick={music.playing ? music.stop : music.start} data-playing={music.playing}>
+          {music.playing ? (
+            <span className={home.bars} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          ) : (
+            <span className={home.note} aria-hidden="true">♪</span>
+          )}
+          {music.playing ? "Stop music" : "Strum again"}
         </button>
       )}
 
