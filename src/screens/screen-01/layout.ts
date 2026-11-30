@@ -133,9 +133,9 @@ export const DESKTOP: StageLayout = {
     // Tickets on the grass (y ~1135-1550 with names) sit mid-screen, below the header band.
     groundView: 800,
     spread: [
-      { cx: 720, cy: 920, h: 520, rotate: 2 },
-      { cx: 290, cy: 920, h: 520, rotate: -3 },
-      { cx: 1150, cy: 920, h: 520, rotate: -1.5 },
+      { cx: 720, cy: 950, h: 480, rotate: 2 },
+      { cx: 290, cy: 950, h: 480, rotate: -3 },
+      { cx: 1150, cy: 950, h: 480, rotate: -1.5 },
     ],
     // Same left-to-right order as the spread (OCE, Oracare, Breezy), so they don't cross.
     ground: [

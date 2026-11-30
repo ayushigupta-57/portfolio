@@ -183,7 +183,7 @@ export function Screen01() {
     if (u < GROUND_HOLD) return GROUND_VIEW;
     // On wide windows less height shows, so "Get your hands dirty" gets its own
     // stop (headline just under the header) before the footer.
-    const hello = Math.min(END, layout.hello.headline.cy - layout.hello.headline.h / 2 - (view.top + 195));
+    const hello = Math.min(END, layout.hello.headline.cy - layout.hello.headline.h / 2 - (view.top + 110));
     const ease = (t: number) => t * t * (3 - 2 * t);
     if (u < 0.78) return GROUND_VIEW + (hello - GROUND_VIEW) * ease((u - GROUND_HOLD) / (0.78 - GROUND_HOLD));
     if (u < 0.88) return hello;
@@ -191,15 +191,6 @@ export function Screen01() {
   });
   const cameraSmooth = useSpring(cameraTarget, { stiffness: 140, damping: 30, mass: 0.7, restDelta: 0.05 });
   const cameraY = useTransform(cameraSmooth, (c) => -c);
-  // While the view slides down, the world disappears under a line just below the
-  // stamp and Resume button (soft 30-unit fade), instead of passing behind them.
-  const HEADER = 175;
-  const clipMask = useTransform(cameraY, (y) => {
-    const c = -y;
-    if (c <= 0.5) return "none";
-    const edge = 3000 + view.top + Math.min(HEADER, c);
-    return `linear-gradient(to bottom, transparent ${edge - 30}px, #000 ${edge}px)`;
-  });
   // The photo stamp lifts off the postcard as it starts turning and settles top left.
   const stampT = useTransform(flipSmooth, (v) => {
     const t = Math.max(0, Math.min(1, v / 0.55));
@@ -277,7 +268,7 @@ export function Screen01() {
             aria-hidden="true"
             style={{ backgroundImage: `image-set(url("${GRASS}@1x.webp") 1x, url("${GRASS}@2x.webp") 2x)` }}
           />
-          <motion.div className={home.scrollClip} style={{ maskImage: clipMask, WebkitMaskImage: clipMask }}>
+          <motion.div className={home.scrollClip}>
           <div className={home.scrollClipInner}>
           <motion.div className={styles.camera} style={{ y: cameraY }}>
           {/* Seamless grass that moves with the world, so the screens join without a seam. */}
