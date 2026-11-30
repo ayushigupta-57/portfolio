@@ -85,7 +85,7 @@
 }
 
 .shadowLayer > * {
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 /* Decorative artwork (iPod and its cable, envelope, placemat…) never takes clicks:

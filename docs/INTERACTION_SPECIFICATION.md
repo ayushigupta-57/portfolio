@@ -186,3 +186,16 @@ Scroll stages (desktop): 1 flip → 2 drag-out → 3 project cards spread across
 - 2026-11-30: Added a full screen of rest after the drag-out (7 stages on desktop) so the resume can be clicked; before, the resume was only clickable in a ~40px band between the drag-out ending and the spread starting.
 - 2026-11-30: Note form — email optional ("Your email (optional, if you'd like a reply)"); thank-you promises a reply only when an email was left. Needs the SQL at the end of supabase/notes.sql.
 - 2026-11-30: Resume letter shows the resume printed on the ResumeOpen paper (blue recoloured to the frame red), shortened sheet, download button in the band under Education; resume text hidden for screen readers.
+
+## Homepage v2 (2026-11-30, desktop)
+Figma: "Homepage scene" (489:2042) and "Homepage back" (498:2344). One world 1440 × 2705; the camera slides down it.
+- **Front:** straight postcard (Postcard.png, stamps and text baked in), picnic cloth, ukulele + "Strum it, it plays!" napkin, flowers and leaves.
+- **Always on screen:** "Resume →" (top right) opens the resume letter from anywhere. The photo stamp lifts off the postcard as it flips and settles top left; clicking it scrolls back to the front.
+- **Flowers and leaves:** a gust pushes them away from the pointer on hover (tap on touch), they flutter and stay; drift capped at 70 units.
+- **Ukulele:** sweeping across the strings plucks them (synthesised notes); three strings in one sweep = strum = "Stack 1" fades in at 30 % volume and loops. Mouse: press-and-drag always works; a plain hover sweep works after any click on the page (browser sound rules). Touch: swipe. "Stop music" pill bottom right of the window while playing; strumming again restarts it.
+- **Scroll stages (8):** flip → drag-out (resume, then Oracare, OCE, Breezy tickets, stop motion) → rest (resume clickable) → tickets spread across the screen → two screens of hold (click a ticket = its case study) → tickets gather, view slides down to "Get your hands dirty".
+- **Sandpit:** press and drag to draw grooves in the sand; "Smooth the sand" (under the box) rakes it flat. Nothing saved.
+- **Chalkboard note:** Urbanist chalk text at -8°, "Leave a Note here :)" on an arc following the oval; note, "— signed," name (needed), email (optional); typed letters fade in like chalk. "Send note →" on the grass below; Enter in name/email also sends. Sent: board wipes, "Thank you, {name}. Your note is on its way to me." Goes to Supabase `notes`.
+- **Socials:** LinkedIn, Behance, Gmail (Instagram removed); footer line unchanged.
+- Deviations from Figma: headline moved right of the docked photo stamp and set at 56 px; socials and footer moved ~35 units down to fit the Send button.
+- Mobile: not built yet; phones show the desktop scene scaled down.

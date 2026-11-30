@@ -36,7 +36,7 @@ export const ORACARE_APP: CaseStudy = {
         href: "https://www.figma.com/proto/5nXv7wLJ0kaUqbMaIUDJ2O/Oracare--Interface-for-Mobile?page-id=374%3A1173&node-id=439-3027&p=f&viewport=25%2C204%2C0.06&t=qqOP6eSpFFMvPSDd-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=439%3A3027",
       },
     ],
-    card: "project-1",
+    card: "ticket-oracare",
   },
   chapters: [
     { id: "cover", title: "Opening", sections: [s("01-cover", 2300, "Oracare app design. UI/UX design, accessibility, health tech. 7 of 12 older adults we surveyed only see a dentist when it hurts. Oracare turns one scan into a daily habit: a mobile companion that helps older adults in India keep up their oral care without much effort.")] },

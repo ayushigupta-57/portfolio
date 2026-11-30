@@ -26,7 +26,7 @@ export const BREEZY: CaseStudy = {
       { label: "Status", value: "Working prototype" },
     ],
     buttons: [{ label: "Play Breezy", href: "https://breezy-sage.vercel.app" }],
-    card: "project-3",
+    card: "ticket-breezy",
   },
   chapters: [
     { id: "intro", title: "Opening", sections: [{ ...s("01-hook-poster", 988, "Academic project · UX design. Healthcare · interaction design · game design. Breathe easy with Breezy!"), video: "01-hook" }] },
