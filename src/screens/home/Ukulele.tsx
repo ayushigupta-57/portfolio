@@ -72,7 +72,7 @@ type Props = {
 
 /**
  * The ukulele. Click and drag across the strings (or swipe on touch) to pluck
- * them; a full strum (three or more strings in one sweep) starts the music.
+ * them; plucking any string starts the music.
  * Hovering does nothing.
  */
 export function Ukulele({ box, toWorld, onStrum, locked, reducedMotion }: Props) {
@@ -137,11 +137,11 @@ export function Ukulele({ box, toWorld, onStrum, locked, reducedMotion }: Props)
     );
     shake();
     const s = sweep.current;
-    // A strum is three or more strings crossed in one sweep (no long pause between them).
+    // Any string plucked starts the music (Ayushi, 2026-12-02: one string is enough).
     if (now - s.t > 2500) s.strings.clear();
     s.t = now;
     hit.forEach((k) => s.strings.add(k));
-    if (s.strings.size >= 3) {
+    if (s.strings.size >= 1) {
       s.strings.clear();
       onStrum();
     }
