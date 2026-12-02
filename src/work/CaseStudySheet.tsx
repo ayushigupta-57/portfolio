@@ -204,19 +204,48 @@ function Postmark() {
  * A looping clip that downloads only when it nears the screen and pauses when it leaves.
  * WebM (VP9, about a third of the size) first; MP4 for browsers that can't play it.
  */
+// Safari (and every browser on iPhone/iPad, which all use Safari's engine) can claim
+// WebM support and then fail to play it, leaving only the still poster. Give Apple
+// devices the MP4 first; everyone else gets the smaller WebM first.
+const PREFER_MP4 =
+  typeof navigator !== "undefined" &&
+  (/Apple/.test(navigator.vendor) ||
+    (typeof document !== "undefined" && document.createElement("video").canPlayType('video/webm; codecs="vp9"') !== "probably"));
+
 function LazyVideo({ base, poster, width, height, label }: { base: string; poster: string; width: number; height: number; label: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    // Autoplay is only allowed for muted video; set it on the element itself,
+    // not just through React, so the browser sees it before play().
+    v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute("muted", "");
+    let inView = false;
+    const tryPlay = () => {
+      if (inView) v.play().catch(() => {});
+    };
+    // If the first format fails to decode, switch to the MP4.
+    const onError = () => {
+      const mp4 = `${base}.mp4`;
+      if (!v.currentSrc.endsWith(".mp4")) {
+        v.src = mp4;
+        v.load();
+        tryPlay();
+      }
+    };
+    v.addEventListener("canplay", tryPlay);
+    v.addEventListener("error", onError, true);
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) {
+        inView = e.isIntersecting;
+        if (inView) {
           if (v.preload !== "auto") {
             v.preload = "auto";
             v.load();
           }
-          v.play().catch(() => {});
+          tryPlay();
         } else {
           v.pause();
         }
@@ -224,12 +253,17 @@ function LazyVideo({ base, poster, width, height, label }: { base: string; poste
       { rootMargin: "300px 0px" },
     );
     io.observe(v);
-    return () => io.disconnect();
-  }, []);
+    return () => {
+      io.disconnect();
+      v.removeEventListener("canplay", tryPlay);
+      v.removeEventListener("error", onError, true);
+    };
+  }, [base]);
+  const webm = <source key="webm" src={`${base}.webm`} type='video/webm; codecs="vp9"' />;
+  const mp4 = <source key="mp4" src={`${base}.mp4`} type="video/mp4" />;
   return (
     <video ref={ref} poster={poster} width={width} height={height} loop muted playsInline preload="none" aria-label={label}>
-      <source src={`${base}.webm`} type="video/webm" />
-      <source src={`${base}.mp4`} type="video/mp4" />
+      {PREFER_MP4 ? [mp4, webm] : [webm, mp4]}
     </video>
   );
 }
