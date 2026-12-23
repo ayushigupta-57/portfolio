@@ -168,6 +168,10 @@ export function Ukulele({ box, toWorld, onStrum, locked, reducedMotion }: Props)
         style={{ left: (BAND.x0 * box.w) / IMG_W, top: (BAND.y0 * box.w) / IMG_W, width: ((BAND.x1 - BAND.x0) * box.w) / IMG_W, height: ((BAND.y1 - BAND.y0) * box.w) / IMG_W }}
         onPointerMove={onMove}
         onPointerDown={(e) => {
+          // A click-and-drag here is a strum, not a text/image selection: without this the
+          // browser starts selecting and paints the ukulele blue mid-strum.
+          if (e.pointerType === "mouse") e.preventDefault();
+          window.getSelection?.()?.removeAllRanges();
           (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
           last.current = null;
         }}

@@ -227,3 +227,4 @@ Figma: "Homepage scene" (489:2042) and "Homepage back" (498:2344). One world 144
 - The postcard front is drawn without the photo (postcard-front-blank); the photo is only the lifting stamp, so the front is bare once it flies to the corner. Resume downloads as "Ayushi Gupta Product Design Resume.pdf" (download attribute + Content-Disposition header on /resume.pdf).
 - Ukulele: plucking any single string now starts the music (was three strings in one sweep).
 - Case-study clips: explicitly muted before play, retried once loaded, MP4 first on Apple browsers (WebM first elsewhere), automatic switch to MP4 if the first format fails.
+- Ukulele: a click-and-drag strum no longer selects (blue-highlights) the ukulele or the scene: selection is blocked on the strum area and all scene pictures.
