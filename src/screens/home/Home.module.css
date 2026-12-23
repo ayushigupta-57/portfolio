@@ -113,6 +113,11 @@
 .ukulele {
   position: absolute;
   transform-origin: 50% 50%;
+  /* Strumming is a drag: never let it select the picture or the cue. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .ukulele img {
   display: block;
@@ -140,6 +145,8 @@
 .strings {
   position: absolute;
   pointer-events: auto;
+  -webkit-user-select: none;
+  user-select: none;
   cursor: grab;
   touch-action: none;
 }
@@ -847,4 +854,11 @@
 .sandActions[data-column="true"] {
   flex-direction: column-reverse;
   align-items: stretch;
+}
+
+/* Pictures in the scene are never selected or dragged out by a click-and-drag. */
+.scrollClip img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
